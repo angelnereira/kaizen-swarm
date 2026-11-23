@@ -143,5 +143,82 @@
     ],
     "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux; paridad de comandos documentada",
     "model": "opencode/hy4-flash-free"
+  },
+  "opencode-local-config": {
+    "goal": "Configurar y validar OpenCode en la maquina local: agentes, permisos V2, MCP rea/railway y push permitido en ramas kaizen/*",
+    "members": [
+      "facilitador-equipo",
+      "dx",
+      "security",
+      "verificador-evidencias",
+      "qa",
+      "architect",
+      "knowledge-curator"
+    ],
+    "kpi": "47 agentes globales, 0 denies de push, esquema V2, MCP rea activo",
+    "model": "opencode/hy4-flash-free"
+  },
+  "outsourcing-tech": {
+    "goal": "Contratar y supervisar especialistas por tecnologia con contratos y evidencia",
+    "members": [
+      "facilitador-equipo",
+      "architect",
+      "security",
+      "finops",
+      "verificador-evidencias",
+      "knowledge-curator",
+      "rea-specialist",
+      "reverse-api-specialist",
+      "platform-engineer",
+      "gcp-cloud-architect",
+      "flutter-m3-design-specialist",
+      "dotnet-banking-integrator"
+    ],
+    "kpi": "100% contratos con deliverable, acceptance y evidence",
+    "model": "opencode/hy4-flash-free"
+  },
+  "meta-auditoria": {
+    "goal": "Auditar y ejecutar correcciones del propio sistema con cierre verificado",
+    "members": [
+      "verificador-evidencias",
+      "qa",
+      "architect",
+      "security",
+      "facilitador-equipo",
+      "dx",
+      "knowledge-curator"
+    ],
+    "kpi": "0 afirmaciones sin cierre real; 0 denies de push; stop-the-line por recurrencia",
+    "model": "opencode/hy4-flash-free"
+  },
+  "direccion-ejecutiva": {
+    "goal": "Decisiones de diseno, arquitectura y requerimientos con criterio ejecutivo, normativo, legal y financiero",
+    "members": [
+      "gerente",
+      "director-producto",
+      "analista-negocios",
+      "cumplimiento-panama",
+      "legal-corporativo",
+      "auditor-riesgos",
+      "finanzas-panamas",
+      "fiscal-integration-specialist",
+      "verificador-evidencias",
+      "facilitador-equipo"
+    ],
+    "kpi": "100% decisiones con board y humano como A en sensibles",
+    "model": "opencode/hy4-flash-free"
+  },
+  "incentivos": {
+    "goal": "Score ponderado y reforzamiento de conducta proactiva sin premios sin evidencia",
+    "members": [
+      "qa",
+      "dx",
+      "finops",
+      "knowledge-curator",
+      "verificador-evidencias",
+      "facilitador-equipo"
+    ],
+    "kpi": "100% agentes con score; 0 incentivos sin evidencia",
+    "model": "opencode/hy4-flash-free"
   }
 }
