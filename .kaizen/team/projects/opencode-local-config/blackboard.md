@@ -15,6 +15,11 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible (TEAM.
 | Divergencia de permisos globales | `read *.env: allow`, `read *.env.*: allow` en config global | `jq -r '.permissions[]\|"\(.action)\t\(.resource)\t\(.effect)"' ~/.config/opencode/opencode.json` | ISO-001, NIST-001 |
 | Handoff `OLC-SEC-002` a `security` | sobre completo, tarea 2 en `ready` con lease/due | `handoffs.jsonl` id `H-1795377637441`; `kaizen-team ack` | AICPA-001, NIST-001 |
 
+| MCP `railway` | activo y autenticado (solo lectura; PII omitida, L-12) | `tools.railway.whoami({})` → fulfilled, 241 bytes, sin error (antes y después del reinicio) | TOOL-001, AICPA-001 |
+| MCP `rea` revalidado post-reinicio | activo | `tools.rea.binary_session({})` → fulfilled, keys `[result]`, sin error | TOOL-001 |
+| Credenciales en repo | 0 | `jq ... has("mcp")` → `MCP_ABSENT`; 5 patrones `git grep` → 0 archivos c/u; `git ls-files` de `.env`/`.pem`/`.key` → 0; `.gitignore` L2-7 | NIST-001, OWASP-001, ISO-001 |
+| Evidencia MCP + handoff | tarea 3 en `ready`, handoff acusado | `docs/kaizen/team/opencode-local-config/facilitador-equipo-mcp-rea-railway.md`; `handoffs.jsonl` id `H-1795403633267078428` | ISO-001, NIST-001 |
+
 ## Hallazgo abierto (no resuelto por el facilitador)
 
 - El bug `now` vs `$now` en `scripts/kaizen-team:72,82` sigue presente y hace que `assign`/`handoff` reporten éxito sin escribir el handoff (fail-open). Ya documentado con fingerprint `kaizen-team-handoff-now` en `.kaizen/loop/outbox/kaizen-team-handoff-now-bug.md`. Workaround aplicado: handoff escrito directamente en el ledger y acusado con `kaizen-team ack`. Ruta protegida L-4: requiere ADR + humano.
