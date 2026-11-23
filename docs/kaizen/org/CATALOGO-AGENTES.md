@@ -2,7 +2,7 @@
 
 Fuente única: `.kaizen/org/prompts/<id>.md`. Generado por `scripts/kaizen-org catalog`; no editar a mano.
 
-Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-22 | Total: 45 agentes
+Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-23 | Total: 45 agentes
 
 ## Resumen por departamento
 

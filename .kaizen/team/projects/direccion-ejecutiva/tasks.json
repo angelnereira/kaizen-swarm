@@ -15,14 +15,32 @@
   },
   {
     "task": "Captura de pantalla no disponible en Xwayland (BadMatch en X_GetImage)",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "computer-operator",
+    "status": "assigned",
+    "source": "outbox",
+    "correlation_id": "DE-CAP-XWAYLAND-002",
+    "decision": "DEC-002",
+    "handoff": "H-17953981570000000011",
+    "lease": { "owner": "computer-operator", "expires": "2026-11-25T18:00:00Z" },
+    "ack": "pending",
+    "block": "open",
+    "source_ids": ["ISO-001", "NIST-001", "AICPA-001", "OWASP-001", "PA-001", "PA-006"],
+    "evidence": ".kaizen/team/projects/direccion-ejecutiva/decisions/DEC-002-CAPTURA-XWAYLAND.md",
+    "note": "Backend de captura exige ADR + humano A (ADR-0018, L-4); ack pendiente, no fabricado (K-10)"
   },
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "gerente",
+    "status": "assigned",
+    "source": "outbox",
+    "correlation_id": "DE-TRAZ-SOURCES-003",
+    "decision": "DEC-003",
+    "handoff": "H-17953987500000000021",
+    "lease": { "owner": "gerente", "expires": "2026-11-25T18:00:00Z" },
+    "ack": "pending",
+    "block": "open",
+    "source_ids": ["PA-001", "ISO-001", "AICPA-001", "LOCAL-004"],
+    "evidence": ".kaizen/team/projects/direccion-ejecutiva/decisions/DEC-003-TRAZABILIDAD-SOURCES.md",
+    "note": "Ejecución de feed/digest + manifest requiere ADR y humano A (L-4, REG-EV-01); ack no fabricado (K-10); H-3 corregido: manifest tiene 3 entradas desactualizadas, no 0"
   }
 ]

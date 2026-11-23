@@ -130,5 +130,18 @@
     ],
     "kpi": "1 mensaje entregado y confirmado por El Presidente; 0 SILENCIOS: cada fallo documentado en outbox",
     "model": "opencode/hy4-flash-free"
+  },
+  "portabilidad-windows": {
+    "goal": "Garantizar que los agentes y el framework funcionen igual en Windows/PowerShell y Linux con autodeteccion de plataforma",
+    "members": [
+      "platform-engineer",
+      "dx",
+      "qa",
+      "architect",
+      "verificador-evidencias",
+      "knowledge-curator"
+    ],
+    "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux; paridad de comandos documentada",
+    "model": "opencode/hy4-flash-free"
   }
 }
