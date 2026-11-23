@@ -1,0 +1,6 @@
+{
+  "approved": "2026-11-22",
+  "adr": "0030-resolucion-recurrencia",
+  "classes": {"verificacion": 5, "otros": 12, "infra": 4},
+  "rule": "cuarta repeticion posterior a esta fecha dispara stop-the-line nuevamente"
+}

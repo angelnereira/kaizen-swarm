@@ -1,0 +1,28 @@
+[
+  {
+    "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
+    "owner": "architect",
+    "status": "assigned",
+    "source": "outbox",
+    "correlation_id": "DE-BLOCK-ARCH-001",
+    "decision": "DEC-001",
+    "handoff": "H-1795397100123456789",
+    "lease": { "owner": "architect", "expires": "2026-11-24T18:00:00Z" },
+    "block": "open",
+    "source_ids": ["ISO-001", "NIST-001", "AICPA-001", "OWASP-001", "TOOL-001"],
+    "evidence": ".kaizen/team/projects/direccion-ejecutiva/decisions/DEC-001-BLOCK-arquitectura.md",
+    "note": "Fondo técnico requiere ADR-0011..0015 + humano A (L-4); no aprobado por gerente"
+  },
+  {
+    "task": "Captura de pantalla no disponible en Xwayland (BadMatch en X_GetImage)",
+    "owner": "?",
+    "status": "pending",
+    "source": "outbox"
+  },
+  {
+    "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
+    "owner": "?",
+    "status": "pending",
+    "source": "outbox"
+  }
+]
