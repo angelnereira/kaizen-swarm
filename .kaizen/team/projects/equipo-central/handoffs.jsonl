@@ -141,33 +141,85 @@
 }
 {
   "id": "H-20261124-008",
-  "correlation_id": "EQC-2026-11-24-REGRESION-PUERTA-LEDGER",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
   "from": "facilitador-equipo",
   "to": "gerente",
   "channel": "direct",
   "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): kaizen-gov check paso de verde a rojo (agente sin gobernanza: marketing-visual) y kaizen check tiene 3 fallos (swarm, organizacion, gobernanza). Gestionar ADR humano para alta en gobernanza y regenerar catalogo (80 vs 81). No tocar gobernanza/catalogo sin ADR (L-4); no silenciar la puerta (S-10/K-10).",
-  "source_ids": ["PA-001", "LOCAL-001", "LOCAL-003", "LOCAL-004", "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-005-Reescalar-regresion-de-puerta-y-ledger.md"],
+  "text": "TURNO 2/2 — ESCALADO A EL PRESIDENTE. 6 acuses abiertos confirmados por kaizen-team sync (rc=0). Preparar paquete de decision humana: ADR de catalogo/gobernanza (marketing-visual, org 80 vs 81 + gov sin gobernanza), bugs 998952383/387791946/aa2a95ff8b, BLOCK de architect y memorial incompleto de DEC-001. No emitir aprobacion propia (L-3/L-4); KPI cerrado con DEC-005 verificada.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
   "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
+  "deadline": "2026-11-26T18:00:00Z",
   "status": "open",
-  "reply_to": "H-20261124-004",
-  "created": "2026-11-24T04:49:48Z",
-  "note": "Sobre completo escrito directamente: kaizen-team handoff no escribe mensajes (jq now vs $now, fingerprint 998952383)."
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "MSG-FAC-2026-11-24-003",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
 }
 {
   "id": "H-20261124-009",
-  "correlation_id": "EQC-2026-11-24-REGRESION-PUERTA-LEDGER",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
+  "from": "facilitador-equipo",
+  "to": "arquitecto",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "TURNO 2/2 de H-20261123-001: acuse pendiente sobre el BLOCK de arquitectura (aislamiento, profundidad constante, buzón no atomico, check no hermetico). Mantener el veto y responder en hilo con evidencia o escalar a El Presidente; no se decide el fondo (L-3/L-4).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "H-20261123-001",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-010",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
   "from": "facilitador-equipo",
   "to": "verificador-evidencias",
   "channel": "direct",
   "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): sync reporta decisiones verificadas=3 (antes 4) y DEC-002 no esta en decisions/. Ademas kaizen-team decide asigno ID por conteo y genero DEC-004 duplicado (corregido a DEC-005). Verificar y proponer con source_ids; no parchear scripts/kaizen* sin ADR (L-4); no restaurar DEC-002 desde demo/ (fabricaria evidencia, K-10).",
-  "source_ids": ["PA-001", "LOCAL-001", "LOCAL-003", "LOCAL-004", "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-005-Reescalar-regresion-de-puerta-y-ledger.md"],
+  "text": "TURNO 2/2 de H-20261123-002: acuse pendiente sobre la recurrencia de trazabilidad de SOURCES.md (hash 11e96012). Revalidar hash y source_ids, y actuar como retador de DEC-005; no fabricar dictamen ni parchear ruta protegida (L-4).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
   "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
+  "deadline": "2026-11-26T18:00:00Z",
   "status": "open",
+  "created": "2026-11-24T04:51:38Z",
   "reply_to": "H-20261123-002",
-  "created": "2026-11-24T04:49:48Z",
-  "note": "Sobre completo escrito directamente: kaizen-team handoff no escribe mensajes (jq now vs $now, fingerprint 998952383)."
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-011",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
+  "from": "facilitador-equipo",
+  "to": "knowledge-curator",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "TURNO 2/2 de H-20261123-003: acuse pendiente para regenerar digests frente al hash actual de SOURCES.md via kaizen-org feed/digest; cambio de definiciones requiere ADR (L-4).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "H-20261123-003",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
 }

@@ -36,11 +36,14 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 - `scripts/kaizen-team sync` → `acuses pendientes=6 | tareas abiertas=6 | decisiones verificadas=4 | bloqueadas=0`. Etapa `intake` sin cambios; `state.json.updated` escrito por `verify`. [comando reproducible]
 - Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`). Abierto/escalado: ADR de catálogo/gobernanza (L-4), BLOCK de `architect`, bugs `998952383` y `387791946`. Sin push ni PR (concurrencia ajena).
 
-## 2026-11-24T04:49:48Z — facilitador-equipo (ciclo 2026-11-24, re-escalado por regresión)
 
-- `./scripts/kaizen check` → rc=1 con 3 fallos: `swarm`, `organizacion`, **`gobernanza`** (antes 2; el cierre 04:43:58Z registró `kaizen-gov check` rc=0). `./scripts/kaizen-gov check` → `agente sin gobernanza: marketing-visual`, rc=1. [comando reproducible]
-- `./scripts/kaizen-team sync equipo-central` → `decisiones verificadas=3 | acuses pendientes=6 | tareas abiertas=6` (antes 4 y 3/3 respectivamente); `decisions/` contiene DEC-001, DEC-003, DEC-004 — **DEC-002 ausente**. Causa no determinada; no se afirma autoría. [comando reproducible + artifact]
-- `./scripts/kaizen-team decide ...` generó `DEC-004` duplicado (IDs por conteo de archivos, desfasado por DEC-002); renombrado a `DEC-005-Reescalar-regresion-de-puerta-y-ledger.md`, `decision_id: DEC-005`. [artifact]
-- KPI del ciclo: `DEC-005` con 4 `source_ids` verificados; `./scripts/kaizen-team verify equipo-central` → rc=0 reescribió `proposed` → `verified` (comportamiento del tool, no consenso humano). [artifact + comando]
-- 2 handoffs `direct` con sobre completo a `gerente` (`H-20261124-008`) y `verificador-evidencias` (`H-20261124-009`), plazo `2026-11-25T12:00:00Z`, ack pendiente (8 acuses en total). [artifact:handoffs.jsonl]
-- Etapa `intake` sin cambios; sin push ni PR (concurrencia ajena sin commitear, ADR-0023). Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`). Abierto: ADR gobernanza/catálogo, DEC-002, BLOCK de `architect`, bugs `998952383` / `387791946`.
+## 2026-11-24T04:52:42Z — facilitador-equipo (turno 2/2, escalado a El Presidente)
+
+- `./scripts/kaizen-team sync equipo-central` → `acuses pendientes=6 | tareas abiertas=6 | decisiones verificadas=3 | bloqueadas=0` antes de la corrida; después → `acuses pendientes=10 | decisiones verificadas=4` (4 handoffs nuevos, 0 ack falsificados). [comando reproducible]
+- `./scripts/kaizen-team decide ... --owner gerente` → rc=0 pero ID duplicado `DEC-004` (`scripts/kaizen-team:115`, `count+1`); renombrado a `DEC-005` en documento; script intacto (L-4), fingerprint `aa2a95ff8b`, outbox S-11. [comando + artefacto]
+- `./scripts/kaizen-team verify equipo-central` → rc=0, `status: verified` escrito por el tool en `DEC-005`; `sync` posterior → `decisiones verificadas=4` (KPI del ciclo). [comando reproducible]
+- 4 handoffs `direct` con sobre completo: `H-20261124-008` (gerente, escalado), `009` (arquitecto), `010` (verificador-evidencias), `011` (knowledge-curator); turno 2/2, plazo `2026-11-26T18:00:00Z`, `expects_ack:true`, todos `open`. Escritos directamente por el bug `998952383`. [artifact:handoffs.jsonl]
+- Finding `MSG-FAC-2026-11-24-003` con `correlation_id`, `source_ids` y preguntas a El Presidente. [artifact:finding-equipo-central-facilitador-2026-11-24-acuses-turno2.md]
+- `./scripts/kaizen check` → rc=1 (`FALLA: swarm/organizacion/gobernanza`); `kaizen-org check` → `80 vs 81`, rc=1; `kaizen-gov check` → `agente sin gobernanza: marketing-visual`, rc=1 (evolución frente a DEC-004, que registró gov en verde). No silenciado: outbox S-11. [comando reproducible]
+- Roster: `teams.json.members` = `[facilitador-equipo, verificador-evidencias, gerente]` vs `state.json.members` = `[kaizen-equipo, facilitador-equipo, verificador-evidencias]`; discrepancy documentada, no parcheada. [artifact]
+- Etapa `intake` sin cambios (la mueve el orquestador); BLOCK de `architect` vigente; 0 tareas sin dueño. Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`, corte 2026-11-21). Sin push ni PR (cambios concurrentes ajenos, ADR-0023).
