@@ -24,3 +24,33 @@
   "created": "2026-11-24T04:17:46Z",
   "acked_at": "2026-11-24T04:17:46Z"
 }
+{
+  "id": "H-20261124042446-003",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-003: escalar kaizen-meta drift TypeError (rc=1) a needs-human; abrir issue L-4 con ADR humano; plazo 2026-11-25T18:00Z",
+  "source_ids": "LOCAL-004,ISO-001",
+  "expects_ack": true,
+  "deadline": "2026-11-25T18:00:00Z",
+  "correlation_id": "EQC-CICLO-2026-11-24-0424",
+  "status": "open",
+  "created": "2026-11-24T04:24:46Z",
+  "acked_at": null
+}
+{
+  "id": "H-20261124042446-004",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-003: ejecutar verify equipo-central sobre la nueva decision y sostener FIND-VERIF-TRAZ-001 hasta ADR de trazabilidad",
+  "source_ids": "LOCAL-004,LOCAL-002,PA-001,ISO-001",
+  "expects_ack": true,
+  "deadline": "2026-11-25T18:00:00Z",
+  "correlation_id": "EQC-CICLO-2026-11-24-0424",
+  "status": "open",
+  "created": "2026-11-24T04:24:46Z",
+  "acked_at": null
+}

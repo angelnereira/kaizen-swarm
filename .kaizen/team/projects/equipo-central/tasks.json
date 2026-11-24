@@ -22,5 +22,13 @@
     "source": "outbox",
     "due": "2026-11-25",
     "note": "Regenerar digests requiere ADR humano (L-4); fuera de la escuadra."
+  },
+  {
+    "task": "Corregir kaizen-meta cmd_drift: TypeError por asignar rc en vez de stdout (rc=1, deriva no reportada)",
+    "owner": "needs-human:gerente",
+    "status": "escalated",
+    "source": "outbox",
+    "due": "2026-11-25",
+    "note": "L-4: scripts/kaizen* protegido; requiere ADR humano. Outbox kaizen-meta-drift-typeerror.md; DEC-003; handoff H-20261124042446-003."
   }
 ]
