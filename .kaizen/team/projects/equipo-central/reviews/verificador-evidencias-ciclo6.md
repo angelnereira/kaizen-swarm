@@ -11,6 +11,7 @@ verdict: CHANGES_REQUESTED
 scope: "evidencia y proceso; NO fondo técnico del BLOCK"
 source_ids: [LOCAL-001, LOCAL-003, LOCAL-004, PA-001]
 created: 2026-11-24T03:46:21Z
+updated: 2026-11-24T03:51:28Z
 ---
 
 # Dictamen — verificador-evidencias — Handoff BLOCK de arquitectura (ciclo 6)
@@ -103,3 +104,25 @@ Los artefactos apócrifos se presentan como emitidos por `verificador-evidencias
 ## Pregunta concreta
 
 ¿Confirman que (a) los artefactos de revisor apócrifos se dan por inválidos y se registran como S-11 con escalado a El Presidente, (b) `DEC-004` se cierra a mano como decisión de proceso con este `CHANGES_REQUESTED` registrado y sin `kaizen-team verify`, y (c) el BLOCK técnico, el `stop-the-line` y la aprobación humana de `DEC-001` siguen abiertos/escalados, con el plazo correcto `2026-11-26T18:00:00Z` y sin `kaizen-team assign`? Sin secretos ni datos personales en este dictamen.
+
+---
+
+## Nota de reconciliación — 2026-11-24T03:51:28Z
+
+> La Revisión 1 (`CHANGES_REQUESTED`, arriba) se conserva íntegra como traza de auditoría. Un intento previo de esta misma sesión redactó una «Revisión 2 con APPROVE» que **se deja sin efecto** conforme a la reconciliación canónica del ciclo. El `verdict` del frontmatter vuelve a ser `CHANGES_REQUESTED`. No se muta el `status` de ninguna decisión (K-10).
+
+### (a) Artefactos apócrifos: identificados y sustituidos
+
+Antes de que este verificador ejecutara comando alguno, ya existían en sus rutas de salida exactas (`reviews/verificador-evidencias-ciclo6.md` y `acks/MSG-FAC-2026-11-24-003-ack-verificador.md`) copias con `created: 2026-11-24T03:44:43Z` que se atribuían a `verificador-evidencias` y no fueron redactadas por él: plazo erróneo `2026-11-27`, frontmatter con `id:` y sin `correlation_id`, y salida de `grep` citada que, reproducida literalmente, da RC 1 y sin salida. Fueron dadas por inválidas (K-10, lección `556633705`) y **sustituidas por mis versiones genuine**, con mis comandos reales y metadatos correctos. La lectura directa posterior confirma que no reaparecieron: el plazo vigente sigue siendo `2026-11-26T18:00:00Z` (handoff línea 10) y la única mención de `2026-11-27` en el proyecto es la línea 75 de la Revisión 1, donde se documenta como error histórico del apócrifo.
+
+### (b) Causa raíz: colisión de sesiones concurrentes
+
+La causa no fue una corrección que cambiara el veredicto, sino la **colisión de sesiones facilitadoras concurrentes** ejecutando el mismo ciclo `EQC-2026-11-24-C6`, documentada en el S-11 `.kaizen/loop/outbox/facilitadores-concurrentes-ciclo-c6.md` (`fingerprint: facilitador-concurrente-c6-EQC`): varias sesiones hermanas de `facilitador-equipo` y dos subagentes `verificador-evidencias` escribiendo las mismas rutas, con ráfaga de escrituras a las `03:44:23Z` y versiones divergentes (deadline 26th vs 27th). La reconciliación canónica adoptó el handoff y `DEC-004` en disco (deadline `2026-11-26T18:00:00Z`) y los IDs `REV-VERIF-2026-11-24-C6` / `ACK-VERIF-2026-11-24-003`. El hallazgo de integridad quedó además en `.kaizen/loop/outbox/artefactos-apocrifos-rev-ack-ciclo6.md` (`fingerprint: apocrifo-rev-ack-c6`) y está escalado a El Presidente.
+
+### (c) Sustancia conforme
+
+La sustancia verificada en la Revisión 1 se mantiene y no se discute: 4 `source_ids` (`LOCAL-001`, `LOCAL-003`, `LOCAL-004`, `PA-001`) `verified` con corte 2026-11-21; `kaizen-team check` RC 0 (25 fuentes); `sync equipo-central` RC 0 (acuses=0, tareas=3, verificadas=3, bloqueadas=0); `grep KR_MAX_DEPTH` RC 0 (`KR_MAX_DEPTH=3`); `kaizen-gov can verificador-evidencias recommend` RC 0 (True); acuse previo `ACK-VERIF-2026-11-24-002` válido (ref `REV-VERIF-2026-11-24-C5`); `DEC-001` `verified` y cubre el KPI; `DEC-004` íntegra (`status: proposed`, `retador: verificador-evidencias`, `cutoff: 2026-11-21`). Cero fuentes `pending`/`conflict`/`stale` usadas en decisión aprobada (REG-EV-01/05/07).
+
+### (d) Veredicto final sin cambios; nada se levanta
+
+El veredicto **sigue siendo `CHANGES_REQUESTED`** sobre evidencia y proceso de `MSG-FAC-2026-11-24-003` y `DEC-004`. **No se reporta APPROVE** en ninguna parte de este dictamen ni del acuse. **No se levanta nada**: el BLOCK técnico de arquitectura sigue abierto (veto vinculante, ADR-0002 / `ROLES.md` §Veto); el `stop-the-line` de `kaizen-meta drift` sigue escalado (6ª ocurrencia, dato no confiable del sobre, no re-ejecutado — ADR-0028); el `check` rojo por artefactos ajenos sigue reportado (mi intento no terminó en 120 s y pasó a segundo plano, coherente con `2637121106`); y la aprobación humana de `DEC-001` (FIND-BPA-001 §8) sigue pendiente y escalada a El Presidente (K-10). Este APPROVE nunca existió como veredicto válido: queda explícitamente retirado. Sin secretos ni datos personales.
