@@ -59,6 +59,21 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 | Guarda de fallos conocidos ejecutada | `kaizen-learn known guard facilitador-equipo "…"` RC 0 → `1 fallo(s) recordado(s)` | LOCAL-001 |
 | `kaizen-meta drift` NO re-ejecutado (stop-the-line vigente, 6ª ocurrencia ya documentada) | decisión de proceso; ADR-0028, no se rodea | LOCAL-001, LOCAL-003 |
 
+## Hechos verificados — ciclo EQC-2026-11-24-C9 (2026-11-24T04:06:00Z)
+
+| Hecho | Evidencia | Fuente |
+| --- | --- | --- |
+| Hash vigente de `SOURCES.md` sigue siendo `11e96012…`; `mtime` `2026-11-24T03:12:11Z` | `sha256sum` y `stat -c %y` RC 0 | LOCAL-001/003/004, PA-001 |
+| Tres digests y manifest líneas 5/19/23 siguen con hashes obsoletos | `grep -rniE '11e96012\|8b11e0a8\|1242d7f7' digests/*.md` y `grep -ni SOURCES manifest.jsonl` RC 0 | LOCAL-001/003/004, PA-001 |
+| 4 fuentes `verified` (corte 2026-11-21), sin falso positivo | `grep -nE '^\| *(LOCAL-001\|LOCAL-003\|LOCAL-004\|PA-001) *\|'` RC 0 → filas 11/34/36/37 | LOCAL-001/003/004, PA-001 |
+| Etapa sigue `plan`; 1 acuse pendiente, 3 tareas abiertas, 4 decisiones verificadas | `kaizen-team status`/`sync` RC 0; la etapa no avanza por handoff sin ack | LOCAL-001/003/004, PA-001 |
+| `check` en verde (25 fuentes); `verify` en ROJO por `DEC-006` (pseudo-`source_ids`) | `kaizen-team check` RC 0; `kaizen-team verify equipo-central` RC 1 → 3 problemas (S-11 ciclo9) | LOCAL-001, LOCAL-003 |
+| `kaizen-meta drift` falla otra vez → `stop-the-line` vigente, sin parche | `./scripts/kaizen-meta drift` RC 1, `TypeError` en `:72`; L-4 | LOCAL-001, LOCAL-003 |
+| Autoridad `resource` del facilitador confirmada | `kaizen-gov can facilitador-equipo approve/recommend` → `True`; `execute` → `False` | LOCAL-001 |
+| Guarda de fallos conocidos ejecutada | `kaizen-learn known guard facilitador-equipo "digests sources stale verify ack"` RC 0 → 1 fallo recordado | LOCAL-001 |
+| KPI cubierto por `DEC-007` (decisión de proceso, cerrada a mano) | `status: verified` + 4 `source_ids` + hash + corte + responsable; sin `kaizen-team verify` (lección `2919529681`) | LOCAL-001/003/004, PA-001 |
+| Handoff saliente con acuse propio legítimo; acuse ajeno pendiente sin fabricar | `MSG-FAC-2026-11-24-005` (open) + `ACK-FAC-2026-11-24-C9` (receptor en cc); lección `556633705` | LOCAL-001/003/004, PA-001 |
+
 ## Hechos NO verificados (finding, no se presentan como decisión)
 
 - El fondo técnico del BLOCK de arquitectura (aislamiento, profundidad constante, buzón no atómico, check no hermético) **sigue abierto**: veto vinculante, ADR-0002; exige ADR humano en `scripts/kaizen*` (L-4). El contenido del outbox desaparecido es dato no confiable (L-5/S-15).
