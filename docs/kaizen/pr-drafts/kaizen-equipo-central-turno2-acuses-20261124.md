@@ -1,47 +1,50 @@
 ## Resumen
-Coordinar la evolución del check rojo marketing-visual: asignar la tarea, documentar la evidencia verificada y cerrar DEC-007 como decisión del ciclo
+Ordenar la coordinación de `equipo-central` ante la recurrencia de ejecuciones concurrentes del mismo prompt: asignar dueños a las tareas pendientes, acusar el escalado entrante como destinatario y verificar DEC-007 como decisión del ciclo. No se modifica el runtime ni se decide el fondo.
 
 ## Componente afectado
-kaizen-team / equipo-central (coordinación y evidencia de decisiones)
+kaizen-team (coordinación de equipo y evidencia de decisiones)
 
 ## Tipo de cambio
-- [x] enhancement
+- [ ] enhancement
 - [ ] bug
-- [x] tech-debt
-- [ ] documentation
+- [ ] tech-debt
+- [x] documentation
 - [ ] refactor
 
 ## Documentos relacionados
-- ADR-0003 (equipo proactivo), ADR-0023 (ramas kaizen/*, sin push a main)
-- .kaizen/team/TEAM.md, FLUJOS.md, EVIDENCIA.md, DECISIONES.md
-- .kaizen/loop/outbox/check-rojo-marketing-visual-evolucion-2026-11-24.md (S-11)
+- `.kaizen/team/TEAM.md`, `COMUNICACION.md`, `FLUJOS.md`, `EVIDENCIA.md`, `DECISIONES.md`
+- `.kaizen/team/projects/equipo-central/decisions/DEC-006-...md` (antecedente, no rehecho)
+- `.kaizen/team/projects/equipo-central/decisions/DEC-007-Asignar-dueno-y-acusar-recurrencia-de-concurrencia.md`
+- `.kaizen/loop/outbox/concurrencia-recurrencia-tarea-sin-dueno-2026-11-24.md` (S-11)
 
 ## Plan de prueba
-- `./scripts/kaizen-team verify equipo-central` → rc=0 (DEC-007 `verified`)
-- `./scripts/kaizen-team sync equipo-central` → `acuses pendientes=15 | tareas abiertas=9 | decisiones verificadas=6 | bloqueadas=0`
-- `jq -e . .kaizen/team/projects/equipo-central/tasks.json` y `jq -e . .../handoffs.jsonl` → JSON válido, 0 tareas sin dueño
-- `./scripts/kaizen check` → rc=1 (org/swarm en rojo; descriptor ya presente). No se silencia ni se salta la puerta (S-10/K-10)
+- `./scripts/kaizen-team verify equipo-central` → rc=0, 6 decisiones verificadas.
+- `./scripts/kaizen-team sync equipo-central` → 0 tareas sin dueño, 10 acuses abiertos documentados, etapa `intake`.
+- `jq -e '[.[]|select(.owner=="?")]|length==0' .kaizen/team/projects/equipo-central/tasks.json` → true.
+- `jq -r 'select(.id=="H-20261124-010")|.status' .kaizen/team/projects/equipo-central/handoffs.jsonl` → `ack`.
+- `./scripts/kaizen-knowledge cite-check <DEC-007>` → rc=0; `./scripts/kaizen-voice check <finding>` → rc=0.
+- `./scripts/kaizen check` → rc=1: quedan los fallos preexistentes `swarm` y `organizacion` (requieren ADR humano, L-4); no se silencian.
 
 ## Impacto en calidad (ratchet)
 - Cobertura: igual
 - Advertencias: igual
-- Deuda técnica: igual (los fallos hallados se documentan en outbox, no se silencian)
+- Deuda técnica: igual (no se relaja línea base ni se suprimen validadores, S-10/L-10)
 
 ## Criterios de salida que avanza
-- DEC-007 `verified` con 4 `source_ids` verificados (PA-001, LOCAL-001, LOCAL-003, LOCAL-004): KPI «una decisión verificada por ciclo» cerrado.
-- 0 tareas sin dueño al cierre del standup; tarea del ciclo asignada a `gerente` con plazo y handoff con acuse de recepción legítimo (H-014 `ack`, H-015/016/017 `open` documentados).
-- Evolución registrada sin declarar verde falso: `kaizen-gov check` rc=0, `kaizen-org check` rc=1, `kaizen-swarm check` rc=1.
-- Etapa `intake` intacta: la mueve el orquestador al cerrarse las puertas (FLUJOS.md).
+- Una decisión verificada nueva (DEC-007) con 4 `source_ids` verificados.
+- 0 tareas sin dueño al cierre del standup.
+- Handoff entrante con ack del propio destinatario; acuses ajenos pendientes documentados sin fabricarlos.
+- Etapa `intake` intacta, BLOCK de `architect` intacto, sin push a `main`.
 
 ## Aprendizaje
-La gobernanza puede oscilar entre verde y rojo dentro del mismo día por trabajo concurrente: en cada ciclo hay que re-ejecutar los checks en vez de asumir el estado del finding anterior. El bug de ID duplicado de `kaizen-team decide` se replicó y se documentó (fingerprint aa2a95ff8b).
+Una decisión verificada no basta para cerrar el ciclo: hay que verificar también la asignación de dueños y que el handoff esté en el ledger con su ack. Ante oleadas duplicadas de runtime aplica `stop-the-line` y ADR humano, sin rehacer la decisión anterior ni matar procesos ajenos.
 
 ## Cierre de issues
-Closes: none (hallazgo S-11 permanece abierto hasta `kaizen check` en verde, L-9)
+Closes: none
 
 ## Checklist
-- [x] Compila (JSON de tasks/handoffs validado con jq)
-- [x] Pasa tests (`kaizen-team verify` rc=0, `sync` rc=0)
-- [ ] `scripts/kaizen check` en verde — NO: rc=1 por `organizacion`/`swarm`; ADR humano pendiente (S-10/K-10)
-- [x] Documentación actualizada (blackboard, outbox, diario)
+- [x] Sin secretos ni credenciales leídas o escritas (S-1/S-2)
+- [x] `verify` en verde y `sync` con acuses documentados
+- [x] Documentación y diario actualizados (K-7/L-13)
+- [ ] `scripts/kaizen check` en verde (bloqueado por fallos preexistentes `swarm`/`organizacion`, ADR humano; no se silencia)
 - [x] Línea base no empeora

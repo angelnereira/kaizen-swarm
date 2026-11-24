@@ -60,33 +60,33 @@
     "note": "Ciclo 2026-11-24. Requiere ADR humano (ruta protegida scripts/kaizen*, L-4). sh() devuelve (rc, stdout, stderr); cmd_drift desempaqueta el rc como hash (fingerprint 387791946)."
   },
   {
-    "task": "\"Evolución check rojo marketing-visual: gobernanza volvió a rojo y puerta global sigue bloqueada\"",
+    "task": "Múltiples instancias de facilitador-equipo ejecutan el mismo prompt y escriben el mismo worktree",
     "owner": "gerente",
     "status": "assigned",
     "source": "outbox",
-    "due": "2026-11-26T18:00:00Z",
+    "due": "2026-11-25T12:00:00Z",
     "assigned_by": "facilitador-equipo",
-    "assigned_at": "2026-11-24T05:02:06Z",
-    "note": "Ciclo 2026-11-24, DEC-007 (verified). Evolucion observada: kaizen-gov check rc=0 (gobernanza en verde, 81 agentes); kaizen-org check rc=1 (catalogo 80 vs 81); kaizen-swarm check rc=1 por org; descriptor K-4 de la rama creado por el facilitador. La puerta global sigue bloqueada: ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual y escalar a El Presidente. No saltar gate (S-10/K-10); etapa intacta (la mueve el orquestador)."
+    "assigned_at": "2026-11-24T05:02:33Z",
+    "note": "Asignada en turno 2 (DEC-007). Dueño del runtime; investigar oleadas duplicadas y preparar ADR de serializacion por (team, worktree). No matar procesos ajenos sin confirmacion (L-4)."
   },
   {
-    "task": "\"Concurrencia en worktree: cambio de rama ajeno y colision de leccion 008\"",
-    "owner": "gerente",
+    "task": "Descriptor K-4 incompleto en primera version de la rama de regresion",
+    "owner": "finops",
     "status": "assigned",
     "source": "outbox",
     "due": "2026-11-26T18:00:00Z",
     "assigned_by": "facilitador-equipo",
-    "assigned_at": "2026-11-24T05:04:00Z",
-    "note": "Ciclo 2026-11-24. DEC-007 (verified). Coordinar con el dueno concurrente; aislamiento de worktrees y lecciones requiere ADR humano (L-4). El facilitador no cambia de rama ajena ni fusiona lecciones; documentar y escalar."
+    "assigned_at": "2026-11-24T05:02:33Z",
+    "note": "Verificar cierre con kaizen check: outbox reporta correccion en commits c49ae76 y 908c0b6 (S-11 20261124-descriptor-k4-secciones-faltantes). No cerrar sin evidencia (K-2)."
   },
   {
-    "task": "\"kaizen-team decide reutiliza decision_id: genera DEC-004 duplicado\"",
+    "task": "Gobernanza en rojo y ledger de decisiones desfasado generan ID duplicado",
     "owner": "gerente",
     "status": "assigned",
     "source": "outbox",
-    "due": "2026-11-26T18:00:00Z",
+    "due": "2026-11-25T12:00:00Z",
     "assigned_by": "facilitador-equipo",
-    "assigned_at": "2026-11-24T05:04:00Z",
-    "note": "Ciclo 2026-11-24. DEC-007 (verified). Réplica del bug en esta corrida: kaizen-team decide genero DEC-006 duplicado (scripts/kaizen-team:115, count+1), renombrado a DEC-007; fingerprint aa2a95ff8b. Parche en ruta protegida requiere ADR humano (L-4); workaround documentado, no silenciado."
+    "assigned_at": "2026-11-24T05:02:33Z",
+    "note": "ADR humano para alta de marketing-visual en gobernanza/catalogo (80 vs 81) y auditoria del ledger (DEC-002/DEC-004). No tocar gobernanza ni scripts/kaizen* sin ADR (L-4)."
   }
 ]
