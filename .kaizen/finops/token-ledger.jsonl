@@ -20866,3 +20866,7 @@
 {"ts":"2026-11-22T23:21:14Z","agent":"facilitador-equipo","task":"Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético","model":"defecto","input":0,"output":0,"cost_usd":0,"saved_estimate":0}
 {"ts":"2026-11-22T23:21:14Z","agent":"facilitador-equipo","task":"Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético","model":"defecto","input":0,"output":0,"cost_usd":0,"saved_estimate":0}
 {"ts":"2026-11-23T16:15:06Z","agent":"qa","task":"t","model":"","input":10,"output":2,"cost_usd":0.01,"saved_estimate":0}
+{"ts":"2026-11-24T04:55:54Z","agent":"facilitador-equipo","task":"ciclo-equipo-central","model":"defecto","input":0,"output":0,"cost_usd":0,"saved_estimate":0}
+{"ts":"2026-11-24T04:59:50Z","agent":"facilitador-equipo","task":"ciclo-equipo-central","model":"defecto","input":0,"output":0,"cost_usd":0,"saved_estimate":0}
+{"ts":"2026-11-24T04:59:55Z","agent":"qa","task":"t","model":"","input":10,"output":2,"cost_usd":0.01,"saved_estimate":0}
+{"ts":"2026-11-24T05:09:48Z","agent":"facilitador-equipo","task":"ciclo-2026-11-24-consolidacion-check-rojo","model":"","input":0,"output":0,"cost_usd":0,"saved_estimate":0}

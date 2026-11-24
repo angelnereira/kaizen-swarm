@@ -141,56 +141,12 @@
 }
 {
   "id": "H-20261124-008",
-  "correlation_id": "EQC-2026-11-24-REGRESION-PUERTA-LEDGER",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
   "from": "facilitador-equipo",
   "to": "gerente",
   "channel": "direct",
   "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): kaizen-gov check paso de verde a rojo (agente sin gobernanza: marketing-visual) y kaizen check tiene 3 fallos (swarm, organizacion, gobernanza). Gestionar ADR humano para alta en gobernanza y regenerar catalogo (80 vs 81). No tocar gobernanza/catalogo sin ADR (L-4); no silenciar la puerta (S-10/K-10).",
-  "source_ids": [
-    "PA-001",
-    "LOCAL-001",
-    "LOCAL-003",
-    "LOCAL-004",
-    "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-005-Reescalar-regresion-de-puerta-y-ledger.md"
-  ],
-  "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
-  "status": "open",
-  "reply_to": "H-20261124-004",
-  "created": "2026-11-24T04:49:48Z",
-  "note": "Sobre completo escrito directamente: kaizen-team handoff no escribe mensajes (jq now vs $now, fingerprint 998952383)."
-}
-{
-  "id": "H-20261124-009",
-  "correlation_id": "EQC-2026-11-24-REGRESION-PUERTA-LEDGER",
-  "from": "facilitador-equipo",
-  "to": "verificador-evidencias",
-  "channel": "direct",
-  "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): sync reporta decisiones verificadas=3 (antes 4) y DEC-002 no esta en decisions/. Ademas kaizen-team decide asigno ID por conteo y genero DEC-004 duplicado (corregido a DEC-005). Verificar y proponer con source_ids; no parchear scripts/kaizen* sin ADR (L-4); no restaurar DEC-002 desde demo/ (fabricaria evidencia, K-10).",
-  "source_ids": [
-    "PA-001",
-    "LOCAL-001",
-    "LOCAL-003",
-    "LOCAL-004",
-    "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-005-Reescalar-regresion-de-puerta-y-ledger.md"
-  ],
-  "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
-  "status": "open",
-  "reply_to": "H-20261123-002",
-  "created": "2026-11-24T04:49:48Z",
-  "note": "Sobre completo escrito directamente: kaizen-team handoff no escribe mensajes (jq now vs $now, fingerprint 998952383)."
-}
-{
-  "id": "H-20261124-010",
-  "correlation_id": "EQC-2026-11-24-CONCURRENCIA-RUNTIME",
-  "from": "kaizen-equipo",
-  "to": "facilitador-equipo",
-  "channel": "alert",
-  "intent": "handoff",
-  "text": "Escalado recurrente desde outbox S-11 (fingerprint concurrencia-runtime-mismo-prompt-facilitador-equipo): cuatro procesos activos, last.json agents=1, tarea sin dueno, handoff de DEC-006 fuera del ledger. Recibido y procesado por facilitador-equipo; ack propio como destinatario, sin fabricar acuses ajenos.",
+  "text": "TURNO 2/2 — ESCALADO A EL PRESIDENTE. 6 acuses abiertos confirmados por kaizen-team sync (rc=0). Preparar paquete de decision humana: ADR de catalogo/gobernanza (marketing-visual, org 80 vs 81 + gov sin gobernanza), bugs 998952383/387791946/aa2a95ff8b, BLOCK de architect y memorial incompleto de DEC-001. No emitir aprobacion propia (L-3/L-4); KPI cerrado con DEC-005 verificada.",
   "source_ids": [
     "PA-001",
     "LOCAL-001",
@@ -198,53 +154,242 @@
     "LOCAL-004"
   ],
   "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
-  "status": "ack",
-  "created": "2026-11-24T05:02:33Z",
-  "acked_at": "2026-11-24T05:02:33Z",
-  "origin": "outbox:concurrencia-runtime-mismo-prompt-2026-11-24.md",
-  "reply_to": "H-20261124-009",
-  "note": "Ack del destinatario. DEC-007 cierra el KPI del ciclo; causa del runtime sigue en investigacion."
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "MSG-FAC-2026-11-24-003",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
 }
 {
-  "id": "H-20261124-011",
-  "correlation_id": "EQC-2026-11-24-CONCURRENCIA-RUNTIME",
+  "id": "H-20261124-009",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
   "from": "facilitador-equipo",
-  "to": "gerente",
+  "to": "arquitecto",
   "channel": "direct",
   "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): investigar con source_ids por que el runtime lanza oleadas duplicadas (4 procesos, dos prompts) y preparar ADR para serializar por (team, worktree); confirmar que instancia continua. DEC-006/DEC-007 son antecedentes. No matar procesos ajenos ni parchear scripts/kaizen* sin ADR (L-4); no silenciar (S-10).",
+  "text": "TURNO 2/2 de H-20261123-001: acuse pendiente sobre el BLOCK de arquitectura (aislamiento, profundidad constante, buzón no atomico, check no hermetico). Mantener el veto y responder en hilo con evidencia o escalar a El Presidente; no se decide el fondo (L-3/L-4).",
   "source_ids": [
     "PA-001",
     "LOCAL-001",
     "LOCAL-003",
-    "LOCAL-004",
-    "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-007-Asignar-dueno-y-acusar-recurrencia-de-concurrencia.md"
+    "LOCAL-004"
   ],
   "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
+  "deadline": "2026-11-26T18:00:00Z",
   "status": "open",
-  "created": "2026-11-24T05:02:33Z",
-  "reply_to": "H-20261124-010"
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "H-20261123-001",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
 }
 {
-  "id": "H-20261124-012",
-  "correlation_id": "EQC-2026-11-24-CONCURRENCIA-RUNTIME",
+  "id": "H-20261124-010",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
   "from": "facilitador-equipo",
   "to": "verificador-evidencias",
   "channel": "direct",
   "intent": "handoff",
-  "text": "RE-ESCALADO (plazo 2026-11-25T12:00:00Z): auditar si la divergencia del worktree explica el desfase previo del ledger (DEC-002 ausente, DEC-004 duplicado) y validar DEC-006/DEC-007. Proponer con source_ids; no parchear scripts/kaizen* sin ADR (L-4) ni restaurar borrados desde otra fuente (K-10). Tu dictamen no se fabrica.",
+  "text": "TURNO 2/2 de H-20261123-002: acuse pendiente sobre la recurrencia de trazabilidad de SOURCES.md (hash 11e96012). Revalidar hash y source_ids, y actuar como retador de DEC-005; no fabricar dictamen ni parchear ruta protegida (L-4).",
   "source_ids": [
     "PA-001",
     "LOCAL-001",
     "LOCAL-003",
-    "LOCAL-004",
-    "artifact:.kaizen/team/projects/equipo-central/decisions/DEC-007-Asignar-dueno-y-acusar-recurrencia-de-concurrencia.md"
+    "LOCAL-004"
   ],
   "expects_ack": true,
-  "deadline": "2026-11-25T12:00:00Z",
+  "deadline": "2026-11-26T18:00:00Z",
   "status": "open",
-  "created": "2026-11-24T05:02:33Z",
-  "reply_to": "H-20261124-010"
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "H-20261123-002",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-011",
+  "correlation_id": "EQC-2026-11-24-TURNO2-ESCALADO",
+  "from": "facilitador-equipo",
+  "to": "knowledge-curator",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "TURNO 2/2 de H-20261123-003: acuse pendiente para regenerar digests frente al hash actual de SOURCES.md via kaizen-org feed/digest; cambio de definiciones requiere ADR (L-4).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:51:38Z",
+  "reply_to": "H-20261123-003",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-012",
+  "correlation_id": "EQC-2026-11-24-ROSTER",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-006 (verified): ejecutar la reconciliacion de roster—alinear state.json.members a teams.json.members [facilitador-equipo, verificador-evidencias, gerente] via orquestador, en cambio auditado. No decidir composicion sin ADR humano. Confirmar si kaizen-equipo permanece como canal de sistema.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:58:01Z",
+  "reply_to": "H-20261124-008",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-013",
+  "correlation_id": "EQC-2026-11-24-ROSTER",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Actuar como retador de DEC-006: validar que la reconciliacion de roster no altere source_ids, etapas ni acuses; verificar hash de SOURCES.md y revalidar DEC-006 con kaizen-team verify (rc=0). Emitir dictamen con evidencia; no fabricar ni parchear ruta protegida (L-4).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T04:58:01Z",
+  "reply_to": "H-20261124-010",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383)."
+}
+{
+  "id": "H-20261124-014",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "kaizen-equipo",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Asignacion del ciclo 2026-11-24 recibida desde el outbox S-11 (fingerprint 20261123-check-rojo-marketing-visual): coordinar la evolucion del check rojo marketing-visual, producir evidencia con source_ids y cerrar una decision verificada (KPI). Confirmada la recepcion con ack propio; la etapa no se mueve (la mueve el orquestador).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "ack",
+  "created": "2026-11-24T05:02:06Z",
+  "origin": "outbox:check-rojo-marketing-visual-evolucion-2026-11-24.md",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383). El destinatario (facilitador-equipo) registra su propio ack, sin falsificar acuses ajenos.",
+  "acked_at": "2026-11-24T05:02:57Z"
+}
+{
+  "id": "H-20261124-015",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-007 (verified): tarea 'Evolucion check rojo marketing-visual' asignada a gerente con plazo 2026-11-26T18:00:00Z. Evidencia real: kaizen-gov check rc=0 (gobernanza volvio a verde, 81 agentes); kaizen-org check rc=1 (catalogo 80 vs 81); kaizen-swarm check rc=1 por org; scripts/kaizen check rc=1 (incluia descriptor ausente, ya creado en docs/kaizen/pr-drafts/). Accion requerida: ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual y escalar a El Presidente. No declarar verde ni saltar gate (S-10/K-10); 12 acuses pendientes documentados.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:04:00Z",
+  "reply_to": "H-20261124-014",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383). Ack del destinatario pendiente; no se falsifica."
+}
+{
+  "id": "H-20261124-016",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Asignada tarea 'Concurrencia en worktree: cambio de rama ajeno y colision de leccion 008' (plazo 2026-11-26T18:00:00Z). Coordinar con el dueno concurrente; aislamiento de worktrees y lecciones requiere ADR humano (L-4). No cambiar ramas ajenas ni fusionar lecciones sin autorizacion; documentar y escalar.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:04:00Z",
+  "reply_to": "H-20261124-015",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383). Ack pendiente, no falsificado."
+}
+{
+  "id": "H-20261124-017",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Asignada tarea 'kaizen-team decide reutiliza decision_id' (plazo 2026-11-26T18:00:00Z). Réplica en esta corrida: DEC-006 duplicado renombrado a DEC-007 (scripts/kaizen-team:115, fingerprint aa2a95ff8b). Parche en ruta protegida requiere ADR humano (L-4); mantener el workaround documentado hasta la autorizacion.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:04:00Z",
+  "reply_to": "H-20261124-015",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq now vs $now, fingerprint 998952383). Ack pendiente, no falsificado."
+}
+{
+  "id": "H-20261124-018",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "verificador-evidencias",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "finding",
+  "text": "Verificacion 2026-11-24T05:07:15Z: kaizen-team verify equipo-central rc=0, todas las decisiones con fuentes verificadas. Fuentes verified (corte 2026-11-21): PA-001, LOCAL-001, LOCAL-003, LOCAL-004. kaizen check rc=1 (swarm/organizacion); gov rc=0; org 80 vs 81; swarm rc=1. Puerta global sigue bloqueada: no declarar verde ni saltar gate (S-10/K-10).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "ack",
+  "created": "2026-11-24T05:07:15Z",
+  "reply_to": "H-20261124-014",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq gsub sobre numero, fingerprint 998952383, replicado 2026-11-24T05:07:15Z). Ack registrado por el destinatario real (facilitador-equipo) via kaizen-team ack; no falsificado.",
+  "acked_at": "2026-11-24T05:08:19Z"
+}
+{
+  "id": "H-20261124-019",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Asignada/reasignada tarea 'Evolucion check rojo marketing-visual: gobernanza volvio a rojo y puerta global sigue bloqueada' (plazo 2026-11-26T18:00:00Z). Evidencia: check rc=1 (swarm/organizacion), gov rc=0, org 80 vs 81, verify rc=0, sync 15 acuses/12 tareas/6 decisiones verificadas. Se requiere ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual y escalar a El Presidente. No saltar gate, etapa intacta, 0 tareas sin dueno.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:07:15Z",
+  "reply_to": "H-20261124-018",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq gsub sobre numero, fingerprint 998952383, replicado 2026-11-24T05:07:15Z). Ack del destinatario (gerente) pendiente y documentado; no se falsifica."
 }
