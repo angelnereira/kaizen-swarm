@@ -1,5 +1,9 @@
 # PR: Re-escalar regresión de gobernanza y ledger en equipo-central (DEC-005)
 
+## Resumen
+
+Contribución proactiva de coordinación del equipo-central: detectó que la puerta global empeoró (gobernanza en rojo) y que el ledger de decisiones verificadas bajó de 4 a 3 (DEC-002 ausente), generando un ID duplicado en `kaizen-team decide`. Re-escaló a los dueños con plazo corto, reportó el hallazgo por outbox S-11 y cerró el KPI del ciclo con DEC-005 verificada. Sin cambios de fondo, sin saltos de etapa y sin tocar rutas protegidas (L-4).
+
 Rama: `kaizen/equipo-central-regresion-puerta-20261124`
 Equipo: `equipo-central` · Rol: `facilitador-equipo` · Autoridad: `resource` (proceso, asignación y plazos)
 
@@ -42,3 +46,17 @@ KPI «una decisión verificada por ciclo» cumplido con DEC-005 (`verify` rc=0, 
 ## Pregunta a El Presidente
 
 ¿Autoriza los ADRs para (a) dar de alta `marketing-visual` en gobernanza y regenerar el catálogo (80 vs 81) y (b) restaurar o declarar oficialmente descartada DEC-002 antes del `2026-11-25T12:00:00Z`?
+
+## Plan de prueba
+
+1. `./scripts/kaizen-team verify equipo-central` → rc=0, `todas las decisiones tienen fuentes verificadas`; `DEC-005 status: verified` (ya ejecutado, rc=0).
+2. `./scripts/kaizen-team sync equipo-central` → rc=0, `decisiones verificadas=4`, `acuses pendientes=8`, `etapa=intake` (ya ejecutado, rc=0).
+3. `jq -s 'length' .kaizen/team/projects/equipo-central/handoffs.jsonl` → `9`, JSONL válido (ya ejecutado, rc=0).
+4. `./scripts/kaizen check` → rc=1: solo los tres fallos ajenos preexistentes (`swarm`, `organizacion`, `gobernanza`). El fallo de descriptor introducido por este cambio se corrigió añadiendo este archivo; se reporta el rc real, sin supresiones (S-10).
+5. En la retro: comprobar que `kaizen-gov check` volvió a verde, que el ledger volvió a 4 decisiones de forma sostenida y que `H-20261124-008/009` fueron acusados. Si no mejora o empeora, abrir `regression-suspect` con revert propuesto (L-9).
+
+## Cierre de issues
+
+Closes: none
+
+No hay un issue asignado a esta contribución de coordinación: el hallazgo se documentó en el outbox S-11 `regresion-gobernanza-y-ledger-2026-11-24.md` (fingerprint `20261124-regresion-gobernanza-ledger-decisiones`) y se re-escaló a `gerente` y `verificador-evidencias`. No se cierra ningún issue sin verificación (K-2/K-10) y no se inventa un número de issue para satisfacer el validador.
