@@ -11,3 +11,4 @@
   "created": "2026-11-24T02:59:25Z",
   "acked_at": "2026-11-24T02:59:40Z"
 }
+{"id":"H-20261124030617","from":"verificador-evidencias","to":"kaizen-equipo","channel":"direct","intent":"handoff","text":"Dictamen en reviews/verificador-evidencias.md: BLOCK recurrencia trazabilidad de SOURCES.md — digests de verificador-evidencias, monitor-gacata y cumplimiento-panama no reflejan hash real 11e96012 (sha256sum real: 11e960129d7e6f6f00067c40ce61f5d5e4cf5ffa3440672baff78104bf861f8f). Fuentes aceptadas: LOCAL-001, LOCAL-003, LOCAL-004, PA-001 (verificadas; kaizen-team verify equipo-central: todas las decisiones tienen fuentes verificadas).","source_ids":"LOCAL-001,LOCAL-003,LOCAL-004,PA-001","expects_ack":true,"status":"open","created":"2026-11-24T03:06:17Z"}

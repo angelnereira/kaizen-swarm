@@ -1,9 +1,11 @@
 [
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "verificador-evidencias",
+    "status": "ready",
+    "source": "outbox",
+    "ready_at": "2026-11-24T03:06:20Z",
+    "dictamen": ".kaizen/team/projects/equipo-central/reviews/verificador-evidencias.md"
   },
   {
     "task": "Digests desactualizados frente al hash actual de SOURCES.md",
