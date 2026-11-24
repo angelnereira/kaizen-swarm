@@ -393,3 +393,88 @@
   "reply_to": "H-20261124-018",
   "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq gsub sobre numero, fingerprint 998952383, replicado 2026-11-24T05:07:15Z). Ack del destinatario (gerente) pendiente y documentado; no se falsifica."
 }
+{
+  "id": "H-20261124-020",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "verificador-evidencias",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "finding",
+  "text": "Verificacion 2026-11-24T05:18:00Z: kaizen check rc=1 (swarm/organizacion/gobernanza); gov rc=1 'agente sin gobernanza: marketing-visual' (regresion frente a 05:05Z y 05:07Z); org rc=1 (catalogo 80 vs 81); swarm rc=1 con archivos reportados faltantes que [ -e ] confirma presentes (causa no verificada); kaizen-team verify rc=0 (todas las decisiones con fuentes verificadas); sync 16 acuses/12 tareas/10 decisiones verificadas, etapa intake, 0 tareas sin dueno. Fuentes verified (corte 2026-11-21): PA-001, LOCAL-001, LOCAL-003, LOCAL-004. Puerta global bloqueada: no declarar verde ni saltar gate (S-10/K-10).",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "ack",
+  "created": "2026-11-24T05:18:00Z",
+  "reply_to": "H-20261124-019",
+  "note": "Finding del retador verificador-evidencias dirigido al facilitador. Sobre completo escrito directamente por el bug 998952383 (kaizen-team handoff no escribe). Acusado por el destinatario real via kaizen-team ack; no falsificado.",
+  "acked_at": "2026-11-24T05:18:26Z"
+}
+{
+  "id": "H-20261124-021",
+  "correlation_id": "EQC-2026-11-24-EVOLUCION-CHECK-ROJO",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-011 (proceso/recurso) lista para verify: cierre del ciclo del check rojo marketing-visual con evidencia fresca y handoff acusado. Regresion confirmada: gov rc=1 (marketing-visual sin gobernanza), org rc=1 (80 vs 81), swarm rc=1, check rc=1. 0 tareas sin dueno; dos tareas 'Evolucion...' duplicadas con owner gerente, documentadas. Se requiere ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual, revisar la base de kaizen-swarm check y escalar a El Presidente. No saltar gate (S-10/K-10); etapa intacta.",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:18:00Z",
+  "reply_to": "H-20261124-020",
+  "note": "Sobre completo escrito directamente por el bug 998952383. Ack del destinatario (gerente) pendiente y documentado; no se falsifica."
+}
+{
+  "id": "H-20261124-022",
+  "correlation_id": "EQC-2026-11-24-INTEGRIDAD-KPI",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-012 verificada (4 fuentes verified, corte 2026-11-21): auditoria de integridad del KPI. sync=13 decisiones verificadas vs 9 IDs unicos (DEC-005 y DEC-007 duplicados; DEC-011 sin DEC-009/010; DEC-008-memo contado como decision). runtime/last.json ausente, lock ciclo-equipo-central.lock=0 bytes, 6 instancias activas con 2 prompts. Escalar a El Presidente ADR de serializacion runtime por (team, worktree) y ADR de max(decision_id)+1 excluyendo memoriales. No matar procesos ni parchear scripts/kaizen (L-4). Acusar antes 2026-11-26T18:00:00Z",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:19:00Z",
+  "reply_to": "MSG-FAC-2026-11-24-006",
+  "note": "Sobre completo escrito directamente: kaizen-team handoff falla (jq gsub sobre numero, fingerprint 998952383, rc=0 engañoso, replicado 2026-11-24T05:19:00Z). Ack del destinatario (gerente) pendiente y documentado; no se falsifica."
+}
+{
+  "id": "H-20261124-023",
+  "correlation_id": "EQC-2026-11-24-INTEGRIDAD-KPI",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-012 verificada: actuar como retador y auditar el ledger de decisiones (duplicados DEC-005/007, salto a DEC-011, DEC-008-memo sin decision_id contado como decision, brecha 13 vs 9). Proponer con source_ids; no parchear scripts/kaizen* sin ADR (L-4), no borrar duplicados ni restaurar runtime/last.json desde otra fuente (K-10). Revalidar hash de SOURCES.md (corte 2026-11-21). Acusar antes 2026-11-26T18:00:00Z",
+  "source_ids": [
+    "PA-001",
+    "LOCAL-001",
+    "LOCAL-003",
+    "LOCAL-004"
+  ],
+  "expects_ack": true,
+  "deadline": "2026-11-26T18:00:00Z",
+  "status": "open",
+  "created": "2026-11-24T05:19:00Z",
+  "reply_to": "MSG-FAC-2026-11-24-006",
+  "note": "Sobre completo escrito directamente por el bug 998952383 (kaizen-team handoff no escribio mensaje, rc=0 engañoso). Ack del destinatario (verificador-evidencias) pendiente y documentado; no se falsifica."
+}
