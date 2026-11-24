@@ -1,20 +1,31 @@
 [
   {
     "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
-    "owner": "?",
+    "owner": "verificador-evidencias",
     "status": "pending",
-    "source": "outbox"
+    "source": "outbox",
+    "role": "trazabilidad (NO resolución técnica; ADR humano, L-4)",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T03:33:00Z",
+    "deadline": "2026-11-26T18:00:00Z",
+    "ref": "handoff-bloq-arquitectura-ciclo4-2026-11-24.md"
   },
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
-    "owner": "?",
+    "owner": "verificador-evidencias",
     "status": "pending",
-    "source": "outbox"
+    "source": "outbox",
+    "role": "trazabilidad de fuentes",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T03:33:00Z"
   },
   {
     "task": "Digests desactualizados frente al hash actual de SOURCES.md",
-    "owner": "?",
+    "owner": "knowledge-curator",
     "status": "pending",
-    "source": "outbox"
+    "source": "outbox",
+    "role": "regeneración de digests",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T03:33:00Z"
   }
 ]
