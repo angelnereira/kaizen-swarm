@@ -7,8 +7,11 @@
     "role": "trazabilidad (NO resolución técnica; ADR humano, L-4)",
     "assigned_by": "facilitador-equipo",
     "assigned_at": "2026-11-24T03:36:00Z",
+    "ready_at": "2026-11-24T03:52:00Z",
+    "last_cycle": "EQC-2026-11-24-C7",
     "deadline": "2026-11-26T18:00:00Z",
-    "ref": "handoff-bloq-arquitectura-ciclo5-2026-11-24.md"
+    "ref": "handoff-bloq-arquitectura-ciclo7-2026-11-24.md",
+    "next_action": "verificador-evidencias: dictamen propio sobre DEC-005 y acuse de receptor con profundidad disponible"
   },
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
