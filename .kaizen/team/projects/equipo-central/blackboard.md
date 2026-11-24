@@ -115,3 +115,24 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 - Handoff con ack legítimo `H-20261124-026` (`kaizen-equipo`→`facilitador-equipo`, `status: ack` por `kaizen-team ack`); salientes `H-027`/`H-028` `open`, acuse pendiente documentado, 0 falsificados (bug `998952383`). `sync` → `acuses=23 | tareas=15 | decisiones verificadas=15 | bloqueadas=0`. [artefacto:handoffs.jsonl + comando]
 - Guard pre-vio aplicado (7 fallos recordados); bug `aa2a95ff8b` replicado: `decide` generó `DEC-015`, corregido a `DEC-014` tras verificar el archivo, sin tocar `scripts/kaizen*` (L-4). [comando + artefacto]
 - Etapa `intake` intacta (la mueve el orquestador). BLOCK de `architect` vigente. Sin push ni PR (gate rojo + concurrencia, ADR-0023). Sin leer credenciales. Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`). Escalado ADR a El Presidente vía `gerente` (`H-027`).
+
+## 2026-11-24T05:36:54Z — facilitador-equipo (recurrencia 5f1c9a3e, stop-the-line)
+
+- `jq … tasks.json` → la tarea «Evolución check rojo…» aparece 4 veces (`assigned_at` 05:02:06Z, 05:07:15Z, 05:27:44Z, 05:33:25Z); 18 tareas `assigned`, **0 sin dueño**. [artefacto + comando]
+- `grep '^topic:' DEC-01[45]-Cerrar*.md` → `Cerrar-ciclo-evolucion-check-rojo` (DEC-014, commiteada en `5c1c495`) y `Cerrar-ciclo-evolucion-check-rojo-gov-verde` (DEC-015, ciclo concurrente): **dos decisiones verificadas para el mismo ciclo**. No se borra ninguna (K-10). [artefacto + comando]
+- `kaizen-team sync equipo-central` → `acuses=25 | tareas=18 | decisiones verificadas=17 | bloqueadas=0`, etapa `intake`. `sync=17` no son 17 IDs únicos del ciclo. [comando reproducible]
+- **Stop-the-line** (≥3 repeticiones de la misma clase, regla de la definición del facilitador y L-11): no se crea DEC-016, no se mueve etapa, no se reasigna de nuevo. Sin push (ADR-0023). [decisión de proceso, autoridad `resource`]
+- Handoff con ack legítimo `H-20261124-031` (`kaizen-equipo`→`facilitador-equipo`, `status: ack`, `acked_at` del destinatario real vía `kaizen-team ack`); escalado `H-20261124-032` a `gerente` (`open`, acuse pendiente documentado, 0 falsificados). [artefacto:handoffs.jsonl]
+- Escalado `needs-human` a El Presidente: ADR de idempotencia de `kaizen-runtime work`, de numeración `max+1` excluyendo memos, de gobernanza/catálogo `marketing-visual` y de serialización de runtime. Hallazgo S-11 `5f1c9a3e`. Fuente: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`, corte 2026-11-21).
+
+## 2026-11-24T05:34:34Z — facilitador-equipo (ciclo 2026-11-24, gov en verde, deriva y cierre con ack)
+
+- `kaizen-meta drift` → `rc=1` `TypeError` (`387791946`); workaround manual `HEAD=5c1c4953…` ≠ `origin/main=407ed833…`: **deriva reportada antes que el síntoma** (meta-auditoría). [comando reproducible]
+- **Evolución verificada:** `kaizen-gov check` → `rc=0`, `todo en verde (81 agentes, 12 procesos)`: el título del hallazgo («volvió a rojo») **no se reproduce** en esta corrida; causa no verificada (K-10). [comando reproducible]
+- `kaizen-org check` → `rc=1` (`80 vs 81`); `kaizen-swarm check` → `rc=1` por org; `kaizen check` → `rc=1` (`FALLA: swarm`, `FALLA: organizacion`; deuda `0 <= 0`); `kaizen-team check` → `rc=0` (25 fuentes). Puerta global bloqueada, no declarada verde (S-10/K-10). [comando reproducible]
+- `kaizen-team decide` → `rc=0` generó `DEC-016` (`aa2a95ff8b`); verificado el archivo y renombrado a **DEC-015** con `decision_id` corregido. `kaizen-team verify equipo-central` → `rc=0`, `status: verified` en DEC-015 (4 fuentes verificadas, corte 2026-11-21). KPI del ciclo cerrado con decisión única. [artefacto + comando]
+- `tasks.json` → 3 entradas `owner:"?"` reasignadas (`gerente` ×1, `verificador-evidencias` ×2), plazo `2026-11-26T18:00:00Z`: **0 sin dueño**. [artefacto]
+- Handoff con **ack legítimo** `H-20261124-026` (`kaizen-equipo`→`facilitador-equipo`, `status: ack`, `acked_at` del destinatario real vía `kaizen-team ack`). Salientes `H-20261124-029/030` (`gerente`, `verificador-evidencias`), `expects_ack:true`, `open`, acuse pendiente documentado, 0 falsificados. Bug `998952383` replicado (`rc=0` sin escritura). [artefacto:handoffs.jsonl]
+- `kaizen-team sync` → `acuses=25 | tareas=18 | decisiones verificadas=16 | etapa=intake`. `grep '^decision_id:' | sort | uniq -c` → 11 IDs únicos: `sync` cuenta archivos `verified`, no decisiones. [comando reproducible]
+- Memorial `DEC-015-memo.md` persistido y completo; finding S-11 `20261124-dec015-gov-verde-deriva`; lección `2026-11-24-018-decision.md`; diario `2026-11-24-equipo-central-0534.md`. [artefactos]
+- Guard pre-vio aplicado (7 fallos). Concurrencia de instancias del mismo agente reportada S-11 y escalada (`resource`); no se detuvieron procesos. Etapa `intake` intacta (la mueve el orquestador), BLOCK de `architect` vigente. Sin push ni PR (deriva + gate rojo + concurrencia, ADR-0023). Sin leer credenciales. Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`).
