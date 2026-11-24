@@ -1,0 +1,13 @@
+{
+  "id": "H-20261124025925",
+  "from": "facilitador-equipo",
+  "to": "kaizen-equipo",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "Decisión DEC-001 de equipo-central verificada: kaizen-team verify → todas las decisiones tienen fuentes verificadas. Evidencia: source_ids [LOCAL-001, LOCAL-003, LOCAL-004, PA-001] verificados en SOURCES.md (status verified). Tarea pendiente: 'Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético' asignada a kaizen-equipo (lease: due 2026-12-01).",
+  "source_ids": "LOCAL-001,LOCAL-003,LOCAL-004,PA-001",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T02:59:25Z",
+  "acked_at": "2026-11-24T02:59:40Z"
+}

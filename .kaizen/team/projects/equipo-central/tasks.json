@@ -1,11 +1,5 @@
 [
   {
-    "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
-  },
-  {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
     "owner": "?",
     "status": "pending",
@@ -16,5 +10,12 @@
     "owner": "?",
     "status": "pending",
     "source": "outbox"
+  },
+  {
+    "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
+    "owner": "kaizen-equipo",
+    "due": "2026-12-01",
+    "status": "assigned",
+    "created": "2026-11-24T02:56:28Z"
   }
 ]
