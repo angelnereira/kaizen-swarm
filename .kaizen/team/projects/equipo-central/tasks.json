@@ -118,5 +118,35 @@
     "assigned_at": "2026-11-24T05:07:15Z",
     "due": "2026-11-26T18:00:00Z",
     "note": "Ciclo 2026-11-24. Reasignacion de reinyeccion (S-11 5f1c9a3e). Dueno de la coordinacion y del escalado a El Presidente. Requiere ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual; no saltar gate (S-10/K-10). Etapa intacta (la mueve el orquestador)."
+  },
+  {
+    "task": "\"Evolución check rojo marketing-visual: gobernanza volvió a rojo y puerta global sigue bloqueada\"",
+    "owner": "gerente",
+    "status": "assigned",
+    "source": "outbox",
+    "due": "2026-11-26T18:00:00Z",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T05:27:44Z",
+    "note": "Ciclo 2026-11-24, DEC-014 (verified). Reasignacion de tarea sin dueno: dueno de la coordinacion y escalado a El Presidente. Requiere ADR humano (L-4) para regenerar catalogo/gobernanza de marketing-visual; no saltar gate (S-10/K-10). Etapa intacta."
+  },
+  {
+    "task": "DEC-011-memo.md duplica decision_id y el KPI sigue inflado tras la revision L-9",
+    "owner": "verificador-evidencias",
+    "status": "assigned",
+    "source": "outbox",
+    "due": "2026-11-26T18:00:00Z",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T05:27:44Z",
+    "note": "Ciclo 2026-11-24, DEC-014 (verified). Auditoria del KPI y del ledger de decisiones; retador (voz obligatoria). No borrar duplicados ni restaurar archivos desde HEAD/demo (K-10); no parchear scripts/kaizen* sin ADR (L-4)."
+  },
+  {
+    "task": "KPI de decisiones verificadas inflado por duplicados y telemetria de runtime ausente",
+    "owner": "verificador-evidencias",
+    "status": "assigned",
+    "source": "outbox",
+    "due": "2026-11-26T18:00:00Z",
+    "assigned_by": "facilitador-equipo",
+    "assigned_at": "2026-11-24T05:27:44Z",
+    "note": "Ciclo 2026-11-24, DEC-014 (verified). Auditoria del KPI y del ledger de decisiones; retador (voz obligatoria). No borrar duplicados ni restaurar archivos desde HEAD/demo (K-10); no parchear scripts/kaizen* sin ADR (L-4)."
   }
 ]
