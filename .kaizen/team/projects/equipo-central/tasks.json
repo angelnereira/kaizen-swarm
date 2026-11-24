@@ -1,20 +1,26 @@
 [
   {
     "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "needs-human:architect",
+    "status": "escalated",
+    "source": "outbox",
+    "due": "2026-11-25",
+    "note": "BLOCK tecnico con veto vinculante; fuera de la escuadra; escalado avalado por gerente (resource)."
   },
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "verificador-evidencias",
+    "status": "assigned",
+    "source": "outbox",
+    "due": "2026-11-25",
+    "note": "Duero natural en la escuadra; dictamen APPROVE emitido; FIND-VERIF-TRAZ-001 sigue abierta."
   },
   {
     "task": "Digests desactualizados frente al hash actual de SOURCES.md",
-    "owner": "?",
-    "status": "pending",
-    "source": "outbox"
+    "owner": "needs-human:knowledge-curator",
+    "status": "escalated",
+    "source": "outbox",
+    "due": "2026-11-25",
+    "note": "Regenerar digests requiere ADR humano (L-4); fuera de la escuadra."
   }
 ]

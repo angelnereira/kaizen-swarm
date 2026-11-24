@@ -1,0 +1,26 @@
+{
+  "id": "H-20261124041635-001",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-002: revalidar trazabilidad de SOURCES.md; mantener FIND-VERIF-TRAZ-001 abierta hasta ADR humano",
+  "source_ids": "LOCAL-004,LOCAL-002,PA-001,ISO-001",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T04:17:46Z",
+  "acked_at": "2026-11-24T04:17:46Z"
+}
+{
+  "id": "H-20261124041635-002",
+  "from": "facilitador-equipo",
+  "to": "gerente",
+  "channel": "direct",
+  "intent": "handoff",
+  "text": "DEC-002: escalar BLOCK de arquitectura y digests desactualizados a needs-human (plazo 2026-11-25T18:00Z)",
+  "source_ids": "LOCAL-004,ISO-001",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T04:17:46Z",
+  "acked_at": "2026-11-24T04:17:46Z"
+}
