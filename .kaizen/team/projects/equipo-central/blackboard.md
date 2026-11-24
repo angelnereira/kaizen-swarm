@@ -65,3 +65,11 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 - KPI del ciclo: **DEC-007** con 4 `source_ids` verificados; `verify` rc=0 escribe `verified` (comportamiento del tool, no consenso humano). DEC-006 no se rehízo: es antecedente. [artifact + comando]
 - `kaizen-learn known guard` → 1 fallo recordado (`2925846061`): no matar procesos, no parchear `scripts/kaizen*`, no restaurar desde HEAD, no push con concurrencia. [comando reproducible]
 - Etapa `intake` sin cambios; BLOCK de `architect` intacto; sin push ni PR (4 procesos activos, ADR-0023). Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`, corte 2026-11-21). [dato]
+
+## 2026-11-24T05:05:24Z — facilitador-equipo (colision de IDs por concurrencia)
+
+- `git ls-tree --name-only HEAD .../decisions/` + `grep decision_id` → 8 archivos con IDs DEC-001, 003, 004, 005, 005, 006, 007, 007: **dos DEC-007 y dos DEC-005** en el mismo HEAD. [comando reproducible]
+- `./scripts/kaizen-team verify equipo-central` → rc=0: valida `source_ids` pero **no detecta IDs duplicados**; `sync` cuenta 6 decisiones verificadas por archivo. [comando reproducible]
+- `ps` → 6 procesos `opencode run --agent facilitador-equipo` activos (tercera pareja @05:0xZ). `runtime/last.json` sigue en `agents=1`. [comando reproducible]
+- La decision ajena `DEC-007-Evolucionar-check-rojo-marketing.md` aparece borrada en el worktree; **no se restauro ni se modifico** (K-10, artefacto de otra instancia). [dato]
+- Escalado S-11 `colision-id-decisiones-concurrencia-facilitador-equipo`; ADR humano debe incluir ID unico y deteccion de duplicados en `verify` (L-4). `stop-the-line`. [artifact]
