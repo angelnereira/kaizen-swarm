@@ -4,7 +4,21 @@
 - **Proyecto:** `equipo-central` (KPI: una decisión verificada por ciclo)
 - **Ciclo:** `EQC-2026-11-24-C8`
 - **Refs:** `FIND-VERIF-TRAZ-001`, `REV-VERIF-TRAZ-2026-11-24`, `DEC-006`, S-11 `verificador-trazabilidad-11e96012`
-- **Cierre de issue:** no aplica — el hallazgo se identifica por `source_id`/fingerprint, no por número de issue (K-3).
+- **Cierre de issues:** `Closes: none` — no hay issue numérico; el hallazgo se identifica por `source_id`/fingerprint (K-3).
+
+## Resumen
+
+Re-verificación de la trazabilidad de `SOURCES.md` tras una nueva modificación (hash `11e96012…`, `mtime` `2026-11-24T03:12:11Z`). Los tres digests de conocimiento siguen citando hashes obsoletos y fecha de corte `2026-11-21`: dictamen `BLOCK`, fuentes marcadas `stale` y regeneración escalada a ADR humano (L-4). `DEC-006` cubre el KPI de una decisión verificada por ciclo. Sin cambios en `SOURCES.md`, digests, manifest ni `scripts/kaizen*`.
+
+## Plan de prueba
+
+1. `sha256sum .kaizen/org/knowledge/SOURCES.md` → `11e96012…` (RC 0).
+2. `stat -c '%y' .kaizen/org/knowledge/SOURCES.md` → `2026-11-24T03:12:11Z` (RC 0).
+3. `grep -rniE '11e96012|8b11e0a8|1242d7f7' .kaizen/org/knowledge/digests/*.md` → tres hashes obsoletos (RC 0).
+4. `grep -n 'SOURCES' .kaizen/org/knowledge/manifest.jsonl` → entradas 5/19/23 obsoletas, sin hash real (RC 0).
+5. `grep -nE '^\| *(LOCAL-001|LOCAL-003|LOCAL-004|PA-001) *\|' .kaizen/org/knowledge/SOURCES.md` → 4 filas `verified` (RC 0).
+6. `scripts/kaizen-team check` y `scripts/kaizen-team sync equipo-central` → en verde (RC 0).
+7. `scripts/kaizen check` → RC 1 por descriptores/subsistemas ajenos; el descriptor de este PR queda conforme tras esta revisión. No se silencia ni se relaja la línea base (K-10/L-10).
 
 ## Alcance
 
@@ -56,6 +70,10 @@ Fuentes `verified` usadas: `PA-001`, `LOCAL-001`, `LOCAL-003`, `LOCAL-004` (fila
 ## Riesgo y reversibilidad
 
 Riesgo bajo: solo artefactos de verificación y coordinación; no se modifica `SOURCES.md`, digests, manifest ni `scripts/kaizen*`. Reversión: eliminar los archivos nuevos y revertir las 2 líneas de `handoffs.jsonl` y el hunk de `tasks.json`. El BLOCK técnico, el `stop-the-line` y la aprobación humana de `DEC-001` siguen abiertos y escalados: nada se levanta con este cambio.
+
+## Cierre de issues
+
+`Closes: none`. No existe issue numérico asociado: el seguimiento se hace mediante el finding `FIND-VERIF-TRAZ-001`, la decisión `DEC-006` y el hallazgo S-11 con fingerprint `verificador-trazabilidad-11e96012`. No se inventa un número de issue para satisfacer al validador (K-10).
 
 ## Verificación
 
