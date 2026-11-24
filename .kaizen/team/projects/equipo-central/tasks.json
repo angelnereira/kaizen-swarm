@@ -16,11 +16,19 @@
   {
     "task": "Recurrencia — trazabilidad de SOURCES.md rota tras nueva modificación (hash 11e96012)",
     "owner": "verificador-evidencias",
-    "status": "pending",
+    "status": "ready",
     "source": "outbox",
     "role": "trazabilidad de fuentes",
     "assigned_by": "facilitador-equipo",
-    "assigned_at": "2026-11-24T03:33:00Z"
+    "assigned_at": "2026-11-24T03:33:00Z",
+    "ready_at": "2026-11-24T03:58:47Z",
+    "last_cycle": "EQC-2026-11-24-C8",
+    "verdict": "BLOCK",
+    "deadline": "2026-11-26T18:00:00Z",
+    "ref": "handoff-recurrencia-sources-2026-11-24.md",
+    "ref_review": "reviews/verificador-evidencias-recurrencia-sources-2026-11-24.md",
+    "ref_decision": "decisions/DEC-006-Trazabilidad-SOURCES-hash-11e96012.md",
+    "next_action": "knowledge-curator: acusar MSG-VERIF-2026-11-24-001 y regenerar digests/manifest/expediente research tras ADR humano (L-4); qa: verificar sha256sum 11e96012 y mtime no anterior antes de cerrar FIND-VERIF-TRAZ-001"
   },
   {
     "task": "Digests desactualizados frente al hash actual de SOURCES.md",
