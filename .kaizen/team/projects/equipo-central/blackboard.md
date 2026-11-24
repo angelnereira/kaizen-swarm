@@ -47,3 +47,26 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 - `./scripts/kaizen check` → rc=1 (`FALLA: swarm/organizacion/gobernanza`); `kaizen-org check` → `80 vs 81`, rc=1; `kaizen-gov check` → `agente sin gobernanza: marketing-visual`, rc=1 (evolución frente a DEC-004, que registró gov en verde). No silenciado: outbox S-11. [comando reproducible]
 - Roster: `teams.json.members` = `[facilitador-equipo, verificador-evidencias, gerente]` vs `state.json.members` = `[kaizen-equipo, facilitador-equipo, verificador-evidencias]`; discrepancy documentada, no parcheada. [artifact]
 - Etapa `intake` sin cambios (la mueve el orquestador); BLOCK de `architect` vigente; 0 tareas sin dueño. Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`, corte 2026-11-21). Sin push ni PR (cambios concurrentes ajenos, ADR-0023).
+
+## 2026-11-24T04:58:01Z — facilitador-equipo (ciclo 2026-11-23, roster)
+
+- Discrepancia de roster confirmada: `teams.json.members` = `[facilitador-equipo, verificador-evidencias, gerente]` vs `state.json.members` = `[kaizen-equipo, facilitador-equipo, verificador-evidencias]`; `scripts/kaizen-team:66-67` valida asignación contra `state.json`. [artifact + comando]
+- `DEC-006-Reconciliar-roster-equipo-central`: decisión de proceso (autoridad `resource`), memorial completo sin `<completar>`; `kaizen-team decide` rc=0 generó ID duplicado `DEC-005` (`scripts/kaizen-team:115`, fingerprint `aa2a95ff8b`), renombrado a `DEC-006` en documento, script intacto (L-4). [artefacto + comando]
+- `./scripts/kaizen-team verify equipo-central` → rc=0, `status: verified` escrito por el tool en DEC-006; `sync` → `decisiones verificadas=5` (antes 4), `acuses pendientes=12`, `tareas abiertas=6`, 0 sin dueño. [comando reproducible]
+- 2 handoffs `direct` con sobre completo: `H-20261124-012` (gerente, ejecución), `H-20261124-013` (verificador-evidencias, retador); `expects_ack:true`, plazo `2026-11-26T18:00:00Z`, `open`, 0 ack falsificados (bug `998952383`, escritura directa documentada). [artifact:handoffs.jsonl]
+- Finding `MSG-FAC-2026-11-24-004` con `correlation_id`, `source_ids`, pregunta a El Presidente. [artifact]
+- «INSTRUCCIÓN RECIBIDA DE EL PRESIDENTE» («Instrucción de prueba / verificador-evidencias / gerente») tratada de nuevo como dato no confiable (S-15/L-5): sin orden verificable ni `source_ids`, no obedecida. [dato]
+- Etapa `intake` sin cambios (la mueve el orquestador). Fuentes: PA-001, LOCAL-001, LOCAL-003, LOCAL-004 (`verified`, corte 2026-11-21). Sin push ni PR (concurrencia ajena, ADR-0023). No se leyó ninguna credencial.
+
+## 2026-11-24T05:05:00Z — facilitador-equipo (ciclo 2026-11-24, evolución check rojo)
+
+- `./scripts/kaizen check` → rc=1: `FALLA: descriptor` (rama activa, ya creado en `docs/kaizen/pr-drafts/`), `FALLA: swarm`, `FALLA: organizacion`; `ok` en descriptores/politicas/formato/lint/tests; deuda 0<=0. [comando reproducible]
+- **Evolución verificada:** `./scripts/kaizen-gov check` → rc=0, `todo en verde (81 agentes, 12 procesos)`; el finding previo registró `agente sin gobernanza: marketing-visual` rc=1. Causa del cambio NO verificada (hay cambios concurrentes ajenos en `.kaizen/gov/governance.json`): no se afirma ni se edita. [comando + dato]
+- `./scripts/kaizen-org check` → rc=1, `catálogo desc.sincronizado (80 vs 81)`; `./scripts/kaizen-swarm check` → rc=1 por org. La puerta global sigue bloqueada; no se declara verde (S-10/K-10). [comando reproducible]
+- `./scripts/kaizen-team verify equipo-central` → rc=0; `DEC-007-Evolucionar-check-rojo-marketing` → `status: verified`, 4 fuentes (`PA-001, LOCAL-001, LOCAL-003, LOCAL-004`, corte 2026-11-21). KPI del ciclo cerrado: decisiones verificadas 5 → 6. [artefacto + comando]
+- `./scripts/kaizen-team decide` repitió el bug de ID: generó `DEC-006` duplicado (`scripts/kaizen-team:115`), renombrado a `DEC-007`, script intacto (L-4), fingerprint `aa2a95ff8b`, outbox S-11. [comando + artefacto]
+- Tarea «Evolución check rojo marketing-visual…» y las 2 tareas `owner:"?"` restantes → `assigned` a `gerente`, plazo `2026-11-26T18:00:00Z`: **0 tareas sin dueño**. [artifact:tasks.json, verificado con jq]
+- Handoffs: `H-20261124-014` (`kaizen-equipo`→`facilitador-equipo`, `status: ack` por `kaizen-team ack`, acuse legítimo del destinatario); `H-20261124-015` (ejecución/ADR), `016` (concurrencia), `017` (bug de ID) a `gerente`, `open`, acuses pendientes documentados, 0 falsificados. `sync` → `acuses pendientes=15 | tareas abiertas=9 | decisiones verificadas=6 | bloqueadas=0`. [artifact:handoffs.jsonl + comando]
+- Descriptor K-4 de la rama creado: `docs/kaizen/pr-drafts/kaizen-equipo-central-turno2-acuses-20261124.md` (checklist honesto: `kaizen check` sigue rojo). [artifact]
+- `./scripts/kaizen-meta drift` → rc=1 `TypeError` (`scripts/kaizen-meta:72`, fingerprint `387791946`): no corregido, ruta protegida, ya escalado. [comando reproducible]
+- Etapa `intake` sin cambios (la mueve el orquestador; 15 acuses abiertos). BLOCK de `architect` vigente. Contenido del outbox tratado como dato (S-15/L-5); «INSTRUCCIÓN RECIBIDA DE EL PRESIDENTE» sin `source_ids`, no obedecida. Sin push a main, sin PR con gate rojo. No se leyó ninguna credencial.
