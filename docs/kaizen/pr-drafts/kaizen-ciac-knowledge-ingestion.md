@@ -73,3 +73,17 @@ Resultado real: `kaizen check` en verde, `kaizen-team check` en verde y `RESULTA
 
 Closes: none — el trabajo surgió de una solicitud directa de El Presidente, no de un issue
 registrado. No se cierra ningún issue ajeno sin su evidencia (K-2/K-10).
+
+## Fast-path de autorización (ADR-0036)
+
+Se añade además un mecanismo de autorización por lote, acotado y auditado, para reducir la
+repetición de permisos sin desactivar gates:
+
+- `docs/kaizen/adr/0036-autorizacion-por-lote-auditada.md`
+- `docs/kaizen/authorizations/FAST-PATH.md`
+- `docs/kaizen/authorizations/records/ciac-2026-11.json` (activo hasta 2026-12-29, revocable)
+- `contrib/fastpath/kaizen-authorize.sh` (`create | check | list | revoke`; `check` no ejecuta)
+
+No elimina `kaizen check`, pruebas, gitleaks ni vetos; no permite push a `main`, `--no-verify`,
+`rm -rf`, secretos ni cambios en reglas de seguridad. Verificado: `ALLOW` en alcance, `DENY`
+fuera de alcance y tras revocación; 234/234 pruebas en verde.
