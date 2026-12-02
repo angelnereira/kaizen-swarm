@@ -18,6 +18,6 @@
   ],
   "stage": "review",
   "created": "2026-11-22T20:19:00Z",
-  "updated": "2026-11-23T01:23:06Z",
-  "notes": "DEC-001 propuesta; BLOCK de arquitectura abierto; humano=A pendiente"
+  "updated": "2026-11-23T01:52:30Z",
+  "notes": "DEC-001 BLOCK abierto + DEC-002 proposed (captura Xwayland) + DEC-003 proposed (recurrencia trazabilidad SOURCES, H-3 corregido: 3 entradas desactualizadas en manifest, no 0); tres handoffs con ack pendiente; humano=A pendiente para ADR de corrección (rutas protegidas L-4); etapa review sin cambio"
 }
