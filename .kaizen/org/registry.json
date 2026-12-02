@@ -275,6 +275,17 @@
     "triggers": "[knowledge.updated:CIAC-005, knowledge.updated:CIAC-009, incident.data-breach, incident.data-leak, project.created]"
   },
   {
+    "id": "deep-researcher",
+    "name": "Investigador Profundo",
+    "department": "conocimiento",
+    "version": 1,
+    "status": "active",
+    "proactivity": "high",
+    "autonomy": "scoped",
+    "veto": "scope",
+    "triggers": "[research.required:*, capability.gap:*, task.blocked:*]"
+  },
+  {
     "id": "dev1-core",
     "name": "Dev Core y Dominio",
     "department": "tecnologia",
