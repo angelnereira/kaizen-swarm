@@ -36,3 +36,6 @@ Ninguno de comportamiento; solo artefactos de gobernanza del equipo y outbox.
 Sin `Closes #N`: no hay issue numérico asignado; seguimiento en
 `NH-DE-2026-11-22-001`. Preparado para que el orquestador ejecute push/PR si
 El Presidente resuelve el conflicto de autoridad.
+
+## Cierre de issues
+Closes: none — consolidación sin issue asociado.

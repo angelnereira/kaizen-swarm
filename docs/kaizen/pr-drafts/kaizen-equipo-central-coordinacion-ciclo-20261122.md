@@ -38,3 +38,4 @@ Resolves # — documento de coordinación, sin issue asociado.
 - [x] `git diff --stat origin/main...HEAD` — solo finding + descriptor
 - [ ] Documentación actualizada
 - [ ] Linea base no empeora
+Closes: none — consolidación sin issue asociado.

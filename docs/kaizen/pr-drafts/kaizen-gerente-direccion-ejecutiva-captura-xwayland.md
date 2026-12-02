@@ -48,3 +48,12 @@ Comandos ejecutados y salidas reales en `DEC-002` §3: `xwd -root -silent` → B
 ## Criterio financiero / cumplimiento
 
 Sin gasto, precio ni pago en este ordenamiento: no se dispara el veto de `finanzas-panamas` (KPI cumplido por no aplicabilidad, con board financiero y normativo). PA-001 y PA-006 sustentan la prohibición de capturar credenciales o datos personales.
+
+## Resumen
+Cambios consolidados desde su rama de origen a `main`.
+
+## Plan de prueba
+`scripts/kaizen check` y `bash tests/run.sh` sobre la rama de integración.
+
+## Cierre de issues
+Closes: none — consolidación sin issue asociado.

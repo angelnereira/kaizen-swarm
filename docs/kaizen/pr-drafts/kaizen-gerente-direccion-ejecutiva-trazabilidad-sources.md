@@ -51,3 +51,12 @@ Comandos y salidas reales en `DEC-003` §3: `sha256sum` → `11e96012…`; `stat
 ## Criterio financiero / cumplimiento
 
 Sin gasto, precio ni pago en este ordenamiento: no se dispara el veto de `finanzas-panamas` (KPI cumplido por no aplicabilidad, con board financiero y normativo). `finanzas activas`: el ledger local sigue operativo; el consumo de la sesión se registra con `kaizen-tokens record`. REG-EV-05/07 y PA-001 sustentan la corrección de trazabilidad sin exponer datos personales.
+
+## Resumen
+Cambios consolidados desde su rama de origen a `main`.
+
+## Plan de prueba
+`scripts/kaizen check` y `bash tests/run.sh` sobre la rama de integración.
+
+## Cierre de issues
+Closes: none — consolidación sin issue asociado.
