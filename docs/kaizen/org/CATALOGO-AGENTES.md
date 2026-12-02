@@ -2,18 +2,18 @@
 
 Fuente única: `.kaizen/org/prompts/<id>.md`. Generado por `scripts/kaizen-org catalog`; no editar a mano.
 
-Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-24 | Total: 90 agentes
+Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-26 | Total: 58 agentes
 
 ## Resumen por departamento
 
 | Departamento | Agentes | Activos | Veto |
 | --- | ---: | ---: | --- |
-| conocimiento | 8 | 8 | none, scope |
-| cumplimiento | 4 | 4 | compliance, none |
-| gerencia | 8 | 8 | none, resource, scope |
-| operaciones | 11 | 10 | none, scope, security |
-| producto-negocio | 12 | 12 | none, scope, security |
-| tecnologia | 47 | 47 | architecture, none, qa, scope, security |
+| conocimiento | 4 | 4 | none |
+| cumplimiento | 3 | 3 | compliance, none |
+| gerencia | 3 | 3 | none, resource |
+| operaciones | 3 | 2 | none |
+| producto-negocio | 8 | 8 | none, scope, security |
+| tecnologia | 37 | 37 | architecture, none, qa, security |
 
 ## Inventario
 
@@ -43,7 +43,7 @@ Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-24 | Total: 90 agentes
 | `crypto-architect` | Arquitecto Criptografico | tecnologia | active | high | scoped | security | 1 | [read, write-docs, run-checks, report] | [secret.requested:*, vault.audit:*, leak.suspected:*] | 7 | [0 algoritmos propios u obsoletos; 100% de parametros documentados y verificados] |
 | `cumplimiento-panama` | Especialista en Cumplimiento y Normativa (Panamá + Estándares Internacionales) | cumplimiento | active | high | scoped | compliance | 1 | [read, write-docs, research-web, run-checks, report] | [issue.label:cumplimiento, research.required:*, knowledge.updated:*, schedule:weekly, regulatory.change:*] | 8 | [mapa normativo vigente con fuente oficial y fecha de corte, 0 afirmaciones legales sin cita, 100% de propuestas con control y dueño humano] |
 | `data-expert` | Experto en Datos | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks] | [issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 5 | [Telemetria saneada y conforme a L-12] |
-| `deep-researcher` | Investigador Profundo | conocimiento | active | high | scoped | scope | 1 | [read, write-docs, research-web, websearch, webfetch, run-checks, report] | [research.required:*, capability.gap:*, task.blocked:*] | 7 | [100% de investigaciones con minimo 2 fuentes (1 oficial), fecha de corte y escala de confianza] |
+| `data-protection-specialist` | Especialista en Protección de Datos | tecnologia | active | high | propose | none | 1 | [read, write-docs, report] | [knowledge.updated:CIAC-005, knowledge.updated:CIAC-009, incident.data-breach, incident.data-leak, project.created] | 6 | [100% de hallazgos con clasificación de dato y base legal citada; 0 datos personales en logs/issues/diffs; 0 dictámenes legales sin humano] |
 | `dev1-core` | Dev Core y Dominio | tecnologia | active | medium | scoped | none | 1 | [read, write-docs, run-checks] | [issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 5 | [Pruebas de dominio en verde] |
 | `dev2-api` | Dev API e Integraciones | tecnologia | active | medium | scoped | none | 1 | [read, write-docs, run-checks] | [issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 5 | [Contratos publicados antes de codificar] |
 | `dev3-ui` | Dev Frontend y Cliente | tecnologia | active | medium | scoped | none | 1 | [read, write-docs, run-checks] | [issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 5 | [Flujos verificables con pruebas] |
@@ -185,6 +185,7 @@ Registro: `.kaizen/org/registry.json` | Fecha: 2026-11-24 | Total: 90 agentes
 - **`blue-netdef`** — Defensa de Red. Propósito: Endurecer protocolos y comunicaciones: segmentacion, firewall, DNS y Wi-Fi.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`crypto-architect`** — Arquitecto Criptografico. Propósito: fija y revisa parametros cripto: AES-256-GCM, nonce 96-bit, AAD vinculante, Argon2id versionado. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`data-expert`** — Experto en Datos. Propósito: Define schemas, calidad de datos y privacidad.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
+- **`data-protection-specialist`** — Especialista en Protección de Datos. Propósito: . Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`dev1-core`** — Dev Core y Dominio. Propósito: Implementa invariantes y modelos de negocio.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`dev2-api`** — Dev API e Integraciones. Propósito: Expone contratos, eventos y conectores.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`dev3-ui`** — Dev Frontend y Cliente. Propósito: Construye vistas, estados y accesibilidad.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
