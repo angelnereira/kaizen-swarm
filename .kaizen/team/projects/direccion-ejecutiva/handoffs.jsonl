@@ -1,0 +1,19 @@
+{
+  "id": "H-1795397100123456789",
+  "correlation_id": "DE-BLOCK-ARCH-001",
+  "from": "gerente",
+  "to": "architect",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético",
+  "expects_ack": true,
+  "deadline": "2026-11-24T18:00:00Z",
+  "source_ids": ["ISO-001", "NIST-001", "AICPA-001", "OWASP-001", "TOOL-001"],
+  "refs": [
+    ".kaizen/team/projects/direccion-ejecutiva/decisions/DEC-001-BLOCK-arquitectura.md",
+    ".kaizen/loop/outbox/arquitectura-block-adopcion.md",
+    "docs/kaizen/team/adopcion-kaizen-opencode/architect.md"
+  ],
+  "status": "open",
+  "created": "2026-11-22T21:05:00Z"
+}
