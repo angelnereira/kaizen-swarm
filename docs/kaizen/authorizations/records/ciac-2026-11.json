@@ -1,0 +1,23 @@
+{
+  "id": "ciac-2026-11",
+  "autorizado_por": "El Presidente",
+  "alcance": [
+    "git commit",
+    "git push -u origin kaizen/",
+    "git add ",
+    "git status",
+    "scripts/kaizen-org ",
+    "scripts/kaizen-team ",
+    "scripts/kaizen check",
+    "bash tests/run.sh",
+    "python3 contrib/ciac-knowledge/",
+    "bash contrib/ciac-knowledge/"
+  ],
+  "motivo": "Entrega CIAC autorizada: reducir autorizaciones repetidas sin desactivar gates",
+  "evidencia": "El Presidente, 2026-11-29: procede documenta e implementa",
+  "emitido": "2026-11-29T13:58:17Z",
+  "expira": "2026-12-29T13:58:17Z",
+  "estado": "active",
+  "nota": "No habilita push a main, --no-verify, rm -rf, secretos ni desactivar gates",
+  "record_sha256": "8d604e85e5d484c0279d6630a83b88f5c804140b206c0f5c4d5a5ff9853611df"
+}

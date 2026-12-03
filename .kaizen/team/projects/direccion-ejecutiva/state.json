@@ -1,0 +1,23 @@
+{
+  "slug": "direccion-ejecutiva",
+  "goal": "Tomar decisiones de diseño, arquitectura y requerimientos funcionales con criterio ejecutivo, normativo, legal y financiero; mantener las finanzas activas",
+  "kpi": "100% de decisiones con board, source_ids y humano como A en sensibles; 0 decisiones financieras sin criterio de finanzas/cumplimiento",
+  "facilitator": "facilitador-equipo",
+  "decision_owner": "gerente",
+  "members": [
+    "gerente",
+    "director-producto",
+    "analista-negocios",
+    "cumplimiento-panama",
+    "legal-corporativo",
+    "auditor-riesgos",
+    "finanzas-panamas",
+    "fiscal-integration-specialist",
+    "verificador-evidencias",
+    "facilitador-equipo"
+  ],
+  "stage": "review",
+  "created": "2026-11-22T20:19:00Z",
+  "updated": "2026-11-23T01:52:30Z",
+  "notes": "DEC-001 BLOCK abierto + DEC-002 proposed (captura Xwayland) + DEC-003 proposed (recurrencia trazabilidad SOURCES, H-3 corregido: 3 entradas desactualizadas en manifest, no 0); tres handoffs con ack pendiente; humano=A pendiente para ADR de corrección (rutas protegidas L-4); etapa review sin cambio"
+}

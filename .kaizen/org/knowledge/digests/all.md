@@ -217,4 +217,3 @@ Según `governance_rubric.tie_break`: menos penalizaciones, mayor D2+D3, mayor D
 ## Pendiente humano
 - Router real y GravitalPay: fuera de alcance, `needs-human`.
 - Push de `Debura`: gate fallido aceptado por humano, pero no ejecutado por el agente.
-

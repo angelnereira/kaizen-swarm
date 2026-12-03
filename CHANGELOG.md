@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.3.2 — 2026-11-29
+
+Fecha: 2026-11-29 | Agentes: 58 | Pruebas: 234/234 en verde
+
+- Conocimiento CIAC integrado en 25 agentes con 12 fuentes verificadas y digests cableados.
+- Nuevo puesto `data-protection-specialist` con gobernanza y catálogo actualizados.
+- Ejercicio 05 ejecutado: precisión 1.000, FP=0, cobertura 834/838 (proyecto cerrado).
+- Fast-path de autorización por lote (ADR-0036), auditado y revocable; sin desactivar gates.
+
 ## v1.2.1 — 2026-11-22
 
 Fecha: 2026-11-22 | ADRs: 9 | Agentes: 45 | Pruebas: 144/144 en verde
