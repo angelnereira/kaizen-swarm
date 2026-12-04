@@ -1,0 +1,21 @@
+{
+  "slug": "chat-opencode-interactivo",
+  "goal": "Crear una ruta dedicada en la maquina que funcione como proyecto de chat (contexto, archivos y transcripcion) e integrarla con OpenCode como medio interactivo y canal remoto",
+  "kpi": "~/.local/share/kaizen-swarm/chat/<slug>/ registrado como workspace; kaizen-chat init|message|ask|check verificables; 0 secretos en transcripciones; scripts/kaizen check en verde",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "security",
+    "ai",
+    "dx",
+    "dev2-api",
+    "dev5-glue",
+    "qa",
+    "finops"
+  ],
+  "stage": "execute",
+  "created": "2026-11-25T01:02:42Z",
+  "updated": "2026-11-25T01:02:42Z"
+}

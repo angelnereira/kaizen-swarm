@@ -1,0 +1,36 @@
+{
+  "id": "H-1795568562263932",
+  "from": "facilitador-equipo",
+  "to": "architect",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "disenar contrato de ruta de chat y ADR",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-25T01:02:42Z",
+  "acked_at": "2026-11-25T01:11:06Z"
+}
+{
+  "id": "H-1795568562310645",
+  "from": "facilitador-equipo",
+  "to": "security",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "revisar canal remoto: secreto cero, BSP oficial, dato no confiable",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-25T01:02:42Z",
+  "acked_at": "2026-11-25T01:11:06Z"
+}
+{
+  "id": "H-1795568562359295",
+  "from": "facilitador-equipo",
+  "to": "ai",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "disenar guardrails de prompt y contexto para el agente de chat",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-25T01:02:42Z",
+  "acked_at": "2026-11-25T01:11:06Z"
+}

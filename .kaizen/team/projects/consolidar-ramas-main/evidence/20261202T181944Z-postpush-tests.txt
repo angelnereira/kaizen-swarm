@@ -1,0 +1,295 @@
+ok   existe .kaizen/RULES.md
+ok   existe .kaizen/security/SECURITY-RULES.md
+ok   existe .kaizen/loop/LOOP.md
+ok   existe .kaizen/swarm/ROLES.md
+ok   existe .kaizen/swarm/PROTOCOL.md
+ok   existe .kaizen/swarm/ROSTER.md
+ok   existe scripts/kaizen
+ok   existe scripts/kaizen-security
+ok   existe scripts/kaizen-loop
+ok   existe scripts/kaizen-swarm
+ok   existe scripts/bootstrap
+ok   existe docs/kaizen/adr/0001-autonomia-nivel-3.md
+ok   sintaxis scripts/kaizen
+ok   sintaxis scripts/kaizen-security
+ok   sintaxis scripts/kaizen-loop
+ok   sintaxis scripts/kaizen-swarm
+ok   sintaxis scripts/bootstrap
+ok   sintaxis scripts/lib/swarm-common.sh
+ok   sintaxis tests/run.sh
+ok   python3 -m py_compile /tmp/opencode/kz-integracion-final/scripts/kaizen-insights.py
+ok   jq -n {}
+ok   kaizen-swarm check
+ok   sala 101/brief.md
+ok   sala 101/plan.md
+ok   sala 101/journal.md
+ok   sala 101/mailbox
+ok   sala 101/contracts/ownership.json
+ok   sala 101/contracts/leases.json
+ok   init idempotente
+ok   mensaje seq 0002
+ok   ack de handoff
+ok   finalize rechaza BLOCK
+ok   reap de lease caducado
+ok   lease marcado reaped
+ok   dry-run sin efectos
+ok   finalize dry-run
+ok   redaccion de secretos
+ok   supresion sin issue bloquea
+ok   supresion con issue pasa
+ok   escaner roto bloquea (fail-closed)
+ok   kaizen-org check
+ok   inventario de 91 agentes
+ok   existe .kaizen/org/prompts/cumplimiento-panama.md
+ok   existe .kaizen/org/prompts/capacidades-negocio.md
+ok   existe .kaizen/org/RESEARCH.md
+ok   existe .kaizen/org/knowledge/SOURCES.md
+ok   existe .kaizen/org/knowledge/panama-compliance/MAPA-NORMATIVO.md
+ok   existe .kaizen/org/knowledge/panama-compliance/CONTEXTOS.md
+ok   existe .kaizen/org/knowledge/panama-compliance/REGLAS-CUMPLIMIENTO.md
+ok   existe .kaizen/org/knowledge/international/IMPLEMENTACION-ISO.md
+ok   existe .kaizen/org/knowledge/business/CAPACIDADES.md
+ok   existe .kaizen/org/knowledge/panama-compliance/GACETA-OFICIAL.md
+ok   existe .kaizen/org/knowledge/business/REA-INTEGRACION.md
+ok   existe .kaizen/org/prompts/rea-specialist.md
+ok   existe docs/kaizen/adr/0009-integracion-rea-gobernada.md
+ok   existe VERSION
+ok   existe .kaizen/release/release.env
+ok   existe .kaizen/catalog/rea-capabilities.json
+ok   existe .kaizen/catalog/catalog.json
+ok   existe docs/kaizen/org/CATALOGO-TECNOLOGIAS.md
+ok   existe scripts/kaizen-release
+ok   existe scripts/lib/catalog_skills.py
+ok   existe docs/kaizen/adr/0010-versionado-y-propagacion.md
+ok   existe .kaizen/org/knowledge/business/REVERSE-API-ENGINEER.md
+ok   existe .kaizen/org/prompts/reverse-api-specialist.md
+ok   existe docs/kaizen/adr/0017-integracion-reverse-api-engineer.md
+ok   existe .kaizen/org/knowledge/business/COMPUTER-USE.md
+ok   existe .kaizen/org/prompts/computer-operator.md
+ok   existe scripts/kaizen-desktop
+ok   existe docs/kaizen/adr/0018-computer-use-gobernado.md
+ok   existe .kaizen/team/DECISIONES.md
+ok   existe .kaizen/org/knowledge/business/VOZ-Y-DOCUMENTACION.md
+ok   existe scripts/kaizen-voice
+ok   existe docs/kaizen/adr/0019-colaboracion-alta-performance-y-memoria-de-fallos.md
+ok   existe scripts/grafana-bootstrap
+ok   existe scripts/kaizen-feedback
+ok   existe docs/kaizen/adr/0020-monitoreo-central-y-usuario-grafana.md
+ok   existe docs/kaizen/org/MONITOREO-PROYECTOS.md
+ok   existe .kaizen/finops/tokens.env
+ok   existe scripts/kaizen-tokens
+ok   existe docs/kaizen/adr/0021-economia-de-tokens-y-trabajo-continuo.md
+ok   existe docs/kaizen/org/TOKENS.md
+ok   existe .kaizen/knowledge/sources.json
+ok   existe scripts/kaizen-knowledge
+ok   existe docs/kaizen/adr/0022-corpus-normativo-y-citas-verificadas.md
+ok   existe docs/kaizen/org/CORPUS-NORMATIVO.md
+ok   existe .kaizen/observability/observability.env
+ok   existe scripts/kaizen-exporter.py
+ok   existe scripts/kaizen-observability
+ok   existe observability/prometheus.yml
+ok   existe observability/docker-compose.yml
+ok   existe observability/grafana/dashboards/kaizen-swarm.json
+ok   existe docs/kaizen/adr/0016-observabilidad-grafana.md
+ok   existe docs/kaizen/org/OBSERVABILIDAD.md
+ok   existe .kaizen/org/prompts/facilitador-equipo.md
+ok   existe .kaizen/org/prompts/verificador-evidencias.md
+ok   existe .kaizen/org/prompts/monitor-gaceta.md
+ok   existe .kaizen/team/TEAM.md
+ok   existe .kaizen/team/COMUNICACION.md
+ok   existe .kaizen/team/FLUJOS.md
+ok   existe .kaizen/team/EVIDENCIA.md
+ok   existe .kaizen/team/OWNER.md
+ok   existe .kaizen/team/teams.json
+ok   existe .kaizen/team/notify.env
+ok   existe .kaizen/team/runtime.env
+ok   existe scripts/kaizen-installer
+ok   existe scripts/kaizen-runtime
+ok   existe scripts/kaizen-notify
+ok   existe scripts/kaizen-inbox
+ok   existe scripts/kaizen-start
+ok   existe docs/kaizen/org/CATALOGO-AGENTES.md
+ok   existe .kaizen/org/catalog.json
+ok   existe docs/kaizen/adr/0002-veto-de-cumplimiento-e-investigacion-normativa.md
+ok   existe docs/kaizen/adr/0003-modelo-de-equipo-proactivo.md
+ok   existe .kaizen/org/knowledge/business/CAPACIDADES-REFERENCIA.md
+ok   existe .kaizen/org/OUTSOURCING.md
+ok   existe docs/kaizen/adr/0004-especialistas-y-outsourcing.md
+ok   existe .kaizen/evals/eval.env
+ok   existe .kaizen/evals/baseline.json
+ok   existe scripts/kaizen-eval
+ok   existe docs/kaizen/adr/0006-evaluacion-y-ratchet-de-agentes.md
+ok   existe docs/kaizen/org/EVALUACION.md
+ok   existe .kaizen/learning/learning.env
+ok   existe scripts/kaizen-learn
+ok   existe docs/kaizen/adr/0007-aprendizaje-continuo-de-agentes.md
+ok   existe docs/kaizen/org/APRENDIZAJE.md
+ok   existe .kaizen/gov/governance.json
+ok   existe scripts/kaizen-gov
+ok   existe scripts/lib/gov_seed.py
+ok   existe docs/kaizen/adr/0008-gobernanza-semantica-de-roles.md
+ok   existe docs/kaizen/org/GOBIERNO.md
+ok   existe .kaizen/org/prompts/gcp-cloud-architect.md
+ok   existe .kaizen/org/prompts/ai-rag-engineer.md
+ok   existe .kaizen/org/prompts/fiscal-integration-specialist.md
+ok   existe .kaizen/org/prompts/flutter-m3-design-specialist.md
+ok   expediente de investigacion
+ok   catalogo consistente (91)
+ok   reglas de cumplimiento
+ok   copy crea especialización
+ok   original intacto
+ok   save sube versión
+ok   feed + digest saneado
+ok   pulse proactivo
+ok   decisión registrada
+ok   disable pausa agente
+ok   kaizen-team check
+ok   team init
+ok   standup
+ok   assign
+ok   decision sin fuentes bloquea
+ok   decision marcada blocked
+ok   verify con fuentes
+ok   sync
+ok   retro
+ok   contrato outsourcing
+ok   aceptar sin evidencia falla
+ok   aceptar con evidencia
+ok   contrato accepted
+ok   instalador check
+ok   runtime check
+ok   runtime ciclo dry-run
+ok   buzón marcado procesado (sin bucle)
+ok   recursión acotada
+ok   agentes OpenCode generados (94)
+ok   notificacion registrada
+ok   eval check
+ok   eval ratchet
+ok   metrica de decision
+ok   ratchet detecta degradacion
+ok   learn check
+ok   leccion deduplicada
+ok   recurrencia registrada
+ok   experiencia generada
+ok   apply sube version
+ok   leccion en definicion
+ok   reporte de aprendizaje
+ok   gov check
+ok   raci con humano
+ok   can veto
+ok   dev no puede aprobar
+ok   REA requiere humano
+ok   REA documentado instalado
+ok   catalogo REA (263 herramientas)
+ok   release status
+ok   release notes
+ok   api-recon con humano
+ok   observabilidad check
+ok   dashboard JSON valido
+ok   exporter importable
+ok   computer_use con humano
+ok   computer use desactivado por defecto
+ok   voice comment
+ok   memoria de fallos
+ok   retador en decision
+ok   equipo decisiones con Hy4
+ok   usuario agente Grafana
+ok   monitoreo de hermanos
+ok   scripts monitoreo sintaxis
+ok   tokens check
+ok   ledger tokens
+ok   equipo finops con Hy4
+ok   metricas tokens
+ok   work continuo
+ok   corpus check
+ok   corpus index
+ok   equipo normativa con Hy4
+ok   agentes con deber de cita
+ok   push autonomo gobernado
+ok   agente generado sin bloqueo push
+ok   script kaizen-workspace
+ok   script kaizen-peer
+ok   script kaizen-remote
+ok   scripts pares sintaxis
+ok   workspace externo
+ok   regla no invasiva
+ok   script kaizen-whatsapp
+ok   whatsapp oficial
+ok   sin cliente no oficial
+ok   agente con política WhatsApp
+ok   campaña bienvenida
+ok   equipo bienvenida
+ok   docker Dockerfile
+ok   docker docker-compose.yml
+ok   docker scripts/kaizen-docker
+ok   docker scripts/docker-entrypoint.sh
+ok   docker observability/prometheus-container.yml
+ok   docker sintaxis
+ok   script conflict
+ok   push permitido
+ok   meta script
+ok   equipos nuevos
+ok   script incentivos
+ok   incentivos check
+ok   gov detecta proceso sin A
+ok   CLI copiloto arquitectura
+ok   copiloto 9 agentes
+ok   enrutamiento copiloto
+ok   equipo copiloto
+ok   ADR-0033
+ok   CLI orquestacion
+ok   orquestacion 5 agentes
+ok   plan con humano A
+ok   equipo orquestacion
+ok   CLI comunidad desarrollo
+ok   comunidad 6 agentes
+ok   equipo comunidad desarrollo
+ok   CLI invocacion multi-cliente
+ok   clientes detectados
+ok   CLI investigacion
+ok   equipo investigacion
+ok   CLI custodia secretos
+ok   vault check
+ok   ADR-0037
+ok   equipo custodia
+ok   doctor instalacion
+ok   doctor check
+ok   bridge whatsapp
+ok   gobernanza no invasiva
+ok   script chat-opencode
+ok   chat init
+ok   chat state
+ok   chat carpetas
+ok   chat path
+ok   chat message
+ok   chat transcripcion
+ok   chat etiqueta dato
+ok   chat context
+ok   chat context file
+ok   chat ask dry-run
+ok   chat delimitador
+ok   chat guardrails
+ok   chat check
+ok   chat workspace registrado
+ok   C1 HMAC buzón
+ok   C3 confianza del mensaje
+ok   C3 sin rótulo falso
+ok   C4 egress opt-in
+ok   C4 curl -f
+ok   C5 modo BSP
+ok   C5 número oculto
+ok   C5 modo cloud
+ok   exporter JSONL multi-linea
+ok   HMAC enlazado
+ok   bridge.env local leído
+ok   diagnóstico sin valores
+ok   script kaizen-sync
+ok   sync status
+ok   sync dry-run
+ok   sync apply
+ok   sync auditoría
+ok   sync check
+ok   sync hook
+ok   hook post-merge
+
+293 pruebas pasadas, 0 fallidas

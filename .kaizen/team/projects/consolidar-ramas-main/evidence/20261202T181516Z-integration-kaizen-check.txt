@@ -1,0 +1,21 @@
+FALLA: docs/kaizen/pr-drafts/kaizen-equipo-central-coordinacion-ciclo-20261122.md: falta keyword de cierre
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-block-arquitectura.md: falta '## Cierre de issues'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-block-arquitectura.md: falta keyword de cierre
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-captura-xwayland.md: falta '## Cierre de issues'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-captura-xwayland.md: falta keyword de cierre
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-captura-xwayland.md: falta '## Resumen'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-captura-xwayland.md: falta '## Plan de prueba'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-trazabilidad-sources.md: falta '## Cierre de issues'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-trazabilidad-sources.md: falta keyword de cierre
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-trazabilidad-sources.md: falta '## Resumen'
+FALLA: docs/kaizen/pr-drafts/kaizen-gerente-direccion-ejecutiva-trazabilidad-sources.md: falta '## Plan de prueba'
+ok: descriptores validados
+FALLA: falta el descriptor docs/kaizen/pr-drafts/kaizen-consolidar-ramas-main.md
+ok: politicas de contenido
+ok: formato
+ok: lint
+FALLA: tests
+FALLA: swarm: ver kaizen-swarm check
+FALLA: organizacion: ver kaizen-org check
+ok: deuda 0 <= 0
+kaizen check: FALLO

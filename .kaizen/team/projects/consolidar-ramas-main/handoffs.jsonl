@@ -1,0 +1,8 @@
+{"id":"H-1796175053172844","from":"facilitador-equipo","to":"facilitador-equipo","channel":"direct","intent":"handoff","task":"T-01 inventario-y-clasificacion","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053205435","from":"facilitador-equipo","to":"verificador-evidencias","channel":"direct","intent":"handoff","task":"T-02 verificacion-de-evidencia","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053235079","from":"facilitador-equipo","to":"architect","channel":"direct","intent":"handoff","task":"T-03 plan-de-integracion","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053265103","from":"facilitador-equipo","to":"security","channel":"direct","intent":"handoff","task":"T-04 triaje-seguridad-y-rutas-protegidas","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053296003","from":"facilitador-equipo","to":"qa","channel":"direct","intent":"handoff","task":"T-05 plan-de-verificacion","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053329737","from":"facilitador-equipo","to":"dev5-glue","channel":"direct","intent":"handoff","task":"T-06 saneamiento-de-stashes-y-worktrees","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053363233","from":"facilitador-equipo","to":"finops","channel":"direct","intent":"handoff","task":"T-07 descriptor-y-documentacion","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}
+{"id":"H-1796175053400604","from":"facilitador-equipo","to":"gerente","channel":"direct","intent":"handoff","task":"T-08 arbitraje-y-escalado","expects_ack":true,"status":"open","created":"2026-12-02T01:30:53Z"}

@@ -1,0 +1,7 @@
+ok: descriptores validados
+ok: politicas de contenido
+ok: formato
+ok: lint
+ok: tests
+ok: deuda 0 <= 0
+ok: kaizen check: todo en verde

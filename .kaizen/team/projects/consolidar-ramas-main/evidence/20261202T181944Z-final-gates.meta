@@ -1,0 +1,5 @@
+gate=kaizen-check head=3d742b48412b948f4b31338a1be7f6864196bc52 rc=0 evidence=/home/angel-nereira/Github-local-angelnereira/kaizen-swarm/.kaizen/team/projects/consolidar-ramas-main/evidence/20261202T181944Z-final-kaizen-check.txt
+gate=security-index head=3d742b48412b948f4b31338a1be7f6864196bc52 rc=0 evidence=/home/angel-nereira/Github-local-angelnereira/kaizen-swarm/.kaizen/team/projects/consolidar-ramas-main/evidence/20261202T181944Z-final-security-index.txt
+gate=security-diff head=3d742b48412b948f4b31338a1be7f6864196bc52 rc=0 evidence=/home/angel-nereira/Github-local-angelnereira/kaizen-swarm/.kaizen/team/projects/consolidar-ramas-main/evidence/20261202T181944Z-final-security-diff.txt
+gate=team-check head=3d742b48412b948f4b31338a1be7f6864196bc52 rc=0 evidence=/home/angel-nereira/Github-local-angelnereira/kaizen-swarm/.kaizen/team/projects/consolidar-ramas-main/evidence/20261202T181944Z-final-team-check.txt
+gate=swarm-check head=3d742b48412b948f4b31338a1be7f6864196bc52 rc=0 evidence=/home/angel-nereira/Github-local-angelnereira/kaizen-swarm/.kaizen/team/projects/consolidar-ramas-main/evidence/20261202T181944Z-final-swarm-check.txt

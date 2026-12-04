@@ -1,0 +1,23 @@
+ok   existe .kaizen/RULES.md
+ok   existe .kaizen/security/SECURITY-RULES.md
+ok   existe .kaizen/loop/LOOP.md
+ok   existe .kaizen/swarm/ROLES.md
+ok   existe .kaizen/swarm/PROTOCOL.md
+ok   existe .kaizen/swarm/ROSTER.md
+ok   existe scripts/kaizen
+ok   existe scripts/kaizen-security
+ok   existe scripts/kaizen-loop
+ok   existe scripts/kaizen-swarm
+ok   existe scripts/bootstrap
+ok   existe docs/kaizen/adr/0001-autonomia-nivel-3.md
+ok   sintaxis scripts/kaizen
+ok   sintaxis scripts/kaizen-security
+ok   sintaxis scripts/kaizen-loop
+ok   sintaxis scripts/kaizen-swarm
+ok   sintaxis scripts/bootstrap
+ok   sintaxis scripts/lib/swarm-common.sh
+ok   sintaxis tests/run.sh
+ok   python3 -m py_compile /tmp/opencode/kz-integracion-final/scripts/kaizen-insights.py
+ok   jq -n {}
+fatal: working tree '/tmp/opencode/kz-integracion-final' already exists.
+FALLA clon de prueba

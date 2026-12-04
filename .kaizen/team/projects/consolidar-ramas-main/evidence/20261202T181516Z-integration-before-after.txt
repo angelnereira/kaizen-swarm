@@ -1,0 +1,2 @@
+integration_before=kaizen/consolidar-ramas-main head=ade3dcd7551faf43457b338954eb570743d96e13 stamp=20261202T181516Z
+integration_after=kaizen/consolidar-ramas-main head=ade3dcd7551faf43457b338954eb570743d96e13

@@ -1,0 +1,23 @@
+[
+  {
+    "task": "disenar contrato de ruta de chat y ADR",
+    "owner": "architect",
+    "due": "2026-12-02",
+    "status": "assigned",
+    "created": "2026-11-25T01:02:42Z"
+  },
+  {
+    "task": "revisar canal remoto: secreto cero, BSP oficial, dato no confiable",
+    "owner": "security",
+    "due": "2026-12-02",
+    "status": "assigned",
+    "created": "2026-11-25T01:02:42Z"
+  },
+  {
+    "task": "disenar guardrails de prompt y contexto para el agente de chat",
+    "owner": "ai",
+    "due": "2026-12-02",
+    "status": "assigned",
+    "created": "2026-11-25T01:02:42Z"
+  }
+]

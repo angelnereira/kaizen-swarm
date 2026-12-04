@@ -1,0 +1,58 @@
+[
+  {
+    "task": "T-01 inventario-y-clasificacion",
+    "owner": "facilitador-equipo",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-02 verificacion-de-evidencia",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-03 plan-de-integracion",
+    "owner": "architect",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-04 triaje-seguridad-y-rutas-protegidas",
+    "owner": "security",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-05 plan-de-verificacion",
+    "owner": "qa",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-06 saneamiento-de-stashes-y-worktrees",
+    "owner": "dev5-glue",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-07 descriptor-y-documentacion",
+    "owner": "finops",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  },
+  {
+    "task": "T-08 arbitraje-y-escalado",
+    "owner": "gerente",
+    "due": "2026-12-09",
+    "status": "assigned",
+    "created": "2026-12-02T01:30:53Z"
+  }
+]

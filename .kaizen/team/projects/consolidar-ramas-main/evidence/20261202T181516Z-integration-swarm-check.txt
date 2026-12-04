@@ -1,0 +1,2 @@
+[kaizen-swarm] FALLA: kaizen-org check en rojo
+[kaizen-swarm] FALLA: kaizen-swarm check: FALLO

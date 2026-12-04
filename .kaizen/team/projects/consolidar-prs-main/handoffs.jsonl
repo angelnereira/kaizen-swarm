@@ -1,0 +1,36 @@
+{
+  "id": "H-1795528061470909",
+  "from": "facilitador-equipo",
+  "to": "security",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "triar GitGuardian failure de PR #1 sin copiar secretos (S-11/S-12)",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T13:47:41Z",
+  "acked_at": "2026-11-24T15:12:28Z"
+}
+{
+  "id": "H-1795528061500803",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "verificar descriptores, source_ids y discrepancia CI-local en los 4 PRs",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T13:47:41Z",
+  "acked_at": "2026-11-24T15:11:55Z"
+}
+{
+  "id": "H-1795528061531776",
+  "from": "facilitador-equipo",
+  "to": "finops",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "redactar guia INSTALACION.md Linux/Windows con comandos reales",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-11-24T13:47:41Z",
+  "acked_at": "2026-11-24T15:12:28Z"
+}
