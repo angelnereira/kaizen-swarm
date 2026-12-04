@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # notify-opencode: canal de salida de kaizen-swarm usando la API estable de OpenCode.
-# Envia reportes a El Presidente como mensajes synthetic en una sesion dedicada,
-# con idempotencia y resume:false (no inicia modelo, sin coste de inferencia).
+# Envia reportes a El Presidente como mensajes synthetic en UNA sesion persistente,
+# con idempotencia y delivery steer (texto visible, sin coste de inferencia).
 # NO toca scripts/kaizen* ni lee notify.env (S-1/S-2).
 set -uo pipefail
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
 S="$ROOT/.kaizen/team/runtime"; mkdir -p "$S"
-SESSION_FILE="${KN_OPENCODE_SESSION_FILE:-$S/opencode-notify-session}"
+# Sesion UNICA y persistente para El Presidente: fuera del repo (ADR-0024),
+# por lo que no cambia al trabajar desde otro worktree.
+SESSION_FILE="${KN_OPENCODE_SESSION_FILE:-${XDG_DATA_HOME:-$HOME/.local/share}/kaizen-swarm/opencode-notify-session}"
+LEGACY_SESSION_FILE="$S/opencode-notify-session"
+if [ ! -s "$SESSION_FILE" ] && [ -s "$LEGACY_SESSION_FILE" ]; then
+  mkdir -p "$(dirname "$SESSION_FILE")"
+  cp "$LEGACY_SESSION_FILE" "$SESSION_FILE"
+fi
 TITLE_DEFAULT="${KN_OPENCODE_TITLE:-Kaizen Swarm — reportes para El Presidente}"
 ID_PREFIX="${KN_OPENCODE_ID_PREFIX:-msg_kzn}"
 FAIL=0
@@ -28,8 +35,15 @@ send_opencode() {
   local title="$1" body="$2" level="${3:-info}" session id payload stamp
   session="$(get_session)" || return 1
   id="${ID_PREFIX}$(printf '%s' "$title|$body|$level" | sha256sum | cut -c1-24)"
-  payload="$(jq -cn --arg id "$id" --arg title "$title" --arg body "$body" --arg level "$level" --arg session "$session" \
-    '{id:$id,text:("["+$level+"] "+$title+"\n\n"+$body),description:$title,resume:false,metadata:{source:"kaizen-swarm",level:$level,channel:"opencode",session:$session}}')"
+  local text
+  text="[$level] $title
+
+$body"
+  # Contrato real verificado contra el servidor local: id/text/description/metadata
+  # en la raiz y delivery=steer para que el detalle aparezca en la conversacion unica.
+  payload="$(jq -cn --arg id "$id" --arg text "$text" --arg title "$title" \
+    --arg level "$level" --arg session "$session" \
+    '{id:$id,text:$text,description:$title,metadata:{source:"kaizen-swarm",level:$level,channel:"opencode",session:$session},delivery:"steer"}')"
   if ! opencode api post "/api/session/$session/synthetic" --data "$payload" >/dev/null 2>&1; then
     kfail "no se pudo publicar en la sesion $session"
     return 1
@@ -64,7 +78,7 @@ $detail" "$level"
 case "${1:-help}" in
   send) shift; cmd_send "$@";;
   event) shift; cmd_event "$@";;
-  status) printf 'canal: opencode (API estable, resume:false, sin coste)\n'; printf 'sesion: %s\n' "$([ -s "$SESSION_FILE" ] && cat "$SESSION_FILE" || echo 'aun no creada')"; printf 'auditoria: %s\n' "$S/notifications.jsonl";;
+  status) printf 'canal: opencode (API estable, synthetic delivery=steer, sin coste)\n'; printf 'sesion unica: %s\n' "$([ -s "$SESSION_FILE" ] && cat "$SESSION_FILE" || echo 'aun no creada')"; printf 'archivo sesion: %s\n' "$SESSION_FILE"; printf 'auditoria: %s\n' "$S/notifications.jsonl";;
   session) get_session;;
   *) cat <<'EOF'
 notify-opencode <comando>
