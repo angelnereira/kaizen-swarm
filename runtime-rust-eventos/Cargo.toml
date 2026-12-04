@@ -1,0 +1,19 @@
+[package]
+name = "kz-runtime-events"
+version = "0.1.0"
+edition = "2021"
+description = "Prototipo shadow de runtime event-driven para la comunidad Kaizen"
+license = "MIT"
+
+# Versiones fijadas a las disponibles en el cache local verificado 2026-12-03.
+# Pendiente: kaizen-org research + revision humana (S-9/REG-EV-01) antes de produccion.
+[dependencies]
+tokio = { version = "=1.54.1", features = ["full"] }
+notify = "=6.1.1"
+sha2 = "=0.10.9"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = "=1.0.154"
+libc = "=0.2.191"
+
+[profile.release]
+strip = true

@@ -1,0 +1,8 @@
+{"id":"H-1796292880518556","from":"facilitador-equipo","to":"architect","channel":"direct","intent":"handoff","task":"T-01 arquitectura-event-loop","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880547214","from":"facilitador-equipo","to":"lowlevel","channel":"direct","intent":"handoff","task":"T-02 viabilidad-rust-y-concurrencia","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880575932","from":"facilitador-equipo","to":"platform-engineer","channel":"direct","intent":"handoff","task":"T-03 despliegue-systemd-y-standby","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880604609","from":"facilitador-equipo","to":"security","channel":"direct","intent":"handoff","task":"T-04 modelo-de-seguridad-y-secretos","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880633705","from":"facilitador-equipo","to":"data-expert","channel":"direct","intent":"handoff","task":"T-05 esquema-de-eventos-y-estado","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-17962928806627","from":"facilitador-equipo","to":"qa","channel":"direct","intent":"handoff","task":"T-06 verificacion-y-pruebas","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880691081","from":"facilitador-equipo","to":"finops","channel":"direct","intent":"handoff","task":"T-07 costo-y-escala","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}
+{"id":"H-1796292880720265","from":"facilitador-equipo","to":"gerente","channel":"direct","intent":"handoff","task":"T-08 dictamen-y-escalado","expects_ack":true,"status":"open","created":"2026-12-03T10:14:40Z"}

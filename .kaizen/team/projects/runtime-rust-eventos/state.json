@@ -1,0 +1,22 @@
+{
+  "slug": "runtime-rust-eventos",
+  "goal": "Evaluar un runtime ligero en Rust, event-driven y con standby/activacion por proyecto, que dispare agentes de forma proactiva en tiempo de ejecucion",
+  "kpi": "ADR de viabilidad con 3 fuentes de evento, latencia p95 reproducible, cadencia por proyecto, 0 secretos y 0 duplicados; prototipo de event loop con evidencia; costo estimado y firma humana antes de implementar",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "systems",
+    "lowlevel",
+    "platform-engineer",
+    "security",
+    "data-expert",
+    "qa",
+    "finops",
+    "gerente"
+  ],
+  "stage": "execute",
+  "created": "2026-12-03T10:14:40Z",
+  "updated": "2026-12-03T10:14:40Z"
+}

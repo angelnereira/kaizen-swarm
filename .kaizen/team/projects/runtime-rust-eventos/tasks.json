@@ -1,0 +1,58 @@
+[
+  {
+    "task": "T-01 arquitectura-event-loop",
+    "owner": "architect",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-02 viabilidad-rust-y-concurrencia",
+    "owner": "lowlevel",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-03 despliegue-systemd-y-standby",
+    "owner": "platform-engineer",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-04 modelo-de-seguridad-y-secretos",
+    "owner": "security",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-05 esquema-de-eventos-y-estado",
+    "owner": "data-expert",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-06 verificacion-y-pruebas",
+    "owner": "qa",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-07 costo-y-escala",
+    "owner": "finops",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  },
+  {
+    "task": "T-08 dictamen-y-escalado",
+    "owner": "gerente",
+    "due": "2026-12-10",
+    "status": "assigned",
+    "created": "2026-12-03T10:14:40Z"
+  }
+]
