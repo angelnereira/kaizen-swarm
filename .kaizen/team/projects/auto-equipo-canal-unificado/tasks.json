@@ -1,0 +1,58 @@
+[
+  {
+    "task": "T-01 politica-activacion-equipo",
+    "owner": "facilitador-equipo",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:10Z"
+  },
+  {
+    "task": "T-02 session-unificada",
+    "owner": "architect",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:10Z"
+  },
+  {
+    "task": "T-03 cambios-runtime",
+    "owner": "systems",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:10Z"
+  },
+  {
+    "task": "T-04 persistencia-y-worktrees",
+    "owner": "platform-engineer",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:11Z"
+  },
+  {
+    "task": "T-05 seguridad-y-gates",
+    "owner": "security",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:11Z"
+  },
+  {
+    "task": "T-06 verificacion",
+    "owner": "qa",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:11Z"
+  },
+  {
+    "task": "T-07 evidencia-y-fuentes",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:11Z"
+  },
+  {
+    "task": "T-08 decision-y-escalado",
+    "owner": "gerente",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T01:06:11Z"
+  }
+]

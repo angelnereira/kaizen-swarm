@@ -1,0 +1,19 @@
+{
+  "slug": "auto-equipo-canal-unificado",
+  "goal": "Activar siempre el equipo de agentes salvo tareas single-agent y unificar los mensajes a El Presidente en una sola conversacion persistente con detalle visible",
+  "kpi": "100% de tareas sin etiqueta single-agent activan escuadra; 1 sola sesion OpenCode persistente para El Presidente; 0 conversaciones dispersas; detalle visible en cada mensaje; kaizen check en verde",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "systems",
+    "platform-engineer",
+    "security",
+    "qa",
+    "gerente"
+  ],
+  "stage": "execute",
+  "created": "2026-12-04T01:06:10Z",
+  "updated": "2026-12-04T01:06:11Z"
+}

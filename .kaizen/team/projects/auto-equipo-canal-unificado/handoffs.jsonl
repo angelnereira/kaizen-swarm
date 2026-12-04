@@ -1,0 +1,8 @@
+{"id":"H-1796346370924071","from":"facilitador-equipo","to":"facilitador-equipo","channel":"direct","intent":"handoff","task":"T-01 politica-activacion-equipo","expects_ack":true,"status":"open","created":"2026-12-04T01:06:10Z"}
+{"id":"H-1796346370952579","from":"facilitador-equipo","to":"architect","channel":"direct","intent":"handoff","task":"T-02 session-unificada","expects_ack":true,"status":"open","created":"2026-12-04T01:06:10Z"}
+{"id":"H-1796346370982398","from":"facilitador-equipo","to":"systems","channel":"direct","intent":"handoff","task":"T-03 cambios-runtime","expects_ack":true,"status":"open","created":"2026-12-04T01:06:10Z"}
+{"id":"H-1796346371010614","from":"facilitador-equipo","to":"platform-engineer","channel":"direct","intent":"handoff","task":"T-04 persistencia-y-worktrees","expects_ack":true,"status":"open","created":"2026-12-04T01:06:11Z"}
+{"id":"H-1796346371038611","from":"facilitador-equipo","to":"security","channel":"direct","intent":"handoff","task":"T-05 seguridad-y-gates","expects_ack":true,"status":"open","created":"2026-12-04T01:06:11Z"}
+{"id":"H-1796346371067823","from":"facilitador-equipo","to":"qa","channel":"direct","intent":"handoff","task":"T-06 verificacion","expects_ack":true,"status":"open","created":"2026-12-04T01:06:11Z"}
+{"id":"H-1796346371097412","from":"facilitador-equipo","to":"verificador-evidencias","channel":"direct","intent":"handoff","task":"T-07 evidencia-y-fuentes","expects_ack":true,"status":"open","created":"2026-12-04T01:06:11Z"}
+{"id":"H-1796346371125968","from":"facilitador-equipo","to":"gerente","channel":"direct","intent":"handoff","task":"T-08 decision-y-escalado","expects_ack":true,"status":"open","created":"2026-12-04T01:06:11Z"}
