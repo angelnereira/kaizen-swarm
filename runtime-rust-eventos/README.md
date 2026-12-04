@@ -44,6 +44,8 @@ cargo test --offline
 | RSS del proceso benchmark | 8 112 KiB |
 | `cargo fmt --check`, `clippy -D warnings`, `cargo test` | verde (4 tests) |
 
+Prueba de demonio (4 s, `--interval-sec 1`, archivo sintético): la fuente filesystem generó 1 decisión `would_dispatch` y suprimió su duplicado; el temporizador generó 3 decisiones; `SIGINT` produjo `shutdown graceful`. Salida en `/tmp/opencode/kz-events-daemon2/`.
+
 El p95 mide **la decisión interna**, no una respuesta de agente: en shadow no se invoca `opencode`. No se afirma latencia end-to-end mientras `AGENTE_NO_DISPONIBLE` y la facturación de GitHub sigan bloqueados (P0, responsabilidad de El Presidente).
 
 ## Dependencias y evidencia
