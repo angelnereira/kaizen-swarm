@@ -1,0 +1,30 @@
+[
+  {
+    "task": "P1-Congelar ciclos dry-run y escribir finding con source_ids",
+    "owner": "facilitador-equipo",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T02:31:58Z"
+  },
+  {
+    "task": "P2-Definir tarea real y validar source_ids contra SOURCES.md",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T02:31:58Z"
+  },
+  {
+    "task": "P3-Reproducir y subsanar kaizen check en repo persistente",
+    "owner": "qa",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T02:31:58Z"
+  },
+  {
+    "task": "P4-Preparar memorial con retador obligatorio para la decision",
+    "owner": "retador-decisiones",
+    "due": "2026-12-11",
+    "status": "assigned",
+    "created": "2026-12-04T02:31:58Z"
+  }
+]

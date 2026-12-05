@@ -1,0 +1,17 @@
+{
+  "slug": "cerrar-ciclos-dry-run",
+  "goal": "Resolver los 4 puntos: congelar ciclos dry-run, ejecutar ciclo real con source_ids en repo persistente, dejar kaizen check en verde y cerrar decision con verify/retador/memorial",
+  "kpi": "4/4 puntos con evidencia reproducible: 0 ciclos dry-run contados como decision, check exit 0, decision status verified con >=1 source verified y memorial con retador",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "qa",
+    "architect",
+    "retador-decisiones",
+    "knowledge-curator"
+  ],
+  "stage": "execute",
+  "created": "2026-12-04T02:31:58Z",
+  "updated": "2026-12-05T19:56:12Z"
+}

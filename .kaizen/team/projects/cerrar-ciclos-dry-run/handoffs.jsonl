@@ -1,0 +1,48 @@
+{
+  "id": "H-179635151879617",
+  "from": "facilitador-equipo",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "P1-Congelar ciclos dry-run y escribir finding con source_ids",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-04T02:31:58Z",
+  "acked_at": "2026-12-04T02:32:28Z"
+}
+{
+  "id": "H-17963515188247",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "P2-Definir tarea real y validar source_ids contra SOURCES.md",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-04T02:31:58Z",
+  "acked_at": "2026-12-04T02:32:27Z"
+}
+{
+  "id": "H-1796351518853948",
+  "from": "facilitador-equipo",
+  "to": "qa",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "P3-Reproducir y subsanar kaizen check en repo persistente",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-04T02:31:58Z",
+  "acked_at": "2026-12-04T02:32:31Z"
+}
+{
+  "id": "H-1796351518883178",
+  "from": "facilitador-equipo",
+  "to": "retador-decisiones",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "P4-Preparar memorial con retador obligatorio para la decision",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-04T02:31:58Z",
+  "acked_at": "2026-12-04T02:32:25Z"
+}
