@@ -274,11 +274,17 @@ def cmd_exec(rid, agent_token, env_fallback=False):
     return rc
 
 def cmd_redact():
-    vals = []
+    # F2-07 / ADR-0041: la redaccion falla CERRADO. Si no se pueden cargar los
+    # secretos no se emite texto (S-7/S-8); nunca se devuelve la entrada tal cual.
     try:
         sm = load_secrets(passphrase())
         vals = [v["value"] for v in sm.values()]
-    except Exception: pass
+    except SystemExit:
+        raise
+    except Exception as exc:
+        print("redact: no se pudieron cargar los secretos; no se emite texto "
+              f"({type(exc).__name__})", file=sys.stderr)
+        sys.exit(2)
     text = sys.stdin.read()
     for v in vals:
         if v: text = text.replace(v, "[REDACTED]")

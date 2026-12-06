@@ -357,6 +357,10 @@ jq -e '.["investigacion-capacidades"]' "$REPO/.kaizen/team/teams.json" >/dev/nul
 
 [ -x "$REPO/scripts/kaizen-vault" ] && ok 'CLI custodia secretos' || bad 'CLI custodia secretos'
 ( cd "$REPO" && scripts/kaizen-vault check >/dev/null 2>&1 ) && ok 'vault check' || bad 'vault check'
+# F2-07 / ADR-0041: regresion del fallo abierto de cmd_redact (outbox equipo-b-vault-redact-fail-open).
+TMPH="$TMP/vault-redact-home"; mkdir -p "$TMPH"
+OUT="$(printf 'texto-sintetico-secreto\n' | KAZEN_VAULT_TEST_PASS=prueba HOME="$TMPH" "$REPO/scripts/kaizen-vault" redact 2>/dev/null)"; RC=$?
+[ "$RC" -ne 0 ] && [ -z "$OUT" ] && ok 'redact falla cerrado' || bad 'redact falla cerrado'
 grep -qiE 'chat nunca es un canal seguro|NO al chat' "$REPO/docs/kaizen/adr/0037-custodia-secretos-broker-humano.md" 2>/dev/null && ok 'ADR-0037' || bad 'ADR-0037'
 jq -e '.["custodia-secretos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo custodia' || bad 'equipo custodia'
 
