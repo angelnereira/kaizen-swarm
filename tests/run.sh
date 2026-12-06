@@ -304,9 +304,14 @@ jq -e '.["normativa-corpus"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/
   && ok "equipo normativa con Hy4" || bad "equipo normativa con Hy4"
 grep -q 'kaizen-knowledge cite-check' "$REPO/.kaizen/org/prompts/monitor-gaceta.md" \
   && ok 'agentes con deber de cita' || bad 'agentes con deber de cita'
-grep -q 'ADR-0023' "$REPO/.kaizen/RULES.md" && ok 'push autonomo gobernado' || bad 'push autonomo gobernado'
-grep -q 'Puedes hacer commit y push' "$REPO/.opencode/agents/qa.md" 2>/dev/null \
-  && ok 'agente generado sin bloqueo push' || bad 'agente generado sin bloqueo push'
+grep -q 'ADR-0041' "$REPO/.kaizen/RULES.md" && ok 'publicacion solo orquestador (ADR-0041)' || bad 'publicacion solo orquestador (ADR-0041)'
+jq -e '([.permissions[] | select(.resource=="git push*" or .resource=="git merge*" or .resource=="git rebase*")] | length==3 and all(.[]; .effect=="deny"))' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'push merge rebase denegados en opencode.json' || bad 'push merge rebase denegados en opencode.json'
+if grep -q 'Puedes hacer commit y push' "$REPO/.opencode/agents/qa.md" 2>/dev/null; then
+  bad 'agente sin permiso de push'
+else
+  ok 'agente sin permiso de push'
+fi
 for s in kaizen-workspace kaizen-peer kaizen-remote; do
   [ -x "$REPO/scripts/$s" ] && ok "script $s" || bad "script $s"
 done
@@ -323,7 +328,7 @@ jq -e '.["whatsapp-onboarding"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1
 for f in Dockerfile docker-compose.yml scripts/kaizen-docker scripts/docker-entrypoint.sh observability/prometheus-container.yml; do [ -f "$REPO/$f" ] && ok "docker $f" || bad "docker $f"; done
 bash -n "$REPO/scripts/kaizen-docker" "$REPO/scripts/docker-entrypoint.sh" && ok 'docker sintaxis' || bad 'docker sintaxis'
 [ -x "$REPO/scripts/kaizen-conflict" ] && ok 'script conflict' || bad 'script conflict'
-grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "allow"' && ok 'push permitido' || bad 'push permitido'
+grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "deny"' && ok 'push denegado en agente' || bad 'push denegado en agente'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'
 jq -e '.["meta-auditoria"] and .["direccion-ejecutiva"] and .["incentivos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipos nuevos' || bad 'equipos nuevos'
 [ -x "$REPO/scripts/kaizen-incentive" ] && ok 'script incentivos' || bad 'script incentivos'

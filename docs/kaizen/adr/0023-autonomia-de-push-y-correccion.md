@@ -1,6 +1,6 @@
 # ADR-0023: autonomía de push, ramas remotas y corrección proactiva
 
-Estado: aceptado
+Estado: sustituido por ADR-0041 (2026-12-06)
 Fecha: 2026-11-22
 Aprobado por: Angel Nereira
 
