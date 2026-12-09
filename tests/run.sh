@@ -190,6 +190,36 @@ BL=$(grep -l '^status: blocked$' "$REPO"/.kaizen/team/projects/demo/decisions/*.
 ( cd "$REPO" && scripts/kaizen-team verify demo >/dev/null 2>&1 ) && ok "verify con fuentes" || bad "verify con fuentes"
 ( cd "$REPO" && scripts/kaizen-team sync demo >/dev/null 2>&1 ) && ok "sync" || bad "sync"
 ( cd "$REPO" && scripts/kaizen-team retro demo >/dev/null 2>&1 ) && ok "retro" || bad "retro"
+# Tramo 3: gates de equipo (acuse con identidad y entregables, no solo acuses).
+( cd "$REPO" && scripts/kaizen-team init demo-gates --goal "Probar gates" --kpi "Gates verificables" --members facilitador-equipo,qa >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team assign demo-gates "Tarea gate" qa >/dev/null 2>&1 )
+HID="$(jq -r 'select(type=="object") | .id' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null | head -1)"
+[ "$(jq -r --arg id "$HID" 'select(.id==$id) | .correlation_id // empty' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null)" = demo-gates ] \
+  && ok "handoff con correlation_id" || bad "handoff con correlation_id"
+( cd "$REPO" && scripts/kaizen-team ack demo-gates "$HID" facilitador-equipo >/dev/null 2>&1 ) \
+  && bad "ack de no destinatario debe fallar" || ok "ack de no destinatario rechazado"
+( cd "$REPO" && scripts/kaizen-team ack demo-gates "$HID" qa >/dev/null 2>&1 ) \
+  && ok "ack del destinatario" || bad "ack del destinatario"
+[ "$(jq -r --arg id "$HID" 'select(.id==$id) | .acked_by // empty' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null)" = qa ] \
+  && ok "acked_by registrado" || bad "acked_by registrado"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "execute->review sin entregar debe fallar" || ok "execute->review exige entregables"
+jq '.[0].status="done"' "$REPO/.kaizen/team/projects/demo-gates/tasks.json" > "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" \
+  && mv "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" "$REPO/.kaizen/team/projects/demo-gates/tasks.json"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "done sin evidence_ref debe fallar" || ok "done sin evidence_ref bloquea"
+jq '.[0].evidence_ref="research/qa.md"' "$REPO/.kaizen/team/projects/demo-gates/tasks.json" > "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" \
+  && mv "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" "$REPO/.kaizen/team/projects/demo-gates/tasks.json"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && ok "execute->review con evidencia" || bad "execute->review con evidencia"
+printf 'status: blocked\n' > "$REPO/.kaizen/team/projects/demo-gates/decisions/DEC-999-bloqueo.md"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "review->decide con BLOCK debe fallar" || ok "review->decide respeta BLOCK"
+rm -f "$REPO/.kaizen/team/projects/demo-gates/decisions/DEC-999-bloqueo.md"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && ok "review->decide sin BLOCK" || bad "review->decide sin BLOCK"
 
 # outsourcing por tecnologia: contrato, rechazo sin evidencia y aceptacion verificable
 ( cd "$REPO" && scripts/kaizen-org outsource wasm-spike --tech Wasmtime --to externo --deliverable "PR" --acceptance "tests verdes" >/dev/null 2>&1 )
@@ -366,6 +396,25 @@ jq -e '.["investigacion-capacidades"]' "$REPO/.kaizen/team/teams.json" >/dev/nul
 TMPH="$TMP/vault-redact-home"; mkdir -p "$TMPH"
 OUT="$(printf 'texto-sintetico-secreto\n' | KAZEN_VAULT_TEST_PASS=prueba HOME="$TMPH" "$REPO/scripts/kaizen-vault" redact 2>/dev/null)"; RC=$?
 [ "$RC" -ne 0 ] && [ -z "$OUT" ] && ok 'redact falla cerrado' || bad 'redact falla cerrado'
+# Tramo 3 (H-3/F2-04): un lote de autorizacion alterado no verifica ni permite.
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh create --id prueba-integridad --scope 'eval-test-cmd ' --days 1 --reason 'prueba sintetica' --evidence 'prueba tramo 3' >/dev/null 2>&1 ) \
+  && ok 'lote de prueba creado' || bad 'lote de prueba creado'
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh verify prueba-integridad >/dev/null 2>&1 ) \
+  && ok 'verify lote integro' || bad 'verify lote integro'
+jq '.motivo="ALTERADO"' "$REPO/docs/kaizen/authorizations/records/prueba-integridad.json" > "$REPO/docs/kaizen/authorizations/records/prueba-integridad.tmp" \
+  && mv "$REPO/docs/kaizen/authorizations/records/prueba-integridad.tmp" "$REPO/docs/kaizen/authorizations/records/prueba-integridad.json"
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh verify prueba-integridad >/dev/null 2>&1 ) \
+  && bad 'verify lote alterado debe fallar' || ok 'verify lote alterado falla'
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh check "eval-test-cmd x" >/dev/null 2>&1 ) \
+  && bad 'lote alterado no debe permitir' || ok 'lote alterado denegado'
+# F0-03: un ADR nuevo con numero duplicado (>=0041) hace fallar --only policy.
+printf '# ADR-0041 prueba A\n' > "$REPO/docs/kaizen/adr/0041-copia-prueba-a.md"
+printf '# ADR-0041 prueba B\n' > "$REPO/docs/kaizen/adr/0041-copia-prueba-b.md"
+( cd "$REPO" && scripts/kaizen check --only policy >/dev/null 2>&1 ) \
+  && bad 'ADR duplicado >=0041 debe fallar policy' || ok 'ADR duplicado >=0041 falla policy'
+rm -f "$REPO/docs/kaizen/adr/0041-copia-prueba-a.md" "$REPO/docs/kaizen/adr/0041-copia-prueba-b.md"
+( cd "$REPO" && scripts/kaizen check --only policy >/dev/null 2>&1 ) \
+  && ok 'policy sin duplicado nuevo' || bad 'policy sin duplicado nuevo'
 grep -qiE 'chat nunca es un canal seguro|NO al chat' "$REPO/docs/kaizen/adr/0037-custodia-secretos-broker-humano.md" 2>/dev/null && ok 'ADR-0037' || bad 'ADR-0037'
 jq -e '.["custodia-secretos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo custodia' || bad 'equipo custodia'
 
