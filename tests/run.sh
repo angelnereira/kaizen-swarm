@@ -335,6 +335,16 @@ jq -e '.["normativa-corpus"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/
   && ok "equipo normativa con Hy4" || bad "equipo normativa con Hy4"
 grep -q 'kaizen-knowledge cite-check' "$REPO/.kaizen/org/prompts/monitor-gaceta.md" \
   && ok 'agentes con deber de cita' || bad 'agentes con deber de cita'
+# Tramo 5: cite-check reconoce IDs canonicos XX-NNN y rechaza inexistentes/nivel I.
+printf 'cita PA-001 e ISO-001\n' > "$TMP/cite-ok.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-ok.md" >/dev/null 2>&1 ) \
+  && ok 'cite-check ids canonicos validos' || bad 'cite-check ids canonicos validos'
+printf 'cita ZZ-999 inexistente\n' > "$TMP/cite-bad.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-bad.md" >/dev/null 2>&1 ) \
+  && bad 'cite-check rechaza inexistente' || ok 'cite-check rechaza inexistente'
+printf 'cita PA-LEG-000 nivel I\n' > "$TMP/cite-alias.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-alias.md" >/dev/null 2>&1 ) \
+  && bad 'cite-check rechaza alias nivel I' || ok 'cite-check rechaza alias nivel I'
 grep -q 'ADR-0041' "$REPO/.kaizen/RULES.md" && ok 'publicacion solo orquestador (ADR-0041)' || bad 'publicacion solo orquestador (ADR-0041)'
 jq -e '([.permissions[] | select(.resource=="git push*" or .resource=="git merge*" or .resource=="git rebase*")] | length==3 and all(.[]; .effect=="deny"))' "$REPO/opencode.json" >/dev/null 2>&1 \
   && ok 'push merge rebase denegados en opencode.json' || bad 'push merge rebase denegados en opencode.json'

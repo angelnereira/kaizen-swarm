@@ -178,18 +178,62 @@ def cmd_cite_check(path):
         return 2
     d = load()
     text = open(path, encoding="utf-8", errors="replace").read()
-    ids = set(re.findall(r"\b(?:PA|INT)-[A-Z]+-\d{3}\b", text))
+    # IDs canonicos XX-NNN (PA-001, ISO-001, NIST-001, OWASP-001, AICPA-001,
+    # INT-001, LOCAL-001, TOOL-002b, OC-WEB-001...) y del catalogo con segmento
+    # (PA-LEG-000, INT-STD-000...). SHA-256/SHA-512 son algoritmos, no source_ids.
+    ids = set(re.findall(r"\b(?!SHA-(?:256|512)\b)[A-Z]{2,6}(?:-[A-Z]+)?-\d{3}[a-z]?\b", text))
+    # Registro canonico SOURCES.md (ADR-0043 doble escritura): id -> estado.
+    # Fila de definicion con celda verified|pending|conflict|stale; fila con
+    # fecha + sha256 de 64 hex sin celda de estado se toma como verified
+    # (criterio declarado en la propia nota CIAC de SOURCES.md).
+    canonical = {}
+    reg_path = os.path.join(ROOT, ".kaizen/org/knowledge/SOURCES.md")
+    if os.path.exists(reg_path):
+        for line in open(reg_path, encoding="utf-8", errors="replace"):
+            if not line.lstrip().startswith("|"):
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if not cells:
+                continue
+            sid = cells[0].strip("` ")
+            if not re.fullmatch(r"[A-Z]{2,6}(?:-[A-Z]+)?-\d{3}[a-z]?", sid):
+                continue
+            status = next((c for c in cells if c in ("verified", "pending", "conflict", "stale")), None)
+            if status is None and any(re.fullmatch(r"`?[0-9a-f]{64}`?", c) for c in cells) \
+                    and any(re.fullmatch(r"\d{4}-\d{2}-\d{2}", c) for c in cells):
+                status = "verified"
+            if status:
+                canonical[sid] = status
     bad = []
+    valid = 0
     for sid in sorted(ids):
+        if sid in canonical:
+            # Canonico directo: valido solo si verified en SOURCES.md.
+            # El alias en sources.json sigue en nivel I sin promocionar (ADR-0043).
+            if canonical[sid] == "verified":
+                valid += 1
+            else:
+                bad.append(f"{sid}: estado {canonical[sid]} en SOURCES.md (requiere verified/V)")
+            continue
         s = find(d, sid)
-        if not s:
-            bad.append(f"{sid}: no existe en sources.json")
-        elif s["status"] != "V":
-            bad.append(f"{sid}: nivel {s['status']} (requiere V)")
+        if s:
+            if s["status"] == "V":
+                valid += 1
+            else:
+                bad.append(f"{sid}: nivel {s['status']} (requiere V)")
+            continue
+        alias_entry = next((x for x in d["sources"] if x.get("canonical_id") == sid), None)
+        if alias_entry:
+            if alias_entry["status"] == "V":
+                valid += 1
+            else:
+                bad.append(f"{sid}: alias {alias_entry['id']} nivel {alias_entry['status']} (requiere V; promocion humana pendiente)")
+            continue
+        bad.append(f"{sid}: no existe en sources.json ni en SOURCES.md")
+    print(f"citas válidas: {valid} | archivo: {path}")
     if bad:
         print("CITAS INVÁLIDAS:\n  " + "\n  ".join(bad))
         return 1
-    print(f"citas válidas: {len(ids)} | archivo: {path}")
     return 0
 
 

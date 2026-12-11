@@ -10,6 +10,7 @@
   "sources": [
     {
       "id": "PA-LEG-000",
+      "canonical_id": "PA-001",
       "domain": "PA-LEG",
       "title": "Ley 81 de 2019 sobre Protección de Datos Personales",
       "issuer": "Asamblea Nacional / Gaceta Oficial",
@@ -23,6 +24,7 @@
     },
     {
       "id": "PA-FIS-000",
+      "canonical_id": "PA-008",
       "domain": "PA-FIS",
       "title": "DGI — ITBMS general 7%",
       "issuer": "Dirección General de Ingresos",
@@ -36,6 +38,7 @@
     },
     {
       "id": "PA-AML-000",
+      "canonical_id": "PA-003",
       "domain": "PA-AML",
       "title": "Ley 23 de 2015 (BC/FT/FPADM)",
       "issuer": "Gaceta Oficial 27768-B",
@@ -49,6 +52,7 @@
     },
     {
       "id": "INT-STD-000",
+      "canonical_id": "ISO-001",
       "domain": "INT-STD",
       "title": "ISO/IEC 27001:2022",
       "issuer": "ISO",
