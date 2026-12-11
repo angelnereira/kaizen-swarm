@@ -388,6 +388,14 @@ jq -e '.["comunidad-desarrollo"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&
 
 [ -x "$REPO/scripts/kaizen-invoke" ] && ok 'CLI invocacion multi-cliente' || bad 'CLI invocacion multi-cliente'
 ( cd "$REPO" && scripts/kaizen-invoke check >/dev/null 2>&1 ) && ok 'clientes detectados' || bad 'clientes detectados'
+# Tramo 7: con agy instalado, el chequeo debe contar 4 clientes (dry-run; el adaptador sigue no verificado).
+if command -v agy >/dev/null 2>&1; then
+  INV_OUT="$(cd "$REPO" && scripts/kaizen-invoke check 2>/dev/null)"
+  printf '%s' "$INV_OUT" | grep -q '"count": 4' && printf '%s' "$INV_OUT" | grep -q '"agy": true' \
+    && ok 'invoke cuenta agy (4 clientes)' || bad 'invoke cuenta agy (4 clientes)'
+else
+  ok 'invoke cuenta agy (no aplica sin agy)'
+fi
 ( cd "$REPO" && scripts/kaizen-scout check >/dev/null 2>&1 ) && ok 'CLI investigacion' || bad 'CLI investigacion'
 jq -e '.["investigacion-capacidades"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo investigacion' || bad 'equipo investigacion'
 
