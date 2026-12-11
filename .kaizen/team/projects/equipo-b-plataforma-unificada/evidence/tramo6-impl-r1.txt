@@ -1,0 +1,31 @@
+# tramo6-impl R1 dos instancias mismo prompt -> una corre
+# sandbox=/tmp/opencode/tramo6-impl.wZ1p1W
+# date_utc=2026-12-11T23:03:28Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+# comando: dos '(cd sandbox && FAKE_SLEEP=1 FAKE_RC=0 FAKE_MAKE_EVIDENCE=1 timeout 20 scripts/kaizen-runtime work tramo6-test qa)' en paralelo
+rc_a=0 rc_b=0
+--- salida A ---
+[kaizen-runtime] job.duplicate_rejected agente=qa prompt_hash=d9759a01d952c3c2736abdee0ff4664be7ffebb2c3f77477c2d723ce6d5ce8dd tarea=t6-r1
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+--- salida B ---
+agente=qa tarea=t6-r1 rc=0
+[kaizen-runtime] evidence_ref registrada tarea=t6-r1 -> awaiting_verification (evidence_ref=.kaizen/team/projects/tramo6-test/evidence/qa-d9759a01d952.md produced_by=qa); done exige verificacion de otro rol
+[kaizen-runtime] awaiting_verification tarea=t6-r1: falta evidence_ref verificada por otro rol (owner=qa verified_by=<sin verificar>); no se cierra ni se re-ejecuta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 1 en awaiting_verification
+--- fake log ---
+qa 5da0388c34a2
+--- tasks.json ---
+[
+  {
+    "task": "t6-r1",
+    "owner": "qa",
+    "status": "awaiting_verification",
+    "prompt_hash": "d9759a01d952c3c2736abdee0ff4664be7ffebb2c3f77477c2d723ce6d5ce8dd",
+    "attempts": 1,
+    "evidence_ref": ".kaizen/team/projects/tramo6-test/evidence/qa-d9759a01d952.md",
+    "produced_by": "qa",
+    "last_rc": 0
+  }
+]
+invocaciones=1 duplicate_rejected_lineas=1 status=awaiting_verification attempts=1
+VEREDICTO R1: PASS (una corre, otra duplicate_rejected, nunca done directo)

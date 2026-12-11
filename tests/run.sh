@@ -234,6 +234,12 @@ grep -q '^status: accepted$' "$REPO/.kaizen/org/outsourcing/wasm-spike/contract.
 # runtime, instalador y notificaciones (sin llamar a ningun modelo)
 ( cd "$REPO" && scripts/kaizen-installer check >/dev/null 2>&1 ) && ok "instalador check" || bad "instalador check"
 ( cd "$REPO" && scripts/kaizen-runtime check >/dev/null 2>&1 ) && ok "runtime check" || bad "runtime check"
+# Tramo 6: anti-duplicados, cierre en dos fases con evidencia y reintentos acotados.
+grep -q 'awaiting_verification' "$REPO/scripts/kaizen-runtime" && grep -q 'job.duplicate_rejected' "$REPO/scripts/kaizen-runtime" \
+  && ok 'runtime dos fases y anti-duplicados' || bad 'runtime dos fases y anti-duplicados'
+grep -q 'KR_MAX_ATTEMPTS_PER_TASK' "$REPO/scripts/kaizen-runtime" && grep -q 'evidence_ref' "$REPO/scripts/kaizen-runtime" \
+  && ok 'runtime reintentos acotados con evidencia' || bad 'runtime reintentos acotados con evidencia'
+[ -f "$REPO/docs/kaizen/adr/0045-awaiting-verification-runtime.md" ] && ok 'ADR-0045 awaiting_verification' || bad 'ADR-0045 awaiting_verification'
 ( cd "$REPO" && KR_DRY_RUN=1 scripts/kaizen-runtime once equipo-central >/dev/null 2>&1 )
 [ -f "$REPO/.kaizen/team/runtime/last.json" ] && ok "runtime ciclo dry-run" || bad "runtime ciclo dry-run"
 mkdir -p "$REPO/.kaizen/team/inbox"

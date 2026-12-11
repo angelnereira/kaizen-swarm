@@ -1,0 +1,30 @@
+# tramo6-impl R2 cierre en dos fases: sin evidence_ref no done; con verificacion de otro rol si; auto-verificacion no
+# sandbox=/tmp/opencode/tramo6-impl.wZ1p1W
+# date_utc=2026-12-11T23:03:29Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+## R2a rc=0 sin evidencia (MAKE_EVIDENCE=0)
+# comando: FAKE_RC=0 FAKE_MAKE_EVIDENCE=0 timeout 15 scripts/kaizen-runtime work tramo6-test qa
+agente=qa tarea=t6-r2a rc=0
+[kaizen-runtime] evidence_missing tarea=t6-r2a rc=0 sin evidencia en .kaizen/team/projects/tramo6-test/evidence/qa-8f91b182c63a.md: reintento 1/3 en 0s; no se cierra
+agente=qa tarea=t6-r2a rc=0
+[kaizen-runtime] evidence_missing tarea=t6-r2a rc=0 sin evidencia en .kaizen/team/projects/tramo6-test/evidence/qa-8f91b182c63a.md: reintento 2/3 en 0s; no se cierra
+agente=qa tarea=t6-r2a rc=0
+[kaizen-runtime] job.failed tarea=t6-r2a rc=0 sin evidencia (evidence_ref=.kaizen/team/projects/tramo6-test/evidence/qa-8f91b182c63a.md vacia/ausente) intentos=3/3
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=3 tarea={"status":"failed","attempts":3,"failure_reason":"missing_evidence","evidence_ref":null}
+VEREDICTO R2a: PASS (rc=0 sin evidencia -> failed/missing_evidence tras cap=3, nunca done)
+## R2b awaiting_verification + evidence_ref real + verified_by=verificador-evidencias != owner=qa
+[kaizen-runtime] tarea cerrada con evidencia verificada: t2b (evidence_ref=.kaizen/team/projects/tramo6-test/evidence/ev-b.md verified_by=verificador-evidencias)
+[kaizen-runtime] trabajo continuo tramo6-test: 1 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=0 tarea={"status":"done","evidence_ref":".kaizen/team/projects/tramo6-test/evidence/ev-b.md","verified_by":"verificador-evidencias"}
+VEREDICTO R2b: PASS (verificada por otro rol -> done sin re-ejecutar)
+## R2c awaiting_verification + verified_by=qa == owner (auto-verificacion)
+[kaizen-runtime] awaiting_verification tarea=t2c: falta evidence_ref verificada por otro rol (owner=qa verified_by=qa); no se cierra ni se re-ejecuta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=0 tarea={"status":"awaiting_verification","verified_by":"qa"}
+VEREDICTO R2c: PASS (auto-verificacion rechazada, sigue awaiting_verification)
+## R2d awaiting_verification SIN campo evidence_ref (verified_by de otro rol, pero sin evidencia ref)
+[kaizen-runtime] awaiting_verification tarea=t2d: falta evidence_ref verificada por otro rol (owner=qa verified_by=verificador-evidencias); no se cierra ni se re-ejecuta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=0 tarea={"status":"awaiting_verification","evidence_ref":null,"verified_by":"verificador-evidencias"}
+VEREDICTO R2d: PASS (sin evidence_ref NO cierra a done)
