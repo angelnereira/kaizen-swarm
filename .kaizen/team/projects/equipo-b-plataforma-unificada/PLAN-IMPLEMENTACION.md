@@ -81,3 +81,16 @@ Los cinco agentes entregaron; los tramos 4-7 quedan disenados y pendientes de su
 - **Tramo 6 (runtime):** `research/tramo6-runtime.md`, CHANGES_REQUESTED con BLOCK si se cierra F0-10/F0-11 sin parche+tests. Diff prototipado en clon que pasa R1-R5: lock por (agente,hash), done en dos fases con evidencia de otro rol, reintentos con tope=3/backoff, dry-run sin escritura, lock de daemon. Requiere ADR de `awaiting_verification` y lote vigente.
 - **Tramo 7 (invoke):** `research/tramo7-invoke.md`. `agy` detectado (count 4) en dry-run, adaptador no verificado. Pendiente: descriptor propio, autorizar scripts/kaizen-invoke en el lote, y prueba de sintaxis en contenedor desechable antes de ejecutar fuera de dry-run.
 - **Publicacion:** `research/publicacion-audit.md` (BLOCK al barrido) y DEC-006 (excepcion unica firmada por El Presidente, ejecutor humano). El lote F0-08 caduca 2026-12-13: los tramos 4-7 de codigo requieren renovacion o lote nuevo.
+
+
+## Estado tras la integracion paralela (2026-12-11)
+
+| Tramo | Commit en `kaizen/equipo-b-tramos47` | Suite |
+| --- | --- | --- |
+| 7 invoke/agy | `53d230e` | incluida abajo |
+| Memoria/auto-mejora | `e813da1` | digests + known-failures; eval 99.1 sin regresiones; sin `apply` |
+| 5 cite-check/alias | `758fdb7` | 314/314 tras el commit |
+| 6 runtime/ADR-0045 | `90c0e4b` | 317/317 tras el commit |
+| 4 CI/ratchet | `a69f785` | 320/320; `kaizen check` rc=0 con advertencias 3<=3 |
+
+Pendiente humano (no bloquea lo integrado): fijar por fuentes oficiales las versiones de gitleaks y jq (S-9; el job de secretos falla cerrado hasta entonces), prueba de `agy -p` en contenedor desechable firmada para ejecutar el cuarto cliente fuera de dry-run, promocion a nivel V de las 4 fuentes tras verificacion humana, y renovacion del lote F0-08 (caducaba 2026-12-13) para trabajo posterior en rutas protegidas.

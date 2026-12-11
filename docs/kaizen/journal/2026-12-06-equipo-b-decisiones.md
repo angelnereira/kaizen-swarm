@@ -36,3 +36,11 @@
 - **Evidencia:** Tramo 4 CI (`research/tramo4-ci.md`): GITLEAKS_VERSION vacio mata el job de secretos; CI sin jq/Rust fijado; contents:write global; ratchet ciego. Tramo 5 (`research/tramo5-evidencia.md`): CHANGES_REQUESTED; alias->canonico definidos; cite-check ciego en kaizen-knowledge:181; 12/127 digests desfasados. Tramo 6 (`research/tramo6-runtime.md`): CHANGES_REQUESTED; repro fresca R1-R5 y diff prototipado en clon que pasa R1-R5, sin tocar produccion. Tramo 7 (`research/tramo7-invoke.md`): kaizen-invoke detecta agy (count 4) en dry-run; cambio local sin comprometer, fuera del alcance del lote F0-08. Auditoria (`research/publicacion-audit.md`): BLOCK al barrido directo; condiciones para excepcion acotada.
 - **Resultado:** excepcion de publicacion registrada en DEC-006 (ejecutor humano, arbol exacto saneado, rollback por revert). Excluidos de esta publicacion: proyectos snaptube/reverse ajenos y scripts/kaizen-invoke (tramo 7, requiere su propio lote/descriptor y prueba en contenedor). Ningun push ejecutado por agentes (ADR-0041).
 - **Aprendizaje:** publicar exige foto congelada: el arbol cambio durante la auditoria y eso mismo invalida cualquier "git add -A" ciego.
+
+## Addendum 5 — Integracion de tramos 4-7 y memoria (2026-12-11)
+
+- **Tarea:** implementar en paralelo los tramos restantes y la memoria/auto-mejora; integrar con pruebas y commits por tramo.
+- **Decision:** archivos disjuntos por agente; el coordinador integra `tests/run.sh` en serie. Sin `apply` de lecciones (el orden no prioriza recurrencias) y sin fijar versiones de herramientas sin fuente S-9.
+- **Evidencia:** commits `53d230e` (invoke), `e813da1` (memoria), `758fdb7` (cite-check), `90c0e4b` (runtime, ADR-0045) y `a69f785` (CI/ratchet) sobre `kaizen/equipo-b-tramos47`; suite 320/320; `CI=true scripts/kaizen check` rc=0; definiciones globales actualizadas en esta maquina (93, con deny de push).
+- **Resultado:** tramos 1-7 del lote implementados en la rama de integracion. El push a origin/main sigue pendiente del ejecutor humano (el host deniega push a agentes, ADR-0041; intento registrado en el outbox). Sin commit/push de los agentes en subagentes.
+- **Aprendizaje:** todo fallo queda en outbox S-11 + leccion con huella + known-failure consultable por guard; lo repetible se convierte en prueba de regresion (ver addendum de memoria).
