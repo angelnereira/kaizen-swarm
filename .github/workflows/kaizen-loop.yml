@@ -15,7 +15,9 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  # contents: read (minimo): los pushes de este workflow usan el PAT
+  # KAIZEN_TOKEN ya configurado en checkout/gh auth, no el GITHUB_TOKEN.
+  contents: read
   pull-requests: write
   issues: write
   actions: read
@@ -38,11 +40,23 @@ jobs:
           gh auth setup-git
           git config --global user.name "kaizen-bot"
           git config --global user.email "kaizen-bot@users.noreply.github.com"
+      # PENDIENTE-S9: mismo supuesto documentado en kaizen-gates (jq del snapshot
+      # apt de la imagen del runner; el repo no fija version verificada de jq).
+      - name: Instalar jq explicito (PENDIENTE-S9, ver kaizen-gates)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq
+          jq --version
       - name: Telemetria a insights (solo lectura, opcional)
         if: ${{ hashFiles('scripts/kaizen-insights.py') != '' }}
         env:
           GH_TOKEN: ${{ secrets.KAIZEN_TOKEN }}
-        run: python3 scripts/kaizen-insights.py --create-issues || :
+        # Sin supresion silenciosa (S-10): si la telemetria opcional falla, se
+        # emite un warning visible en el log del job y el loop continua; el
+        # fallo real del loop (paso siguiente) sigue bloqueando el job.
+        run: |
+          python3 scripts/kaizen-insights.py --create-issues || echo "::warning::telemetria a insights fallo; el loop continua y el fallo queda registrado en este log"
       - name: Iteracion del loop (nivel 3, sin PAUSA)
         env:
           GH_TOKEN: ${{ secrets.KAIZEN_TOKEN }}

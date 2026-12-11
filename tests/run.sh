@@ -374,6 +374,13 @@ grep -q 'ADR-0025' "$REPO/.opencode/agents/qa.md" 2>/dev/null && ok 'agente con 
 jq -e '.["whatsapp-onboarding"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo bienvenida' || bad 'equipo bienvenida'
 for f in Dockerfile docker-compose.yml scripts/kaizen-docker scripts/docker-entrypoint.sh observability/prometheus-container.yml; do [ -f "$REPO/$f" ] && ok "docker $f" || bad "docker $f"; done
 bash -n "$REPO/scripts/kaizen-docker" "$REPO/scripts/docker-entrypoint.sh" && ok 'docker sintaxis' || bad 'docker sintaxis'
+# Tramo 4: CI hermetico y ratchet ampliado (sin supresiones ni escrituras globales).
+! grep -rq '|| :' "$REPO/.github/workflows" && ! grep -rq 'continue-on-error' "$REPO/.github/workflows" \
+  && ok 'workflows sin supresiones' || bad 'workflows sin supresiones'
+grep -q 'contents: read' "$REPO/.github/workflows/kaizen-gates.yml" \
+  && ok 'gates contents read' || bad 'gates contents read'
+grep -q 'crates' "$REPO/.kaizen/config.env" && grep -q '"warnings_max"' "$REPO/.kaizen/baseline.json" \
+  && ok 'ratchet ampliado con warnings' || bad 'ratchet ampliado con warnings'
 [ -x "$REPO/scripts/kaizen-conflict" ] && ok 'script conflict' || bad 'script conflict'
 grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "deny"' && ok 'push denegado en agente' || bad 'push denegado en agente'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'

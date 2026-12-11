@@ -11,13 +11,20 @@ permissions:
   contents: read
 
 env:
-  # El responsable resuelve la version estable vigente (sin 'v') y verifica el checksum.
-  GITLEAKS_VERSION: ""
+  # PENDIENTE-S9 (fail-closed): el repo NO trae una version de gitleaks verificada
+  # (vacio desde el commit inicial dbaeb72; el gitleaks local no informa version).
+  # El responsable resuelve la release estable oficial de gitleaks/gitleaks
+  # (version sin 'v' + checksums.txt), la anota con URL/fecha/checksum en el
+  # descriptor y sustituye este marcador. Mientras tanto los pasos de instalacion
+  # abortan con exit 1 ANTES de descargar: el job falla cerrado, nunca escanea
+  # con una version inventada ni con 'latest' (S-9/S-16). No dejarlo vacio.
+  GITLEAKS_VERSION: "<PENDIENTE-S9>"
 
 jobs:
   secrets-and-silence:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$GITLEAKS_VERSION" ] || { echo "Define GITLEAKS_VERSION en el workflow"; exit 1; }
+          [ "$GITLEAKS_VERSION" != "<PENDIENTE-S9>" ] || { echo "PENDIENTE-S9: falta fijar y verificar la version oficial de gitleaks (humano); job abortado sin descargar (fail-closed)"; exit 1; }
           base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
           curl -fsSL -o gl.tgz "${base}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           curl -fsSL -o gl.sha "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
@@ -44,14 +52,34 @@ jobs:
 
   audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # Versiones fijadas y verificadas en el repo por ADR-0035 (2026-11-24, S-9):
+      # bandit 1.9.4 (PyCQA) y pip-audit 2.10.1 (PyPA), con SHA-256 registrados alli.
+      # Se instala en la ruta que security.env ya espera ($HOME/.local/share/
+      # kaizen-swarm/sast): ese archivo sobrescribe KZ_SAST_DIR al ser sourced, asi
+      # que un KZ_SAST_DIR propio del job no tendria efecto. Revalidar frescura al
+      # fusionar; una release posterior exige nueva verificacion S-9, no salto.
+      - name: Instalar SAST/auditoria fijados (ADR-0035, S-9)
+        run: |
+          set -euo pipefail
+          python3 -m pip install --target "$HOME/.local/share/kaizen-swarm/sast" "bandit==1.9.4" "pip-audit==2.10.1"
+      # PENDIENTE-S9: mismo supuesto documentado en kaizen-gates (jq del snapshot
+      # apt de la imagen del runner; el repo no fija version verificada de jq).
+      - name: Instalar jq explicito (PENDIENTE-S9, ver kaizen-gates)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq
+          jq --version
       - name: SAST y auditoria de dependencias
         run: scripts/kaizen-security audit
 
   full-history:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
       issues: write
@@ -63,6 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           [ -n "$GITLEAKS_VERSION" ] || { echo "Define GITLEAKS_VERSION en el workflow"; exit 1; }
+          [ "$GITLEAKS_VERSION" != "<PENDIENTE-S9>" ] || { echo "PENDIENTE-S9: falta fijar y verificar la version oficial de gitleaks (humano); job abortado sin descargar (fail-closed)"; exit 1; }
           base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
           curl -fsSL -o gl.tgz "${base}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           curl -fsSL -o gl.sha "${base}/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
