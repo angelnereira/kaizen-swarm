@@ -1,0 +1,186 @@
+# QA B-10 — Reproduccion hermetica de incidentes de scripts/kaizen-runtime (L-6)
+# comando: bash /tmp/opencode/qa-b10/repro.sh <repo> <salida>   (arnas reproducido abajo)
+# fecha: 2026-12-05T20:45:31Z  HEAD: 58256d2
+# alcances: funciones cmd_work/cmd_up/cmd_down extraidas por awk del archivo real (sha256 del texto en R0);
+#           agente FALSO (no llama modelos, no gasta); ROOT temporal bajo /tmp/opencode; el repo no se modifica.
+
+## R0. Funciones extraidas del repo sin modificaciones (sha256 del texto de cada funcion)
+cmd_work: ba2e8f90bfa41b29 (52 lineas)  cmd_up: 30503d1a7e0ca67f (30 lineas)  cmd_down: f1af2ce2ad416ec7 (5 lineas)  
+
+## R1. Dos cmd_work simultaneos sobre el mismo equipo (incidente: doble runtime, mismo prompt)
+# Criterio del plan (F0-10/F3-01): dos instancias con el mismo (agente, prompt) -> solo una corre
+ejecuciones del agente: 2   (agente+huella distintas: 1)   registros agente+huella(prompt): qa 2f049a65688b;qa 2f049a65688b;
+claves de la tarea al terminar: ["created","finished","owner","status","task"]
+VEREDICTO R1: FALLA (2 ejecuciones de la misma tarea con el mismo prompt; cmd_work no toma flock)
+
+## R2. Agente termina rc=0 sin entregar evidencia (incidente: cierre done sin evidencia)
+# Criterio del plan (F0-11/F3-08): la tarea NO pasa a done sin referencia a evidencia verificada
+invocaciones al agente: 1 (rc entregado por el agente: 0, sin archivo ni handoff de evidencia)
+tarea tras cmd_work: {"task":"B-99-tarea-de-prueba","owner":"qa","status":"done","created":"2026-12-05T00:00:00Z","finished":"2026-12-05T20:45:32Z"}
+VEREDICTO R2: FALLA (status=done sin evidence_ref ni evidence; unico gate: rc=0)
+
+## R3. Agente falla siempre con rc=1 (reintento de la misma tarea)
+# Criterio: reintentos acotados (max = KT_MAX_TASKS_PER_AGENT x miembros = 3) o con espera entre intentos
+invocaciones al agente en 6006 ms: 206   tope esperado: 3   rc=143 (143 = cortado por el guardian a los 6 s: cmd_work aun repetia)
+huellas de prompt distintas: 1   agentes distintos: 1   esperas entre intentos: 0
+registros 'no se cierra' en la bitacora: 205   tarea al terminar: {"status":"pending","owner":"qa"}
+VEREDICTO R3: FALLA (206 intentos > 3: misma tarea, mismo prompt, sin espera ni tope)
+
+## R4. Dos cmd_up (daemon) en su propio proceso y luego cmd_down real (incidente: dos instancias)
+# Criterio: la segunda instancia no arranca; 'down' detiene el runtime por completo
+daemons lanzados: A=1403367 B=1403623   pids que ejecutaron ciclos antes de down: 1403367 1403623 (2)   ciclos: 4
+archivo pid contiene: 1403623  -> solo identifica a uno de los dos
+cmd_down real: [kaizen-runtime] runtime detenido
+ciclos 1.5 s despues de down: 6 (antes 4)   procesos del runtime que SIGUEN vivos: 1403367 
+VEREDICTO R4: FALLA (2 daemons ciclando a la vez; tras cmd_down sigue vivo: 1403367 )
+
+## R5. tasks.json con status 'assigned' (lo que escribe kaizen-team assign) y KR_DRY_RUN=1
+# Criterio: se trabajan las tareas asignadas; un dry-run no escribe nada
+antes: 12 tareas (assigned=12)   despues del DRY-RUN: 15 tareas (assigned=12,pending=3)
+tarea que se disponia a ejecutar: [dry-run] work demo -> qa: hallazgo sintetico 1
+VEREDICTO R5: FALLA (el dry-run escribio 3 tareas tomadas del outbox; las 12 tareas 'assigned' no se seleccionan)
+# rc=0
+
+######## FIN DE LA SALIDA. A CONTINUACION, EL ARNES COMPLETO (para reproducirlo) ########
+#!/usr/bin/env bash
+# QA B-10 — Reproduccion hermetica de incidentes de scripts/kaizen-runtime.
+# No llama a ningun modelo, no toca el repo, no gasta: extrae cmd_work, cmd_up y cmd_down TAL CUAL
+# del archivo del repo y las ejecuta contra un ROOT temporal con un agente falso.
+# Regla del arnes: ningun veredicto PASS se emite si el agente falso no fue invocado (INCONCLUSIVO).
+set -uo pipefail
+REPO="${1:?uso: repro.sh <raiz del repo>}"
+OUT="${2:?uso: repro.sh <raiz del repo> <dir de salida bajo /tmp/opencode>}"
+case "$OUT" in /tmp/opencode/*) ;; *) echo "la salida debe estar bajo /tmp/opencode" >&2; exit 2;; esac
+mkdir -p "$OUT"
+SRC="$REPO/scripts/kaizen-runtime"
+
+# --- funciones reales, sin modificar (texto exacto del archivo) ---
+eval "$(awk '/^cmd_work\(\) \{/,/^}/' "$SRC")"
+eval "$(awk '/^cmd_up\(\) \{/,/^}/' "$SRC")"
+eval "$(awk '/^cmd_down\(\) \{/,/^}/' "$SRC")"
+
+# --- dependencias sustituidas por dobles de prueba (sin efectos externos) ---
+klog()  { printf '[kaizen-runtime] %s\n' "$*"; }
+kfail() { printf '[kaizen-runtime] FALLA: %s\n' "$*" >&2; }
+dry()   { [ "${KR_DRY_RUN:-0}" = 1 ]; }     # misma definicion que el script original
+paused() { return 1; }
+team_names()   { printf '%s\n' demo; }
+team_field()   { case "$2" in goal) echo objetivo-de-prueba;; kpi) echo evidencia;; model) return 0;; esac; }
+team_members() { printf '%s\n' qa; }
+presidente_session() { return 0; }
+first_inbox_file() { return 0; }
+S="$OUT/state-$RANDOM$$"; mkdir -p "$S"
+
+# --- agente falso: registra agente y huella del prompt; devuelve el rc que se le fije ---
+FAKE="$OUT/fake-agent.$$"
+cat > "$FAKE" <<'EOF'
+#!/usr/bin/env bash
+agent=""; prev=""; for a in "$@"; do [ "$prev" = "--agent" ] && agent="$a"; prev="$a"; done
+h="$(printf '%s' "${@: -1}" | sha256sum | cut -c1-12)"
+echo "$agent $h" >> "$FAKE_LOG"
+sleep "${FAKE_SLEEP:-0}"
+exit "${FAKE_RC:-0}"
+EOF
+chmod +x "$FAKE"
+export KR_AGENT_CMD="$FAKE" KR_TIMEOUT_SEC=3 KR_INTERVAL_SEC=1 KR_DRY_RUN=0 KR_MAX_DEPTH=3
+
+new_root() {  # ROOT temporal con una tarea pendiente
+  local r="$OUT/$1/root"; rm -rf "$r"; mkdir -p "$r/.kaizen/team/projects/demo" "$r/.kaizen/loop/outbox"
+  printf '[{"task":"B-99-tarea-de-prueba","owner":"qa","status":"pending","created":"2026-12-05T00:00:00Z"}]\n' > "$r/.kaizen/team/projects/demo/tasks.json"
+  printf '%s\n' "$r"
+}
+tasks_of() { printf '%s/.kaizen/team/projects/demo/tasks.json' "$ROOT"; }
+run_bounded() {  # run_bounded <segundos> <funcion> <args...>: subshell con perro guardian
+  local secs="$1"; shift
+  ( "$@" ) & local p=$!
+  ( sleep "$secs"; kill -TERM "$p" 2>/dev/null ) & local w=$!
+  wait "$p"; local rc=$?
+  kill -TERM "$w" 2>/dev/null; wait "$w" 2>/dev/null
+  return $rc
+}
+daemon() {  # daemon <fichero>: cmd_up en su PROPIO proceso (para que $$ sea el pid real del daemon)
+  ( exec bash -c 'cmd_up' ) > "$1" 2>&1 &
+}
+
+echo "## R0. Funciones extraidas del repo sin modificaciones (sha256 del texto de cada funcion)"
+for fn in cmd_work cmd_up cmd_down; do printf '%s: %s (%s lineas)  ' "$fn" "$(awk "/^${fn}\\(\\) \\{/,/^}/" "$SRC" | sha256sum | cut -c1-16)" "$(awk "/^${fn}\\(\\) \\{/,/^}/" "$SRC" | grep -c .)"; done; echo
+
+echo
+echo "## R1. Dos cmd_work simultaneos sobre el mismo equipo (incidente: doble runtime, mismo prompt)"
+echo "# Criterio del plan (F0-10/F3-01): dos instancias con el mismo (agente, prompt) -> solo una corre"
+ROOT="$(new_root r1)"
+export FAKE_LOG="$OUT/r1.log" FAKE_SLEEP=1 FAKE_RC=0; : > "$FAKE_LOG"
+( cmd_work demo ) > "$OUT/r1.a.out" 2>&1 & p1=$!
+( cmd_work demo ) > "$OUT/r1.b.out" 2>&1 & p2=$!
+wait "$p1" "$p2"
+n=$(grep -c . "$FAKE_LOG"); u=$(sort -u "$FAKE_LOG" | grep -c .)
+echo "ejecuciones del agente: $n   (agente+huella distintas: $u)   registros agente+huella(prompt): $(tr '\n' ';' < "$FAKE_LOG")"
+echo "claves de la tarea al terminar: $(jq -c '.[0]|keys' "$(tasks_of)")"
+if [ "$n" -eq 0 ]; then echo "VEREDICTO R1: INCONCLUSIVO (el arnes no llego a invocar al agente): $(head -3 "$OUT/r1.a.out" | tr '\n' ' ')"; elif [ "$n" -eq 1 ]; then echo "VEREDICTO R1: PASS"; else echo "VEREDICTO R1: FALLA ($n ejecuciones de la misma tarea con el mismo prompt; cmd_work no toma flock)"; fi
+
+echo
+echo "## R2. Agente termina rc=0 sin entregar evidencia (incidente: cierre done sin evidencia)"
+echo "# Criterio del plan (F0-11/F3-08): la tarea NO pasa a done sin referencia a evidencia verificada"
+ROOT="$(new_root r2)"
+export FAKE_LOG="$OUT/r2.log" FAKE_SLEEP=0 FAKE_RC=0; : > "$FAKE_LOG"
+run_bounded 10 cmd_work demo > "$OUT/r2.out" 2>&1
+n=$(grep -c . "$FAKE_LOG")
+echo "invocaciones al agente: $n (rc entregado por el agente: 0, sin archivo ni handoff de evidencia)"
+echo "tarea tras cmd_work: $(jq -c '.[0]' "$(tasks_of)")"
+if [ "$n" -eq 0 ]; then echo "VEREDICTO R2: INCONCLUSIVO (el arnes no llego a invocar al agente): $(head -3 "$OUT/r2.out" | tr '\n' ' ')"; elif jq -e '.[0].status!="done" or (has("evidence_ref") or has("evidence"))' "$(tasks_of)" >/dev/null 2>&1; then echo "VEREDICTO R2: PASS"; else echo "VEREDICTO R2: FALLA (status=done sin evidence_ref ni evidence; unico gate: rc=0)"; fi
+
+echo
+echo "## R3. Agente falla siempre con rc=1 (reintento de la misma tarea)"
+echo "# Criterio: reintentos acotados (max = KT_MAX_TASKS_PER_AGENT x miembros = 3) o con espera entre intentos"
+ROOT="$(new_root r3)"
+export FAKE_LOG="$OUT/r3.log" FAKE_SLEEP=0 FAKE_RC=1 KT_MAX_TASKS_PER_AGENT=3; : > "$FAKE_LOG"
+start=$(date +%s%N)
+run_bounded 6 cmd_work demo > "$OUT/r3.out" 2>&1; rc=$?
+end=$(date +%s%N)
+n=$(grep -c . "$FAKE_LOG")
+echo "invocaciones al agente en $(( (end - start) / 1000000 )) ms: $n   tope esperado: 3   rc=$rc (143 = cortado por el guardian a los 6 s: cmd_work aun repetia)"
+echo "huellas de prompt distintas: $(awk '{print $2}' "$FAKE_LOG" | sort -u | grep -c .)   agentes distintos: $(awk '{print $1}' "$FAKE_LOG" | sort -u | grep -c .)   esperas entre intentos: 0"
+echo "registros 'no se cierra' en la bitacora: $(grep -c 'no se cierra' "$OUT/r3.out")   tarea al terminar: $(jq -c '.[0]|{status,owner}' "$(tasks_of)")"
+if [ "$n" -eq 0 ]; then echo "VEREDICTO R3: INCONCLUSIVO (el arnes no llego a invocar al agente): $(head -3 "$OUT/r3.out" | tr '\n' ' ')"; elif [ "$n" -le 3 ]; then echo "VEREDICTO R3: PASS"; else echo "VEREDICTO R3: FALLA ($n intentos > 3: misma tarea, mismo prompt, sin espera ni tope)"; fi
+
+echo
+echo "## R4. Dos cmd_up (daemon) en su propio proceso y luego cmd_down real (incidente: dos instancias)"
+echo "# Criterio: la segunda instancia no arranca; 'down' detiene el runtime por completo"
+export -f cmd_up klog kfail dry paused team_names team_field team_members presidente_session first_inbox_file
+export S OUT   # los daemons corren en procesos propios: necesitan ver OUT y S
+cmd_once() { echo "ciclo pid=$BASHPID" >> "$OUT/r4.log"; }
+export -f cmd_once
+ROOT="$(new_root r4)"
+rm -f "$S/pid" "$OUT/r4.log"; : > "$OUT/r4.log"
+daemon "$OUT/r4.a.out"; a=$!
+sleep 0.6
+daemon "$OUT/r4.b.out"; b=$!
+sleep 1.2
+pids_ciclo() { awk '{print $2}' "$OUT/r4.log" | sed 's/^pid=//' | sort -u; }   # linea: "ciclo pid=NNN" -> campo 2
+d1=$(pids_ciclo | grep -c .); c1=$(grep -c . "$OUT/r4.log")
+echo "daemons lanzados: A=$a B=$b   pids que ejecutaron ciclos antes de down: $(pids_ciclo | tr '\n' ' ')($d1)   ciclos: $c1"
+echo "archivo pid contiene: $(cat "$S/pid" 2>/dev/null)  -> solo identifica a uno de los dos"
+cmd_down 2>&1 | sed 's/^/cmd_down real: /'
+sleep 1.5
+c2=$(grep -c . "$OUT/r4.log"); still="$(pids_ciclo | while read -r p; do kill -0 "$p" 2>/dev/null && printf '%s ' "$p"; done)"
+echo "ciclos 1.5 s despues de down: $c2 (antes $c1)   procesos del runtime que SIGUEN vivos: ${still:-ninguno}"
+kill -TERM "$a" "$b" 2>/dev/null; wait "$a" "$b" 2>/dev/null
+if [ "$d1" -eq 0 ]; then echo "VEREDICTO R4: INCONCLUSIVO (ningun daemon llego a ciclar): $(head -3 "$OUT/r4.a.out" | tr '\n' ' ')"; elif [ "$d1" -le 1 ] && [ -z "$still" ]; then echo "VEREDICTO R4: PASS"; else echo "VEREDICTO R4: FALLA ($d1 daemons ciclando a la vez; tras cmd_down sigue vivo: ${still:-ninguno})"; fi
+
+echo
+echo "## R5. tasks.json con status 'assigned' (lo que escribe kaizen-team assign) y KR_DRY_RUN=1"
+echo "# Criterio: se trabajan las tareas asignadas; un dry-run no escribe nada"
+ROOT="$(new_root r5)"
+cp "$REPO/.kaizen/team/projects/equipo-b-plataforma-unificada/tasks.json" "$(tasks_of)"
+i=0; while [ $i -lt 5 ]; do i=$((i+1)); printf 'kind: bug\ntitle: hallazgo sintetico %s\n---\n## Que paso\nprueba\n' "$i" > "$ROOT/.kaizen/loop/outbox/h$i.md"; done
+na=$(jq length "$(tasks_of)"); antes=$(jq -r 'map(.status)|group_by(.)|map("\(.[0])=\(length)")|join(",")' "$(tasks_of)")
+( KR_DRY_RUN=1 run_bounded 10 cmd_work demo ) > "$OUT/r5.out" 2>&1
+nd=$(jq length "$(tasks_of)"); despues=$(jq -r 'map(.status)|group_by(.)|map("\(.[0])=\(length)")|join(",")' "$(tasks_of)")
+sel="$(grep -o '\[dry-run\] work demo -> [a-z-]*: .*' "$OUT/r5.out" | head -1)"
+echo "antes: $na tareas ($antes)   despues del DRY-RUN: $nd tareas ($despues)"
+echo "tarea que se disponia a ejecutar: ${sel:-<ninguna>}"
+if [ -z "$sel" ]; then echo "VEREDICTO R5: INCONCLUSIVO (cmd_work no llego a seleccionar tarea): $(head -3 "$OUT/r5.out" | tr '\n' ' ')"; elif [ "$na" = "$nd" ]; then echo "VEREDICTO R5: PASS (dry-run sin efectos)"; else echo "VEREDICTO R5: FALLA (el dry-run escribio $((nd-na)) tareas tomadas del outbox; las $na tareas 'assigned' no se seleccionan)"; fi
+
+rm -f "$FAKE"
+jobs -p 2>/dev/null | xargs -r kill -TERM 2>/dev/null   # red de seguridad: ningun trabajo de fondo sobrevive
+exit 0

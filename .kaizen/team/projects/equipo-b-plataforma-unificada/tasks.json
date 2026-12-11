@@ -1,0 +1,123 @@
+[
+  {
+    "task": "B-01-coordinacion-y-sintesis",
+    "owner": "facilitador-equipo",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/facilitador-equipo.md",
+    "produced_by": "facilitador-equipo",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-02-verificar-evidencia-y-cifras",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/verificador-evidencias.md",
+    "produced_by": "kaizen-equipo",
+    "needs_independent_review": true,
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-03-arquitectura-target-y-ADR",
+    "owner": "architect",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/architect.md",
+    "produced_by": "architect",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-04-runtime-persistente-y-eventos",
+    "owner": "systems",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/systems.md",
+    "produced_by": "systems",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-05-compose-ci-gates-y-reversibilidad",
+    "owner": "platform-engineer",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/platform-engineer.md",
+    "produced_by": "platform-engineer",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-06-control-plane-y-seguridad",
+    "owner": "security",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/security.md",
+    "produced_by": "security",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-07-normativa-panama-y-humano",
+    "owner": "cumplimiento-panama",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/cumplimiento-panama.md",
+    "produced_by": "cumplimiento-panama",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-08-knowledge-fabric-y-rag",
+    "owner": "ai-rag-engineer",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/ai-rag-engineer.md",
+    "produced_by": "ai-rag-engineer",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-09-datos-tenant-memorias-grafo",
+    "owner": "data-expert",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/data-expert.md",
+    "produced_by": "data-expert",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-10-suites-de-contrato-y-ratchet",
+    "owner": "qa",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/qa.md",
+    "produced_by": "qa",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-11-coste-fases-y-saas",
+    "owner": "finops",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/finops.md",
+    "produced_by": "finops",
+    "closed_at": "2026-12-05T22:10:00Z"
+  },
+  {
+    "task": "B-12-amplificacion-de-capacidades",
+    "owner": "dx",
+    "due": "2026-12-12",
+    "status": "done",
+    "created": "2026-12-05T20:29:40Z",
+    "evidence_ref": ".kaizen/team/projects/equipo-b-plataforma-unificada/research/dx.md",
+    "produced_by": "dx",
+    "closed_at": "2026-12-05T22:10:00Z"
+  }
+]

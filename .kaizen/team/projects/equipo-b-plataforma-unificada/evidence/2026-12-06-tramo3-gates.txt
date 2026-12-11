@@ -1,0 +1,30 @@
+# Evidencia tramo 3 — integridad de lotes y gates (F2-04, F0-03, F0-06) — 2026-12-06
+
+## Reproduccion antes del cambio (clon desechable, codigo anterior)
+creado prueba-integridad (sha256 660638a1...)
+check antes de alterar -> ALLOW prueba-integridad
+alterado motivo con jq -> check despues -> ALLOW prueba-integridad, rc=0 (hash guardado ya no correspondia)
+
+## Despues del cambio
+bash contrib/fastpath/kaizen-authorize.sh verify
+ok ciac-2026-11
+ok equipo-b-f0-08
+rc=0
+check "git push -u origin kaizen/x" -> DENY no se permite push: publica el orquestador (ADR-0041), rc=1
+check "git merge x" -> DENY ... (ADR-0041), rc=1
+descriptor de rama sin Tarea -> kaizen check --only descriptors rc=1
+
+## Aserciones nuevas que fallaban antes del parche (clon de HEAD)
+FALLA handoff con correlation_id
+FALLA ack de no destinatario debe fallar
+FALLA acked_by registrado
+FALLA execute->review sin entregar debe fallar
+FALLA done sin evidence_ref debe fallar
+FALLA review->decide con BLOCK debe fallar
+FALLA verify lote alterado debe fallar
+FALLA lote alterado no debe permitir
+FALLA ADR duplicado >=0041 debe fallar policy
+
+## Despues del commit d7e472c (rama kaizen/equipo-b-f0-08-gates)
+310 pruebas pasadas, 0 fallidas
+kaizen check: todo en verde, rc=0

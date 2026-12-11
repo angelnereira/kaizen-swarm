@@ -1,0 +1,21 @@
+# QA B-10 — tareas 'done' en projects/*/tasks.json: forma y evidencia
+# HEAD: 58256d2
+
+## por proyecto: done | done sin clave evidence | formas distintas de una tarea done
+analisis-opencode-oficial/tasks.json | done=10 | sin evidence=10 | formas: completed,created,due,owner,status,task
+ciac-detection-training/tasks.json | done=5 | sin evidence=0 | formas: completed,created,due,evidence,owner,status,task
+consolidar-prs-main/tasks.json | done=3 | sin evidence=3 | formas: created,due,owner,status,task
+direccion-ejecutiva/tasks.json | done=3 | sin evidence=3 | formas: finished,owner,source,status,task
+incentivos/tasks.json | done=2 | sin evidence=2 | formas: finished,owner,source,status,task
+integracion-rae-api-toolkit/tasks.json | done=8 | sin evidence=8 | formas: completed,created,due,owner,status,task
+
+## totales
+done total: 31
+done sin clave evidence: 26
+done con evidence vacia/nula: 0
+done con clave verified_by: 0
+
+## ejemplo anonimizado de tarea done sin evidence (claves y valores no personales)
+{"task":"T1 verificar fuentes, abrir expedientes OC-001/OC-002 y actualizar SOURCES","owner":"verificador-evidencias","due":"2026-12-01","status":"done","created":"2026-11-24T02:08:54Z","completed":"2026-11-24"}
+## ejemplo de tarea done con evidence
+{"task":"regla-sigma-fuerza-bruta-ssh","owner":"blue-detect","due":"2026-12-03","status":"done","created":"2026-11-26T03:52:05Z","completed":"2026-11-26T04:04:16Z","evidence":"contrib/ciac-knowledge/ejercicios/escenario-05/reglas/"}

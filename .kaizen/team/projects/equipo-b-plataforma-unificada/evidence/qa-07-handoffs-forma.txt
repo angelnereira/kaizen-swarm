@@ -1,0 +1,49 @@
+# QA B-10 — handoffs.jsonl de todos los proyectos: forma real frente al sobre de COMUNICACION.md
+# HEAD: 58256d2
+# NOTA METODOLOGICA: un conteo previo por linea (wc -l) sobrestimo 'no-objetos'; los registros son objetos JSON MULTILINEA, por eso aqui se cuenta por VALOR JSON (jq -c .), no por linea.
+
+## por archivo: lineas fisicas | valores JSON | objetos | valores no-objeto | media de lineas por registro
+adopcion-kaizen-opencode/handoffs.jsonl | lineas=6 | valores=6 | objetos=6 | no-objetos=0 | lineas/registro=1
+analisis-opencode-oficial/handoffs.jsonl | lineas=180 | valores=10 | objetos=10 | no-objetos=0 | lineas/registro=18
+auto-equipo-canal-unificado/handoffs.jsonl | lineas=8 | valores=8 | objetos=8 | no-objetos=0 | lineas/registro=1
+cerrar-ciclos-dry-run/handoffs.jsonl | lineas=48 | valores=4 | objetos=4 | no-objetos=0 | lineas/registro=12
+chat-opencode-interactivo/handoffs.jsonl | lineas=36 | valores=3 | objetos=3 | no-objetos=0 | lineas/registro=12
+ciac-detection-training/handoffs.jsonl | lineas=73 | valores=6 | objetos=6 | no-objetos=0 | lineas/registro=12
+consolidar-prs-main/handoffs.jsonl | lineas=36 | valores=3 | objetos=3 | no-objetos=0 | lineas/registro=12
+consolidar-ramas-main/handoffs.jsonl | lineas=8 | valores=8 | objetos=8 | no-objetos=0 | lineas/registro=1
+direccion-ejecutiva/handoffs.jsonl | lineas=3 | valores=3 | objetos=3 | no-objetos=0 | lineas/registro=1
+equipo-b-plataforma-unificada/handoffs.jsonl | lineas=144 | valores=12 | objetos=12 | no-objetos=0 | lineas/registro=12
+equipo-central/handoffs.jsonl | lineas=679 | valores=32 | objetos=32 | no-objetos=0 | lineas/registro=21
+integracion-rae-api-toolkit/handoffs.jsonl | lineas=144 | valores=8 | objetos=8 | no-objetos=0 | lineas/registro=18
+opencode-local-config/handoffs.jsonl | lineas=102 | valores=4 | objetos=4 | no-objetos=0 | lineas/registro=25
+outsourcing-tech/handoffs.jsonl | lineas=8 | valores=8 | objetos=0 | no-objetos=8 | lineas/registro=1
+runtime-rust-eventos/handoffs.jsonl | lineas=8 | valores=8 | objetos=8 | no-objetos=0 | lineas/registro=1
+seg-red-rojo-azul/handoffs.jsonl | lineas=1 | valores=1 | objetos=1 | no-objetos=0 | lineas/registro=1
+whatsapp-waha-bridge/handoffs.jsonl | lineas=59 | valores=5 | objetos=5 | no-objetos=0 | lineas/registro=11
+
+## valores no-objeto (tipo) por archivo
+outsourcing-tech/handoffs.jsonl:       8 "string";
+
+## sobre obligatorio (COMUNICACION.md sec.1): registros que NO traen cada campo
+objetos totales: 121
+id               sin el campo: 0
+correlation_id   sin el campo: 64
+channel          sin el campo: 0
+intent           sin el campo: 0
+expects_ack      sin el campo: 0
+deadline         sin el campo: 64
+status           sin el campo: 0
+created          sin el campo: 0
+from             sin el campo: 0
+to               sin el campo: 0
+source_ids       sin el campo: 62
+reply_to         sin el campo: 96
+formas distintas (conjunto de claves): 13
+intents:       1 blocker;      3 finding;    117 handoff;
+status:      60 ack;     61 open;
+channel:       1 alert;    120 direct;
+ids duplicados: 0
+
+## lo que escribe scripts/kaizen-team (lineas 72 y 82): forma de los registros que produce la propia herramienta
+     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),from:$from,to:$to,channel:"direct",intent:"handoff",task:$task,expects_ack:true,status:"open",created:$now}' >> "$d/handoffs.jsonl"
+     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),from:$from,to:$to,channel:"direct",intent:$intent,text:$text,source_ids:$ids,expects_ack:true,status:"open",created:$now}' >> "$d/handoffs.jsonl"

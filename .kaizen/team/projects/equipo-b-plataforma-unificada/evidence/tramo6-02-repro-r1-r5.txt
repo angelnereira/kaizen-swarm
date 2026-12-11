@@ -1,0 +1,38 @@
+# tramo6-02 encabezado: bash /tmp/opencode/qa-b10/repro.sh "$PWD" /tmp/opencode/tramo6-qa/out-20261211
+# agente falso, sin modelos, sin credenciales; funciones extraidas tal cual (ver R0)
+
+## R0. Funciones extraidas del repo sin modificaciones (sha256 del texto de cada funcion)
+cmd_work: ba2e8f90bfa41b29 (52 lineas)  cmd_up: 30503d1a7e0ca67f (30 lineas)  cmd_down: f1af2ce2ad416ec7 (5 lineas)  
+
+## R1. Dos cmd_work simultaneos sobre el mismo equipo (incidente: doble runtime, mismo prompt)
+# Criterio del plan (F0-10/F3-01): dos instancias con el mismo (agente, prompt) -> solo una corre
+ejecuciones del agente: 2   (agente+huella distintas: 1)   registros agente+huella(prompt): qa 2f049a65688b;qa 2f049a65688b;
+claves de la tarea al terminar: ["created","finished","owner","status","task"]
+VEREDICTO R1: FALLA (2 ejecuciones de la misma tarea con el mismo prompt; cmd_work no toma flock)
+
+## R2. Agente termina rc=0 sin entregar evidencia (incidente: cierre done sin evidencia)
+# Criterio del plan (F0-11/F3-08): la tarea NO pasa a done sin referencia a evidencia verificada
+invocaciones al agente: 1 (rc entregado por el agente: 0, sin archivo ni handoff de evidencia)
+tarea tras cmd_work: {"task":"B-99-tarea-de-prueba","owner":"qa","status":"done","created":"2026-12-05T00:00:00Z","finished":"2026-12-11T14:29:44Z"}
+VEREDICTO R2: FALLA (status=done sin evidence_ref ni evidence; unico gate: rc=0)
+
+## R3. Agente falla siempre con rc=1 (reintento de la misma tarea)
+# Criterio: reintentos acotados (max = KT_MAX_TASKS_PER_AGENT x miembros = 3) o con espera entre intentos
+invocaciones al agente en 6007 ms: 165   tope esperado: 3   rc=143 (143 = cortado por el guardian a los 6 s: cmd_work aun repetia)
+huellas de prompt distintas: 1   agentes distintos: 1   esperas entre intentos: 0
+registros 'no se cierra' en la bitacora: 165   tarea al terminar: {"status":"pending","owner":"qa"}
+VEREDICTO R3: FALLA (165 intentos > 3: misma tarea, mismo prompt, sin espera ni tope)
+
+## R4. Dos cmd_up (daemon) en su propio proceso y luego cmd_down real (incidente: dos instancias)
+# Criterio: la segunda instancia no arranca; 'down' detiene el runtime por completo
+daemons lanzados: A=2013883 B=2013946   pids que ejecutaron ciclos antes de down: 2013883 2013946 (2)   ciclos: 4
+archivo pid contiene: 2013946  -> solo identifica a uno de los dos
+cmd_down real: [kaizen-runtime] runtime detenido
+ciclos 1.5 s despues de down: 6 (antes 4)   procesos del runtime que SIGUEN vivos: 2013883 
+VEREDICTO R4: FALLA (2 daemons ciclando a la vez; tras cmd_down sigue vivo: 2013883 )
+
+## R5. tasks.json con status 'assigned' (lo que escribe kaizen-team assign) y KR_DRY_RUN=1
+# Criterio: se trabajan las tareas asignadas; un dry-run no escribe nada
+antes: 12 tareas (done=12)   despues del DRY-RUN: 15 tareas (done=12,pending=3)
+tarea que se disponia a ejecutar: [dry-run] work demo -> qa: hallazgo sintetico 1
+VEREDICTO R5: FALLA (el dry-run escribio 3 tareas tomadas del outbox; las 12 tareas 'assigned' no se seleccionan)

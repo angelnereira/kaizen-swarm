@@ -1,0 +1,21 @@
+{
+  "id": "equipo-b-f0-08",
+  "autorizado_por": "El Presidente",
+  "alcance": [
+    "git checkout -b kaizen/",
+    "git add ",
+    "git commit",
+    "scripts/kaizen check",
+    "bash tests/run.sh",
+    "scripts/kaizen-vault",
+    "scripts/kaizen-team ",
+    "scripts/kaizen-learn"
+  ],
+  "motivo": "Equipo B: implementar ADR-0041..0044 en rutas protegidas",
+  "evidencia": "El Presidente, 2026-12-06: firmo el lote completo F0-08 en respuesta a la pregunta del equipo",
+  "emitido": "2026-12-06T01:57:38Z",
+  "expira": "2026-12-13T01:57:38Z",
+  "estado": "active",
+  "nota": "No habilita push a main, saltar verificacion, borrado recursivo, secretos ni desactivar gates",
+  "record_sha256": "35038abe82b9d769b66b918015891ab2ad90fca3eff8014b5412cb25aaca76de"
+}

@@ -262,12 +262,13 @@ sed -i '/^## Colaboración/,$d' "$VICTIM"
 
 # aprendizaje continuo: registrar, deduplicar, digerir y promover
 ( cd "$REPO" && scripts/kaizen-learn check >/dev/null 2>&1 ) && ok "learn check" || bad "learn check"
+LF0=$(find "$REPO/.kaizen/learning/lessons/qa" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
 for i in 1 2; do
   ( cd "$REPO" && scripts/kaizen-learn record --agent qa --kind blocker --title "Sin evidencia" \
       --lesson "Toda propuesta exige source_ids verificados" --source "PA-001" >/dev/null 2>&1 )
 done
 LF=$(find "$REPO/.kaizen/learning/lessons/qa" -name '*.md' | wc -l | tr -d ' ')
-[ "$LF" = 1 ] && ok "leccion deduplicada" || bad "leccion deduplicada ($LF)"
+[ "$LF" = $((LF0 + 1)) ] && ok "leccion deduplicada" || bad "leccion deduplicada ($LF, base $LF0)"
 grep -q '^occurrences: 2$' "$REPO"/.kaizen/learning/lessons/qa/*.md && ok "recurrencia registrada" || bad "recurrencia registrada"
 ( cd "$REPO" && scripts/kaizen-learn digest qa >/dev/null 2>&1 )
 [ -f "$REPO/.kaizen/learning/experience/qa.md" ] && ok "experiencia generada" || bad "experiencia generada"

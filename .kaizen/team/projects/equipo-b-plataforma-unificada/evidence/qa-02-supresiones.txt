@@ -1,0 +1,49 @@
+# QA B-10 — Supresiones S-10: comandos y salidas reales
+# fecha: 2026-12-05T20:48:27Z  HEAD: 58256d2
+
+## A. El grep literal del enunciado tiene un defecto de patron
+# comando: grep -rn 'skip\|xfail\|nosec\|noqa\|eslint-disable\|\|\| true' tests/run.sh scripts/ | head -3
+tests/run.sh:1:#!/usr/bin/env bash
+tests/run.sh:2:# Selftests del framework. Todo se ejecuta en un clon temporal: no ensucia el repo.
+tests/run.sh:3:set -uo pipefail
+# coincidencias: 8001 -> casa casi todas las lineas: en BRE '\|\| true' deja una rama vacia. No sirve para auditar.
+
+## B. Patron corregido (cadena fija -F o -E escapado), sin binarios
+# comando: grep -rnIE 'skip|xfail|nosec|noqa|eslint-disable|\|\| true' tests/run.sh scripts/
+tests/run.sh:79:printf 'x = 1 # nosec -- #12 motivo\n' > "$REPO/bad.py"
+scripts/kaizen-security:52:SUPPRESS_RX='(#[[:space:]]*(nosec|noqa|type:[[:space:]]*ignore|pylint:[[:space:]]*disable|pragma:[[:space:]]*no cover)|//[[
+scripts/kaizen-voice:15:  grep -nE '(nosec|noqa|eslint-disable|ts-ignore|\|\|[[:space:]]*true|--no-verify)' "$f" | grep -v '#[0-9]' >/dev/null 2>&1 \
+# coincidencias reales: 3
+#   -> ninguna es una supresion activa: tests/run.sh:79 es el caso de prueba del scanner; kaizen-security:52 define el patron; kaizen-voice:15 lo aplica.
+# comando: grep -rnIF '|| true' tests/run.sh scripts/ | grep -c .
+0
+
+## C. '|| :' (idioma bash equivalente a '|| true')
+# comando: grep -rnIF '|| :' tests/run.sh scripts/ | grep -c .
+62
+# con '#NN' en la linea: 28
+# sin referencia alguna: 34
+# en el formato de S-10 '<supresion> -- #N motivo': 0
+# SUPPRESS_RX (scripts/kaizen-security:52) incluye '|| true'?: 1   incluye '|| :': 0   incluye 'set +e'?: 1
+
+## D. Lineas '|| :  <comando>': ':' absorbe el comando siguiente y este no se ejecuta
+# comando: grep -rnIE '\|\| :  [a-z]' tests/run.sh scripts/
+scripts/kaizen-inbox:23:    [ -f "$S/inbox.pid" ] && { kill "$(cat "$S/inbox.pid")" 2>/dev/null || :  rm -f "$S/inbox.pid"; echo "buzón detenido"; } || echo "buzón no corriendo"
+scripts/kaizen-loop:167:  daemon) trap 'log "daemon detenido"; exit 0' INT TERM; while true; do cmd_once || :  sleep $((KL_INTERVAL_SEC + RANDOM % 60)); done;;
+scripts/kaizen-loop:170:  resume) rm -f "$PAUSE" "$STATE/fails"; gh variable set KAIZEN_PAUSED --body 0 >/dev/null 2>&1 || :  echo "loop reanudado";;
+scripts/kaizen-observability:20:  alive && { kill "$(cat "$S/exporter.pid")" 2>/dev/null || :  rm -f "$S/exporter.pid"; klog "exporter detenido"; } \
+scripts/kaizen:159:cmd_init() { git config core.hooksPath .githooks; chmod +x .githooks/* scripts/kaizen* scripts/bootstrap 2>/dev/null || :  echo "hooks activados"; }
+
+## E. En workflows de CI (.github/, ruta protegida)
+.github/workflows/kaizen-loop.yml:45:        run: python3 scripts/kaizen-insights.py --create-issues || :
+.github/workflows/kaizen-report-failure.yml:35:          gh label create ci-failure --force --repo "$REPO" >/dev/null || :
+.github/workflows/kaizen-report-failure.yml:36:          gh label create auto-detected --force --repo "$REPO" >/dev/null || :
+
+## F. El scanner solo exige '#N' en la linea (ni el formato ' -- #N motivo' ni que el issue exista)
+# scripts/kaizen-security:57: | grep -E "$SUPPRESS_RX" | grep -Ev '#[0-9]+' | cut -d: -f1,2)"
+
+## G. Demostracion (1 linea): '|| :  <comando>' no ejecuta el comando
+# comando: f() { return 1; }; n=0; while [ $n -lt 3 ]; do f || :  echo BUCLA; n=$((n+1)); done; echo "vueltas=$n"
+vueltas=3 (CICLO nunca se imprime: el : se lo traga)
+# control con ';': 
+CICLO CICLO CICLO 

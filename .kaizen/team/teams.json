@@ -317,5 +317,24 @@
     ],
     "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux",
     "model": "opencode/hy4-flash-free"
+  },
+  "equipo-b-plataforma-unificada": {
+    "goal": "Equipo B de analisis e investigacion: evaluar sin implementar la adaptacion del plan 'Plataforma Kaizen unificada' al repo kaizen-swarm, hacia que evoluciona y que capacidades ampliar",
+    "members": [
+      "facilitador-equipo",
+      "verificador-evidencias",
+      "architect",
+      "systems",
+      "platform-engineer",
+      "security",
+      "cumplimiento-panama",
+      "ai-rag-engineer",
+      "data-expert",
+      "qa",
+      "finops",
+      "dx"
+    ],
+    "kpi": "12/12 hallazgos con evidencia reproducible; 100% de afirmaciones del plan contrastadas; 0 cambios de codigo; decisiones con verify en verde y humano en areas sensibles",
+    "model": "opencode/hy4-flash-free"
   }
 }

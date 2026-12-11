@@ -1,0 +1,39 @@
+# tramo6-03 — prototipo DESPUES en clon /tmp (script parcheado copiado solo al clon; repo no tocado)
+# comando: bash /tmp/opencode/tramo6-qa/proto/run-proto.sh <repo> <patched> /tmp/opencode/tramo6-qa/proto/out2
+# fecha UTC: 2026-12-11T14:32:29Z
+
+bash -n patched in clone: OK
+[kaizen-runtime] kaizen-runtime check: todo en verde (22 equipos)
+## AFTER R2b verificada por otro rol -> done sin invocar ejecutor
+[kaizen-runtime] tarea cerrada con evidencia verificada: t2b (evidence_ref=.kaizen/team/projects/tramo6-test/evidence/ev-b.md verified_by=verificador-evidencias)
+[kaizen-runtime] trabajo continuo tramo6-test: 1 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=0 tarea={"status":"done","verified_by":"verificador-evidencias","evidence_ref":".kaizen/team/projects/tramo6-test/evidence/ev-b.md"}
+## AFTER R2c auto-verificada (verified_by==owner) -> NO done
+[kaizen-runtime] awaiting_verification tarea=t2c: falta evidence_ref verificada por otro rol (owner=qa verified_by=qa); no se cierra ni se re-ejecuta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=0 tarea={"status":"awaiting_verification","verified_by":"qa"}
+## AFTER R1 dos work a la vez, fake duerme 1s y produce evidencia -> 1 ejecucion
+invocaciones=1 duplicate_rejected=1 tarea={"status":"awaiting_verification","attempts":1,"produced_by":"qa"}
+## AFTER R2a rc=0 sin evidencia -> reintentos cap=3 -> failed, nunca done
+[kaizen-runtime] evidence_missing tarea=t2a rc=0 sin evidencia en .kaizen/team/projects/tramo6-test/evidence/qa-160437543f04.md: reintento 1/3 en 0s; no se cierra
+[kaizen-runtime] evidence_missing tarea=t2a rc=0 sin evidencia en .kaizen/team/projects/tramo6-test/evidence/qa-160437543f04.md: reintento 2/3 en 0s; no se cierra
+[kaizen-runtime] job.failed tarea=t2a rc=0 sin evidencia (evidence_ref=.kaizen/team/projects/tramo6-test/evidence/qa-160437543f04.md vacia/ausente) intentos=3/3
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=3 tarea={"status":"failed","attempts":3,"failure_reason":"missing_evidence"}
+## AFTER R3 rc=1 siempre, backoff 0 -> 3 invocaciones -> failed (termina solo)
+[kaizen-runtime] tarea t3 con incidencia rc=1: reintento 1/3 en 0s
+[kaizen-runtime] tarea t3 con incidencia rc=1: reintento 2/3 en 0s
+[kaizen-runtime] job.failed tarea=t3 rc=1 intentos=3/3: no se reintenta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+invocaciones=3 elapsed=0s tarea={"status":"failed","attempts":3}
+## AFTER R5 dry-run con tarea assigned + outbox sintetico -> tasks.json intacto
+[kaizen-runtime] [dry-run] work tramo6-test -> qa: t5-assigned
+sha_antes=848feb5f72bf08b4587fef742afa9ad4747d36763af69af62551cd882721982c sha_despues=848feb5f72bf08b4587fef742afa9ad4747d36763af69af62551cd882721982c iguales=SI tareas=1
+## AFTER R4 dos up -> segundo sale rc=1; down detiene al primero; sin vivos
+segundo_up_rc=1 pidfile=2027258 pid1=2027253 salida2=[kaizen-runtime] job.duplicate_rejected runtime ya en curso (pid=2027258)
+[kaizen-runtime] runtime detenido
+daemon1 detenido: SI
+daemon1_wait_rc=0
+## AFTER compat: runtime check + dry work equipo-central (como tests/run.sh:236,330)
+[kaizen-runtime] kaizen-runtime check: todo en verde (23 equipos)
+dry_equipo_central_rc=0 [kaizen-runtime] [dry-run] work equipo-central -> <rotacion>: Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético
