@@ -383,6 +383,13 @@ grep -q 'crates' "$REPO/.kaizen/config.env" && grep -q '"warnings_max"' "$REPO/.
   && ok 'ratchet ampliado con warnings' || bad 'ratchet ampliado con warnings'
 [ -x "$REPO/scripts/kaizen-conflict" ] && ok 'script conflict' || bad 'script conflict'
 grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "deny"' && ok 'push denegado en agente' || bad 'push denegado en agente'
+# ADR-0048: allowlist segura de lectura/verificacion en politica y definiciones generadas.
+jq -e '([.permissions[] | select(.resource=="git ls-remote*")] | length==1 and .[0].effect=="allow")' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'allowlist segura en opencode.json' || bad 'allowlist segura en opencode.json'
+grep -A2 'resource: "git ls-remote\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "allow"' \
+  && ok 'allowlist segura en agente qa' || bad 'allowlist segura en agente qa'
+grep -q 'git ls-remote' "$REPO/scripts/lib/opencode_agents.py" \
+  && ok 'allowlist en la fuente del generador' || bad 'allowlist en la fuente del generador'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'
 jq -e '.["meta-auditoria"] and .["direccion-ejecutiva"] and .["incentivos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipos nuevos' || bad 'equipos nuevos'
 [ -x "$REPO/scripts/kaizen-incentive" ] && ok 'script incentivos' || bad 'script incentivos'

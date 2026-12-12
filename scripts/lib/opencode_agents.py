@@ -42,6 +42,13 @@ ALLOW_SHELL = [
     {"action": "shell", "resource": "gh pr comment*", "effect": "allow"},
     {"action": "shell", "resource": "git diff*", "effect": "allow"},
     {"action": "shell", "resource": "git log*", "effect": "allow"},
+    {"action": "shell", "resource": "git show*", "effect": "allow"},
+    {"action": "shell", "resource": "git branch --list*", "effect": "allow"},
+    {"action": "shell", "resource": "git ls-remote*", "effect": "allow"},
+    {"action": "shell", "resource": "ls*", "effect": "allow"},
+    {"action": "shell", "resource": "mkdir*", "effect": "allow"},
+    {"action": "shell", "resource": "bash -n*", "effect": "allow"},
+    {"action": "shell", "resource": "python3 -m py_compile*", "effect": "allow"},
     {"action": "shell", "resource": "git add*", "effect": "allow"},
     {"action": "shell", "resource": "git commit*", "effect": "allow"},
 ]
