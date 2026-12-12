@@ -14,3 +14,10 @@ Solo hechos con `source_ids` verificados o salida de comando reproducible.
 - Baseline/contratos (qa): 320/320 en 4b42418 y matriz de los 6 comandos criticos; veto BLOCK preventivo a portar sin matriz+harness (matriz ya entregada).
 - Fuentes Rust Anything: CHANGES_REQUESTED/BLOCK como verificadas hasta pinning humano; Bash sigue sin soporte; sandbox Linux "not run yet"; propuestas RA-001..011 en pending.
 - Estado: R1 cerrado en review. Tramo 1 (agentes nuevos, workspace, instalacion de herramienta) requiere aprobacion humana por gate (ADR-0046 propuesto).
+
+## Cierre fase preparatoria Tramo 1 (2026-12-12, kaizen-equipo)
+- Perfiles (dx): 4 nuevos especificados (migration-architect, source-analyst, contract-engineer, porting-engineer) en propose/sin vetos heredados; activacion copy->registry->governance->catalogo->eval->enable->instalacion, con tests 91->95 en el mismo lote.
+- Pinning (security): candidatar v5.3.1 binario oficial x86_64/Linux sin fijar aun; re-verificar digest el dia de descarga (release mutable); BLOCK a instalar/setup/MCP>lectura hasta aprobacion humana. Sandbox RA Linux no verificada pese a bwrap presente.
+- Workspace (platform-engineer): toolchain medida rustc/cargo 1.99.0; oleada 1 config(0 deps)->core(path dep), unsafe=deny; prototipo se extrae despues; job Rust en CI como diff no aplicado.
+- Estimacion (finops): base 47 port sin vault 146,8-254,1 PS; con vault 162,8-282,4 PS. Tramo critico T4 (60-104 PS). Piloto T3+T2 deben recalibrar antes de T4.
+- Pendiente de firma humana: pinning exacto y creacion de perfiles (y ADR-0046 aceptado). Nada instalado, ningun agente creado, 0 codigo migrado.

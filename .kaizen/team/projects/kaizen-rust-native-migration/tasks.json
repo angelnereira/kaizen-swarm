@@ -34,5 +34,41 @@
     "created": "2026-12-12T09:57:57Z",
     "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/rust-anything-fuentes.md",
     "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "T1-especificar-perfiles-nuevos",
+    "owner": "dx",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T10:10:47Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/perfiles-tramo1.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "T1-pinning-rust-anything",
+    "owner": "security",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T10:10:47Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/rust-anything-pinning.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "T1-workspace-oleada-1",
+    "owner": "platform-engineer",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T10:10:47Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/workspace-oleada1.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "T1-estimacion-esfuerzo",
+    "owner": "finops",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T10:10:51Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/estimacion-tramos.md",
+    "closed_at": "2026-12-12T23:59:00Z"
   }
 ]

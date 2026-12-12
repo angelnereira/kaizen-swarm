@@ -62,3 +62,67 @@
   "acked_at": "2026-12-12T09:58:18Z",
   "acked_by": "verificador-evidencias"
 }
+{
+  "id": "H-1797070247032439",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "dx",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "T1-especificar-perfiles-nuevos",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T10:10:47Z",
+  "acked_at": "2026-12-12T10:11:10Z",
+  "acked_by": "dx"
+}
+{
+  "id": "H-1797070247062574",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "security",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "T1-pinning-rust-anything",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T10:10:47Z",
+  "acked_at": "2026-12-12T10:11:08Z",
+  "acked_by": "security"
+}
+{
+  "id": "H-1797070247092346",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "platform-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "T1-workspace-oleada-1",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T10:10:47Z",
+  "acked_at": "2026-12-12T10:11:09Z",
+  "acked_by": "platform-engineer"
+}
+{
+  "id": "H-1797070251732239",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "finops",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "T1-estimacion-esfuerzo",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T10:10:51Z",
+  "acked_at": "2026-12-12T10:11:07Z",
+  "acked_by": "finops"
+}
