@@ -1,0 +1,64 @@
+{
+  "id": "H-1797069477755207",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "rust-systems-specialist",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "R1-inventario-entrypoints",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T09:57:57Z",
+  "acked_at": "2026-12-12T09:58:18Z",
+  "acked_by": "rust-systems-specialist"
+}
+{
+  "id": "H-1797069477793335",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "architect",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "R1-arquitectura-y-permisos",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T09:57:57Z",
+  "acked_at": "2026-12-12T09:58:21Z",
+  "acked_by": "architect"
+}
+{
+  "id": "H-1797069477832208",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "qa",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "R1-baseline-y-contratos",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T09:57:57Z",
+  "acked_at": "2026-12-12T09:58:18Z",
+  "acked_by": "qa"
+}
+{
+  "id": "H-1797069477869362",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "R1-rust-anything-fuentes",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-19T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-12T09:57:57Z",
+  "acked_at": "2026-12-12T09:58:18Z",
+  "acked_by": "verificador-evidencias"
+}

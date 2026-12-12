@@ -1,0 +1,16 @@
+# Blackboard: kaizen-rust-native-migration
+
+Solo hechos con `source_ids` verificados o salida de comando reproducible.
+
+
+## Coordinacion 2026-12-12 (kaizen-equipo)
+- Baseline de qa medido sobre tip 4b42418: tests/run.sh 320/320 y kaizen check rc=0.
+- Tip vigente de la rama: 45727a1 suma la allowlist segura de shell (ADR-0048 propuesto) y 3 aserciones: suite 323/323. Leela como baseline historica del Tramo 0, no como conteo vigente.
+- Entregados: verificador-evidencias (rust-anything-fuentes), architect (arquitectura-y-permisos), qa (baseline-y-contratos). Pendiente: rust-systems-specialist (inventario-entrypoints).
+
+## Cierre R1 (2026-12-12, kaizen-equipo)
+- Inventario (rust-systems-specialist, tip 45727a1): 79 unidades (61 nucleo + 5 workflows + 13 perifericos), 8842 lineas nucleo; Bash 35/42, Python 23/29, PowerShell 2, Rust 1; riesgo critico solo kaizen-vault (defer/PILOT); port 47, keep 21, defer 11. Discrepancias D-1..D-13 contra el plan inspeccionado en 58256d2.
+- Arquitectura: CHANGES_REQUESTED favorable con 8 crates por oleadas (config->core, swarm+team fusionados, vault separado); 4 perfiles realmente nuevos y 4 reutilizaciones; divergencia §2.2 resuelta en el tip local, abierta en origin/main.
+- Baseline/contratos (qa): 320/320 en 4b42418 y matriz de los 6 comandos criticos; veto BLOCK preventivo a portar sin matriz+harness (matriz ya entregada).
+- Fuentes Rust Anything: CHANGES_REQUESTED/BLOCK como verificadas hasta pinning humano; Bash sigue sin soporte; sandbox Linux "not run yet"; propuestas RA-001..011 en pending.
+- Estado: R1 cerrado en review. Tramo 1 (agentes nuevos, workspace, instalacion de herramienta) requiere aprobacion humana por gate (ADR-0046 propuesto).

@@ -1,0 +1,38 @@
+[
+  {
+    "task": "R1-inventario-entrypoints",
+    "owner": "rust-systems-specialist",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T09:57:57Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/inventario-entrypoints.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "R1-arquitectura-y-permisos",
+    "owner": "architect",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T09:57:57Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/arquitectura-y-permisos.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "R1-baseline-y-contratos",
+    "owner": "qa",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T09:57:57Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/baseline-y-contratos.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  },
+  {
+    "task": "R1-rust-anything-fuentes",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-19",
+    "status": "done",
+    "created": "2026-12-12T09:57:57Z",
+    "evidence_ref": ".kaizen/team/projects/kaizen-rust-native-migration/research/rust-anything-fuentes.md",
+    "closed_at": "2026-12-12T23:59:00Z"
+  }
+]
