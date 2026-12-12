@@ -1,7 +1,8 @@
 # ADR-0046: Plan de migración a Rust como documento rector (Tramo 0 autorizado; ejecución por gates)
 
-Estado: propuesto
+Estado: aceptado
 Fecha: 2026-12-12
+Aprobado por: El Presidente (2026-12-12: pinning v5.3.1 condicionado a re-verificar digest al descargar + creacion de los 4 perfiles nuevos tras eval; DEC-002 del proyecto kaizen-rust-native-migration)
 Propuesto por: El Presidente (entrega del documento `KAIZEN-SWARM-RUST-MIGRATION-IMPLEMENTATION-PLAN.md`, 824 líneas, inspección sobre el árbol `58256d2`)
 Proyecto: `equipo-b-plataforma-unificada` (incorporación) → proyecto sucesor `kaizen-rust-native-migration` (ejecución)
 

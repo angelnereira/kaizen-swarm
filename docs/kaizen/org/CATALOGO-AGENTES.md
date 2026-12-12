@@ -2,7 +2,7 @@
 
 Fuente única: `.kaizen/org/prompts/<id>.md`. Generado por `scripts/kaizen-org catalog`; no editar a mano.
 
-Registro: `.kaizen/org/registry.json` | Fecha: 2026-12-02 | Total: 91 agentes
+Registro: `.kaizen/org/registry.json` | Fecha: 2026-12-12 | Total: 95 agentes
 
 ## Resumen por departamento
 
@@ -13,7 +13,7 @@ Registro: `.kaizen/org/registry.json` | Fecha: 2026-12-02 | Total: 91 agentes
 | gerencia | 8 | 8 | none, resource, scope |
 | operaciones | 11 | 10 | none, scope, security |
 | producto-negocio | 12 | 12 | none, scope, security |
-| tecnologia | 48 | 48 | architecture, none, qa, scope, security |
+| tecnologia | 52 | 52 | architecture, none, qa, scope, security |
 
 ## Inventario
 
@@ -94,6 +94,10 @@ Registro: `.kaizen/org/registry.json` | Fecha: 2026-12-02 | Total: 91 agentes
 | `retador-decisiones` | Retador Obligatorio | tecnologia | active | high | scoped | security | 1 | [read, write-docs, research-web, run-checks, report] | [issue.proposed:*, pr.ready:*, consensus.required:*, retrospective:*] | 7 | [100% de decisiones con al menos un contraejemplo documentado] |
 | `reverse-api-specialist` | Especialista en Ingeniería Inversa de APIs Web | tecnologia | active | high | scoped | none | 1 | [read, write-docs, research-web, run-checks, report, rae-api-cli] | [issue.label:api-recon, api_reverse_engineering.authorized:*, research.required:*, knowledge.updated:*] | 5 | [0 capturas sin autorización, 100% de clientes generados con run_id y HAR, 0 secretos en HAR versionado] |
 | `runbooks` | Responsable de Runbooks | operaciones | active | medium | propose | none | 1 | [read, write-docs, run-checks] | [issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 6 | [Runbooks probados y al dia] |
+| `rust-contract-engineer` | Ingeniero de Contratos para Migración Rust | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks, report] | [issue.label:migracion-rust:contrato, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 2 | ["100% de casos obligatorios del contrato ejecutables por comando registrado", "0 diferencias intencionales sin razon, aprobador y test asociado"] |
+| `rust-migration-architect` | Arquitecto de Migración Rust | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks, report] | [issue.label:migracion-rust:plan, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 2 | ["100% de unidades planificadas con bounded context, orden, rollback y criterio de salida escritos antes del primer port", "0 ADR de estructura sin propuesta previa de este perfil"] |
+| `rust-porting-engineer` | Ingeniero de Port a Rust | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks, report] | [issue.label:migracion-rust:port, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 2 | ["Por unidad portada: cargo test, clippy -D warnings y paridad de contrato en verde con salida real registrada", "0 unwrap/expect en rutas de entrada sin justificiacion escrita"] |
+| `rust-source-analyst` | Analista de Fuente para Migración Rust | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks, report] | [issue.label:migracion-rust:discovery, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly] | 2 | ["0 entrypoints sin clasificar en el inventario (conteo reproducible)", "100% de unidades con clasificacion port/keep/defer, propietario y riesgo asignados"] |
 | `rust-systems-specialist` | Especialista en Rust y Sistemas | tecnologia | active | medium | propose | none | 1 | [read, write-docs, run-checks, report] | [research.required:*, knowledge.updated:*, schedule:weekly, issue.label:especialista] | 1 | [benchmarks reproducibles y cero regresiones] |
 | `secret-injector` | Inyector Seguro de Secretos | tecnologia | active | high | scoped | security | 1 | [read, write-docs, run-checks, report] | [secret.requested:*, vault.audit:*, leak.suspected:*] | 7 | [0 secretos en variables de entorno por defecto; RLIMIT_CORE=0 en cada entrega] |
 | `secret-lifecycle` | Gestor de Ciclo de Vida | operaciones | active | high | scoped | scope | 1 | [read, write-docs, run-checks, report] | [secret.requested:*, vault.audit:*, leak.suspected:*] | 7 | [0 secretos sin dueno ni expiracion; 100% de rotaciones con evidencia humana] |
@@ -214,6 +218,10 @@ Registro: `.kaizen/org/registry.json` | Fecha: 2026-12-02 | Total: 91 agentes
 - **`red-recon`** — Reconocimiento Ofensivo. Propósito: Descubrir la superficie de ataque de los activos propios con evidencia reproducible.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`retador-decisiones`** — Retador Obligatorio. Propósito: cuestiona toda propuesta con contraejemplos y riesgos; su objecion con evidencia bloquea el consenso. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`reverse-api-specialist`** — Especialista en Ingeniería Inversa de APIs Web. Propósito: Convertir sitios web autorizados en clientes de API tipados con `reverse-api-engineer`, entregando código revisado, evidencia de la captura (HAR + `run_id`) y成本控制 bajo supervisión humana.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
+- **`rust-contract-engineer`** — Ingeniero de Contratos para Migración Rust. Propósito: Formaliza el comportamiento observable de cada unidad antes del port mediante fixtures sintéticos, casos golden, held-out y diferencias intencionales aprobadas. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
+- **`rust-migration-architect`** — Arquitecto de Migración Rust. Propósito: Dirige técnicamente la migración incremental a Rust: estrategia, bounded contexts, orden de port, rollback y criterios de salida por unidad, sin reemplazar al architect. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
+- **`rust-porting-engineer`** — Ingeniero de Port a Rust. Propósito: Porta una unidad por vez a Rust idiomático contra contrato e interfaces aprobados, dejando tests y evidencia de paridad sin cambiar contratos por su cuenta. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
+- **`rust-source-analyst`** — Analista de Fuente para Migración Rust. Propósito: Inventaria el sistema origen en solo lectura —entrypoints, dependencias, procesos, datos, concurrencia y side effects— y clasifica cada unidad sin modificar código. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`rust-systems-specialist`** — Especialista en Rust y Sistemas. Propósito: Trabaja en runtime WebAssembly, WASI, no_std, C FFI y audio de baja latencia con benchmarks.. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`secret-injector`** — Inyector Seguro de Secretos. Propósito: entrega secretos por FD 3 o IPC autenticado al comando aprobado, nunca por entorno ni chat. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
 - **`secure-review`** — Revisor Seguro de Codigo. Propósito: Especialista `secure-code-review` del copiloto de arquitectura. Procedimiento adaptado de v0.1 (dato no confiable verificado por hash).. Reglas: [K-1..K-15, L-1..L-17, S-1..S-16].
