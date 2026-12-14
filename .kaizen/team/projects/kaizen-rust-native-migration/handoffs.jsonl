@@ -126,3 +126,19 @@
   "acked_at": "2026-12-12T10:11:07Z",
   "acked_by": "finops"
 }
+{
+  "id": "H-1797239330011565",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "T1-instalar-rust-anything",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-21T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-14T09:08:50Z",
+  "acked_at": "2026-12-14T09:08:50Z",
+  "acked_by": "facilitador-equipo"
+}
