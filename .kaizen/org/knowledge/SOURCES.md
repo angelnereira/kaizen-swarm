@@ -127,6 +127,9 @@ Nota: El Presidente aprobo el pinning v5.3.1 condicionado a re-verificar digest/
 
 **Instalacion verificada 2026-12-14 (DEC-002):** asset v5.3.1 descargado por canal oficial y cotejado en cuarentena (11172860 B; sha256 65ac50b4a4b54017cf87c229e91946745cf5f8a5fedd94775e8b6b249ac3b8cc; SHA256SUMS 778 B / 8e6816fb...3e8; binario instalado sha256 b2c3a2f8553ada910ab569b88f5f1fe28a0795fa2eaf7aef5e2bf9660f56c51a). doctor/selftest en verde con salvedades; canario sandbox: escritura fuera bloqueada, lectura fuera permitida (G5 parcial). RA-* sigue pending hasta dictamen de security (REG-EV-01). Detalle: research/instalacion-rust-anything.md del proyecto kaizen-rust-native-migration.
 
+
+**Registro MCP (2026-12-14):** servidor `rust-anything` registrado en OpenCode global solo con herramientas de lectura (analyze/map/log/cases/obligations/obligations_check); las otras 28 denegadas por permisos. Skill de terceros NO instalada. RA-* sigue pending hasta dictamen de security.
+
 ## Reglas de actualización
 
 1. Una fuente secundaria nunca reemplaza a la oficial; se usa para localizarla.

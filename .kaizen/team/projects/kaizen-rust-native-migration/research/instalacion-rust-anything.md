@@ -29,3 +29,11 @@
 
 ## Estado de fuentes
 RA-001..011 permanecen `pending` en `SOURCES.md` hasta que `security` y El Presidente cambien el estado tras esta verificación (REG-EV-01/07). La instalación no registró MCP alguno en clientes reales: el ensayo fue en HOME sintético y el grupo de solo lectura (§2 del pinning) sigue siendo la única allowlist propuesta para registrar, con gate propio por cliente.
+
+## Registro MCP en OpenCode (2026-12-14, tras aprobacion del Presidente)
+
+- Respaldo previo: `~/.config/opencode/opencode.json.rust-anything.bak` (copia manual previa a editar, estilo de la herramienta).
+- Servidor registrado en la config global: `mcp.servers.rust-anything` = local, comando absoluto al binario verificado (`~/.local/bin/rust-anything mcp`), `codemode: false`.
+- **Allowlist de solo lectura aplicada por permisos:** denegadas explicitamente las 28 herramientas que no son de lectura (`rust_anything_<tool>` con resource `*`); permitidas solo `analyze`, `map`, `log`, `cases`, `obligations`, `obligations_check`. Sin denegacion por defecto inversa: las 6 de lectura no tienen entrada deny.
+- Verificacion: `opencode mcp list` en proceso nuevo lo muestra conectado; `rust-anything doctor` marca `ok OpenCode mcp`. La skill de terceros (`skills/rust-anything/SKILL.md`) **no** se instalo: doctor la sigue marcando missing a proposito hasta revision de su contenido como instruccion (S-15).
+- La sesion en curso no recarga MCP nuevos: se vera en sesiones siguientes/sesiones nuevas de OpenCode.
