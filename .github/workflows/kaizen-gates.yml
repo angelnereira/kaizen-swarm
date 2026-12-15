@@ -55,9 +55,56 @@ jobs:
       - name: Validar linea base de calidad
         run: scripts/kaizen check --only ratchet
 
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Sin bloque permissions propio: hereda contents: read del workflow
+    # (minimo privilegio S-6). Ningun paso convierte un fallo en aviso:
+    # un gate que no puede correr es fallo visible (S-10).
+    env:
+      # PENDIENTE-S9 (fail-closed, como GITLEAKS_VERSION en kaizen-security):
+      # no hay version de cargo-audit verificada en el repo. Un humano debe
+      # fijar la version exacta oficial (origen/licencia/release, URL y
+      # fecha en el descriptor) y sustituir este marcador. Mientras tanto
+      # el paso de instalacion aborta con exit 1 ANTES de descargar:
+      # nunca se instala un canal movil ni una version inventada (S-9/S-16).
+      # Ojo: con el marcador el job queda rojo a proposito en ese paso,
+      # tras pasar fmt/clippy/test; es fail-closed buscado, no un descuido.
+      CARGO_AUDIT_VERSION: "<PENDIENTE-S9>"
+    steps:
+      - uses: actions/checkout@v4
+      # Toolchain fijada al canal exacto 1.99.0: medido en la maquina de
+      # desarrollo (rustc 1.99.0 b940084d7 2026-09-28, cargo 1.99.0;
+      # research/workspace-oleada1.md seccion 1.2) y el mismo que fijara
+      # rust-toolchain.toml. No canal movil de release ni '1.99'
+      # (movil dentro del menor). Sin actions de terceros nuevas: rustup
+      # del runner; si no existe, el paso falla cerrado (S-10).
+      - name: Toolchain Rust fijada
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal --component rustfmt --component clippy
+          rustup default 1.99.0
+          rustc --version
+          cargo --version
+      - name: cargo fmt
+        run: cargo fmt --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: cargo test
+        run: cargo test --workspace --locked
+      - name: Instalar cargo-audit (PENDIENTE-S9, fail-closed)
+        run: |
+          set -euo pipefail
+          [ -n "$CARGO_AUDIT_VERSION" ] || { echo "Define CARGO_AUDIT_VERSION en el job rust"; exit 1; }
+          [ "$CARGO_AUDIT_VERSION" != "<PENDIENTE-S9>" ] || { echo "PENDIENTE-S9: falta fijar y verificar la version oficial de cargo-audit (humano); job abortado sin descargar (fail-closed)"; exit 1; }
+          cargo install cargo-audit --locked --version "$CARGO_AUDIT_VERSION"
+          cargo audit --version
+      - name: cargo audit
+        run: cargo audit
+
   metrics:
     if: github.event_name == 'push'
-    needs: [framework, content-policy, ratchet]
+    needs: [framework, content-policy, ratchet, rust]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
