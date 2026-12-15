@@ -390,6 +390,10 @@ grep -A2 'resource: "git ls-remote\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/nul
   && ok 'allowlist segura en agente qa' || bad 'allowlist segura en agente qa'
 grep -q 'git ls-remote' "$REPO/scripts/lib/opencode_agents.py" \
   && ok 'allowlist en la fuente del generador' || bad 'allowlist en la fuente del generador'
+jq -e '([.permissions[] | select(.resource=="cargo test*")] | length==1 and .[0].effect=="allow")' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'allowlist cargo en opencode.json' || bad 'allowlist cargo en opencode.json'
+grep -A2 'resource: "cargo test\*"' "$REPO/.opencode/agents/rust-porting-engineer.md" 2>/dev/null | grep -q 'effect: "allow"' \
+  && ok 'allowlist cargo en agente rust' || bad 'allowlist cargo en agente rust'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'
 jq -e '.["meta-auditoria"] and .["direccion-ejecutiva"] and .["incentivos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipos nuevos' || bad 'equipos nuevos'
 [ -x "$REPO/scripts/kaizen-incentive" ] && ok 'script incentivos' || bad 'script incentivos'

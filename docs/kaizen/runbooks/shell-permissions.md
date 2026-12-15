@@ -40,3 +40,7 @@ El agente deja todo listo y se detiene al primer rechazo: commits locales, tag l
 ## Límites que este runbook no toca
 
 S-1 (cero secretos), S-2 (el agente no toca credenciales) y S-6 (denegar por defecto, mínimo privilegio) no son «reglas estúpidas» eliminables por chat: son las barreras que impiden que un agente filtrado por contenido externo lea `.env`, imprima el entorno o exfiltre por red. La autonomía en Kaizen se expande por **allowlist explícita y lotes con alcance/TTL** (ADR-0047 propuesto), no borrando el suelo de seguridad.
+
+## Resolucion aplicada en el codigo del proyecto (2026-12-15)
+
+Investigado contra la documentacion oficial de permisos: sin regla coincidente el default es `ask`; gana la ultima regla coincidente (globales primero, agente al final); el scanner divide compuestos y cualquier subcomando denegado tumba la invocacion entera. Por eso el arreglo duradero vive en el generador (`scripts/lib/opencode_agents.py`, `ALLOW_SHELL`), espejado en `opencode.json` y propagado a las definiciones generadas y a la instalacion global: a los prefijos seguros ya existentes se suman `git fetch*`, `git rev-parse*`, `git ls-files*` y `cargo test*`/`clippy*`/`fmt*`/`build*`. No se anade `timeout*` (envolveria comandos denegados) ni `cargo install*` (descarga y ejecuta codigo de terceros sin pinning). Sigue sin aplicar a la sesion en curso: hay que reiniciar la sesion para heredar la politica nueva. ADR-0048 registra el detalle y mantiene las denegaciones duras (secretos, `rm -rf`, push/merge/rebase de agentes).

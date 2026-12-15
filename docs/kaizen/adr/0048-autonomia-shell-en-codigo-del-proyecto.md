@@ -45,3 +45,14 @@ El Presidente exige eliminar las reglas limitantes de permisos/autorización hum
 
 - DEC-007 del proyecto equipo-b (requisito de autonomía sin bloqueo evitable), ADR-0041, ADR-0047.
 - Runbook: `docs/kaizen/runbooks/shell-permissions.md`. Fallos conocidos: `740663113` (push del host), `1909367947` (`rm -rf` envenena el comando), `2171035954` (no reintentar lo denegado).
+
+## Investigacion del conflicto de shell (2026-12-15)
+
+Confirmado contra la documentacion oficial de permisos de OpenCode y con sondas en esta sesion:
+
+1. **Sin regla coincidente, el efecto por defecto es `ask`**, no `allow`. En sesiones no interactivas eso equivale a bloqueo: de ahi los parones en comandos cotidianos que no figuraban en ninguna allowlist.
+2. **Gana la ultima regla coincidente**; las reglas globales se anteponen y las del agente se agregan al final. El orden en el generador (deny de lectura/secretos primero, deny de shell destructivo/push, despues allowlist) es por tanto el correcto y se conserva.
+3. **El scanner divide los compuestos en subcomandos**: cualquier subcomando denegado tumba la invocacion entera (sonda: mencionar el texto en un `echo` pasa; encadenar el comando real denegado, no). Por eso un `rm -rf` o un push encadenado al trabajo util rechazaba tambien lo inocuo.
+4. **La politica se carga al arrancar la sesion**: editarla desde dentro no surte efecto en la sesion en curso (captura 2026-12-12, otra sesion/proyecto). La resolucion es cambiar el codigo fuente (este repo), regenerar, reinstalar y reiniciar la sesion.
+
+Resolucion aplicada en codigo del proyecto: la allowlist segura crece con `git fetch*`, `git rev-parse*`, `git ls-files*` y `cargo test*`/`clippy*`/`fmt*`/`build*` (sin `timeout*`, que envolveria comandos denegados, ni `cargo install*`, que descarga y ejecuta codigo de terceros sin el procedimiento de pinning). Las denegaciones duras (secretos, `rm -rf`, `curl`/`wget` por shell, push/merge/rebase de agentes) permanecen: no son friccion accidental del proyecto, son el suelo S-1/S-2/S-6 y ADR-0041. Dictamen de `security` sobre esta ampliacion: pendiente (ADR sigue propuesto).

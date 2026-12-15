@@ -49,6 +49,13 @@ ALLOW_SHELL = [
     {"action": "shell", "resource": "mkdir*", "effect": "allow"},
     {"action": "shell", "resource": "bash -n*", "effect": "allow"},
     {"action": "shell", "resource": "python3 -m py_compile*", "effect": "allow"},
+    {"action": "shell", "resource": "git fetch*", "effect": "allow"},
+    {"action": "shell", "resource": "git rev-parse*", "effect": "allow"},
+    {"action": "shell", "resource": "git ls-files*", "effect": "allow"},
+    {"action": "shell", "resource": "cargo test*", "effect": "allow"},
+    {"action": "shell", "resource": "cargo clippy*", "effect": "allow"},
+    {"action": "shell", "resource": "cargo fmt*", "effect": "allow"},
+    {"action": "shell", "resource": "cargo build*", "effect": "allow"},
     {"action": "shell", "resource": "git add*", "effect": "allow"},
     {"action": "shell", "resource": "git commit*", "effect": "allow"},
 ]
