@@ -1,0 +1,25 @@
+# Workspace Kaizen-Swarm — oleada 1 (config->core). Diseno T1-workspace-oleada-1.
+# Sin [package]: workspace virtual; cada crate declara lo suyo heredando
+# [workspace.package] y [workspace.lints]. Ver research/workspace-oleada1.md.
+[workspace]
+resolver = "2"
+members = [
+    "crates/kaizen-config",
+    "crates/kaizen-core",
+]
+# El prototipo sigue standalone hasta su extraccion en una oleada posterior
+# (seccion 2 de research/workspace-oleada1.md): sin esto, cargo lo trataria
+# como miembro implicito y romperia su build --offline documentado.
+exclude = ["runtime-rust-eventos"]
+
+[workspace.package]
+version = "1.3.2"
+edition = "2021"
+license = "MIT"
+
+[workspace.lints.rust]
+# Nada de unsafe en config/core sin decision visible y revisada: deny (no
+# forbid) permite a un crate futuro abrir una excepcion acotada y justificada
+# con revision de security (S-10), sin que pase inadvertida. La oleada 1 no
+# contiene unsafe.
+unsafe_code = "deny"

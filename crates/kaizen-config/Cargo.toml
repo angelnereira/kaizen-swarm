@@ -1,0 +1,12 @@
+[package]
+name = "kaizen-config"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Loader unico y validado de .env declarativos (KEY=VALUE), sin imprimir valores"
+
+[lints]
+workspace = true
+
+[dependencies]
+# Ninguna: stdlib primero. Cero crates externos en la oleada 1 (S-9).
