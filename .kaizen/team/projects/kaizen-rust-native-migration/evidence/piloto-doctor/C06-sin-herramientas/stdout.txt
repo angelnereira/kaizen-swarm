@@ -1,0 +1,23 @@
+{
+  "system": "Linux",
+  "release": "7.0.0-44-generic",
+  "python": "3.14.4",
+  "git": null,
+  "jq": null,
+  "opencode": null,
+  "config_dirs": [
+    "$SB/home/.config/opencode"
+  ],
+  "agentes_por_config": {
+    "$SB/home/.config/opencode": 2
+  },
+  "framework_global": "$SB/home/.local/share/kaizen-swarm/framework/RULES.md",
+  "repo_rules": "$SB/root/.kaizen/RULES.md",
+  "referencias_tmp_huerfanas": [],
+  "issues": [
+    "git no encontrado",
+    "jq no encontrado (los tests fallan sin el)",
+    "opencode no encontrado en PATH"
+  ],
+  "ok": false
+}

@@ -12,9 +12,13 @@
     "security",
     "platform-engineer",
     "dx",
-    "finops"
+    "finops",
+    "rust-migration-architect",
+    "rust-source-analyst",
+    "rust-contract-engineer",
+    "rust-porting-engineer"
   ],
-  "stage": "execute",
+  "stage": "review",
   "created": "2026-12-12T09:57:57Z",
-  "updated": "2026-12-14T09:08:50Z"
+  "updated": "2026-12-15T03:41:23Z"
 }

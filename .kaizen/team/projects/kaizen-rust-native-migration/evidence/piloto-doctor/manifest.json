@@ -1,0 +1,180 @@
+{
+  "unidad": "scripts/kaizen-doctor (piloto solo lectura: subcomando check)",
+  "captured_at_utc": "2026-12-15T03:38:30Z",
+  "doctor_sha256": "46a2835e81cfd3ccbd595ae0641f2a7d82eb498b08e0fc086f942f4c7a893e13",
+  "doctor_ref": "scripts/kaizen-doctor",
+  "python_host": "3.14.4",
+  "metodo": "original ejecutado con cwd=$SB/root, HOME/KAZEN_ROOT/APPDATA/PATH del sandbox sintetico en /tmp/opencode; nunca sobre el repo real; stdin vacio; timeout 15s; side-effects por manifiesto antes/despues",
+  "normalizacion": [
+    "$SB sustituye la ruta absoluta del sandbox temporal en stdout/stderr y en case.json"
+  ],
+  "campos_host_dependientes_sin_normalizar": [
+    "system",
+    "release",
+    "python (version del interprete que ejecuta)"
+  ],
+  "cases": [
+    {
+      "id": "C01-check-sano",
+      "title": "check en arbol completo sano",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "fdde8a6e602f7e3a581ee6dbad810a0ddb9b3a6905ee56c6fb4ac7955ccd5142",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C01-check-sano/"
+    },
+    {
+      "id": "C02-check-default",
+      "title": "sin arg = check (defecto)",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "fdde8a6e602f7e3a581ee6dbad810a0ddb9b3a6905ee56c6fb4ac7955ccd5142",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C02-check-default/"
+    },
+    {
+      "id": "C03-sin-agentes",
+      "title": "agents vacio (archivo clave ausente)",
+      "seed": "sin-agentes",
+      "argv": [
+        "kaizen-doctor",
+        "check"
+      ],
+      "exit_code": 1,
+      "stdout_sha256": "a359c57692479a9a116e3613ffc49c0abf8fa22892eb642992f265894ab2abbe",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C03-sin-agentes/"
+    },
+    {
+      "id": "C04-tmp-huerfana",
+      "title": "opencode.json con tmp huerfana (manipulado)",
+      "seed": "huerfana",
+      "argv": [
+        "kaizen-doctor",
+        "check"
+      ],
+      "exit_code": 1,
+      "stdout_sha256": "4050d113f22fc21dca1bf28f31f895dcee490d304a8f5b09785ff4e8185925f2",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C04-tmp-huerfana/"
+    },
+    {
+      "id": "C05-sin-repo-rules",
+      "title": "sin .kaizen/RULES.md en ROOT",
+      "seed": "sin-repo-rules",
+      "argv": [
+        "kaizen-doctor",
+        "check"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "8d8c81106ae4c0ccd0d10665106dac4eecc3a2fbf8f59dee8b0f1373d8e1b673",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C05-sin-repo-rules/"
+    },
+    {
+      "id": "C06-sin-herramientas",
+      "title": "PATH sin git/jq/opencode",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor",
+        "check"
+      ],
+      "exit_code": 1,
+      "stdout_sha256": "75d23918c9bd77646137e75c9cf3545d4b73ee1064d04e157c3048ec3dc641c0",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C06-sin-herramientas/"
+    },
+    {
+      "id": "C07-help-no-especial",
+      "title": "--help no es especial -> uso rc2",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor",
+        "--help"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "0a8139b76dac7e661c346029c63ec1e51cf47219139ae67fa58567b5519ab585",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C07-help-no-especial/"
+    },
+    {
+      "id": "C08-subcomando-desconocido",
+      "title": "subcomando desconocido -> uso rc2",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor",
+        "bogus"
+      ],
+      "exit_code": 2,
+      "stdout_sha256": "0a8139b76dac7e661c346029c63ec1e51cf47219139ae67fa58567b5519ab585",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C08-subcomando-desconocido/"
+    },
+    {
+      "id": "C09-check-extra-ignorado",
+      "title": "check con arg extra: ignorado",
+      "seed": "sano",
+      "argv": [
+        "kaizen-doctor",
+        "check",
+        "--cualquier-cosa"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "fdde8a6e602f7e3a581ee6dbad810a0ddb9b3a6905ee56c6fb4ac7955ccd5142",
+      "stderr_bytes": 0,
+      "side_effects_diff": {
+        "created": [],
+        "removed": [],
+        "changed": []
+      },
+      "path": "C09-check-extra-ignorado/"
+    }
+  ]
+}
