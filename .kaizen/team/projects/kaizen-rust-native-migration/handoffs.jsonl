@@ -142,3 +142,83 @@
   "acked_at": "2026-12-14T09:08:50Z",
   "acked_by": "facilitador-equipo"
 }
+{
+  "id": "H-1797305824351455",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "rust-porting-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "OLEADA1-crear-workspace",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-22T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-15T03:37:04Z",
+  "acked_at": "2026-12-15T03:37:27Z",
+  "acked_by": "rust-porting-engineer"
+}
+{
+  "id": "H-1797305824383578",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "rust-source-analyst",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "OLEADA1-mapa-config-core",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-22T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-15T03:37:04Z",
+  "acked_at": "2026-12-15T03:37:26Z",
+  "acked_by": "rust-source-analyst"
+}
+{
+  "id": "H-1797305824418365",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "rust-contract-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "OLEADA1-contrato-piloto-doctor",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-22T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-15T03:37:04Z",
+  "acked_at": "2026-12-15T03:37:43Z",
+  "acked_by": "rust-contract-engineer"
+}
+{
+  "id": "H-1797305824448131",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "platform-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "OLEADA1-ci-dual",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-22T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-15T03:37:04Z",
+  "acked_at": "2026-12-15T03:37:27Z",
+  "acked_by": "platform-engineer"
+}
+{
+  "id": "H-1797305824478793",
+  "correlation_id": "kaizen-rust-native-migration",
+  "from": "facilitador-equipo",
+  "to": "rust-migration-architect",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "OLEADA1-secuencia-y-adr",
+  "source_ids": "",
+  "expects_ack": true,
+  "deadline": "2026-12-22T18:00:00Z",
+  "status": "ack",
+  "created": "2026-12-15T03:37:04Z",
+  "acked_at": "2026-12-15T03:37:37Z",
+  "acked_by": "rust-migration-architect"
+}
