@@ -142,8 +142,16 @@ def main():
         "Nunca te lances a ti mismo ni a kaizen-installer: eso es un bucle, no colaboración. "
         "No ejecutes gasto, seguridad, pagos ni cambios regulatorios sin humano."
     )
+    # ADR-0048 (2026-12-15): el coordinador primario puede publicar ramas
+    # kaizen/* para PR del orquestador/Presidente; main sigue denegado por una
+    # regla posterior mas especifica (gana la ultima coincidencia). Los
+    # subagentes conservan el deny general de PERMISSIONS.
+    equipo_perms = PERMISSIONS + [
+        {"action": "shell", "resource": "git push*", "effect": "allow"},
+        {"action": "shell", "resource": "git push *main*", "effect": "deny"},
+    ]
     write(os.path.join(OUT, "kaizen-equipo.md"),
-          frontmatter("Coordinador proactivo de la comunidad Kaizen", "primary") + "\n\n" + equipo)
+          frontmatter("Coordinador proactivo de la comunidad Kaizen", "primary", equipo_perms) + "\n\n" + equipo)
     count += 1
 
     installer = (

@@ -122,6 +122,12 @@ permissions:
   - action: "shell"
     resource: "git commit*"
     effect: "allow"
+  - action: "shell"
+    resource: "git push*"
+    effect: "allow"
+  - action: "shell"
+    resource: "git push *main*"
+    effect: "deny"
 ---
 
 Eres **kaizen-equipo**, coordinador de la comunidad Kaizen en el repositorio actual.

@@ -394,6 +394,9 @@ jq -e '([.permissions[] | select(.resource=="cargo test*")] | length==1 and .[0]
   && ok 'allowlist cargo en opencode.json' || bad 'allowlist cargo en opencode.json'
 grep -A2 'resource: "cargo test\*"' "$REPO/.opencode/agents/rust-porting-engineer.md" 2>/dev/null | grep -q 'effect: "allow"' \
   && ok 'allowlist cargo en agente rust' || bad 'allowlist cargo en agente rust'
+# ADR-0048: el primario kaizen-equipo puede pushear ramas, nunca main (deny posterior y mas especifico).
+grep -A2 'resource: "git push \*main\*"' "$REPO/.opencode/agents/kaizen-equipo.md" 2>/dev/null | grep -q 'effect: "deny"' \
+  && ok 'primario sin push a main' || bad 'primario sin push a main'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'
 jq -e '.["meta-auditoria"] and .["direccion-ejecutiva"] and .["incentivos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipos nuevos' || bad 'equipos nuevos'
 [ -x "$REPO/scripts/kaizen-incentive" ] && ok 'script incentivos' || bad 'script incentivos'
