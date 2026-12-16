@@ -1,6 +1,6 @@
 # Experiencia acumulada: verificador-evidencias
 
-Generado: 2026-11-22T12:44:44Z | Lecciones: 12
+Generado: 2026-12-11T23:02:51Z | Lecciones: 14
 
 ## Lecciones con mayor recurrencia
 - Arquitectura emite BLOCK: aislamiento, profundidad constante, buzón no atómico y check no hermético (x1, failure): Convertir este hallazgo en control verificable y registrar lección.
@@ -12,7 +12,9 @@ Generado: 2026-11-22T12:44:44Z | Lecciones: 12
 - No se pudo instalar reverse-api-engineer por cuota de disco agotada (x1, failure): Liberar cuota (por ejemplo `~/.npm` ocupa 921 MB), repetir `pip install --user reverse-api-engineer` o instalar en un venv con `python3-venv`, y ejecutar `npx s
 - QA emite BLOCK: KPI no verificable, verify vacuo y artefactos no trackeados (x1, failure): Definir "check en verde" con timeout y fail-closed; añadir gate `n_decisiones >= 1` en `verify`; persistir y trackear artefactos en CI; política de datos sint
 - Recuento de agentes inconsistente entre documentos (42/43/44) (x1, bug): Generar el recuento desde `registry.json` en un solo lugar y actualizar documentos derivados vía PR con ADR. Requiere decisión humana (rutas protegidas).
+- Recurrencia: trazabilidad de SOURCES.md rota (hash 11e96012...) (x2, blocker): Antes de citar source_ids, comparar hash sha256 y fecha de corte de SOURCES.md contra los digests; si difieren, marcar stale y escalar needs-human (REG-EV-05/07). La correccion via kaizen-org feed/digest toca rutas protegidas (L-4) y requiere ADR; el agente solo valida y reporta, nunca reescribe evidencia para que pase.
 - Security emite BLOCK en adopcion-kaizen-opencode por evidencia no verificable y dos hallazgos medios (x1, security): Corregir el truncamiento y la redacción del ADR vía PR con ADR (rutas protegidas L-4); que `verificador-evidencias` y `qa` aporten la evidencia que seguridad 
+- Un plan externo no es evidencia del checkout actual (x1, failure): Contrastar cada afirmacion VERIFICADO de un documento externo contra el repositorio real antes de usarlo; 5 afirmaciones del plan de plataforma resultaron falsas o desfasadas
 - Verificador emite BLOCK: kaizen check en verde queda NO VERIFICADO (exit 143) (x1, failure): Obtener una ejecución aislada y hermética de `kaizen check` (sin checks concurrentes) antes de cualquier verificación. Requiere ADR (check hermético, ADR-00
 - kaizen-team assign/handoff no escriben handoffs por uso de now en jq (x1, bug): Sustituir `now` por `$now` en ambas expresiones. NO parcheado: `scripts/kaizen*` es ruta protegida (L-4); requiere ADR y aprobación humana. Mientras tanto, los
 

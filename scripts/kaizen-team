@@ -68,8 +68,8 @@ cmd_assign() {
   local due; due="$(date -u -d "+$KT_TASK_DUE_DAYS days" +%Y-%m-%d 2>/dev/null || date -u +%Y-%m-%d)"
   jq --arg t "$task" --arg a "$agent" --arg due "$due" --arg now "$(date -u +%FT%TZ)" \
      '. + [{task:$t,owner:$a,due:$due,status:"assigned",created:$now}]' "$d/tasks.json" > "$d/tasks.tmp" && mv "$d/tasks.tmp" "$d/tasks.json"
-  jq -cn --arg from "$KT_FACILITATOR" --arg to "$agent" --arg task "$task" --arg now "$(date -u +%FT%TZ)" \
-     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),from:$from,to:$to,channel:"direct",intent:"handoff",task:$task,expects_ack:true,status:"open",created:$now}' >> "$d/handoffs.jsonl"
+  jq -cn --arg from "$KT_FACILITATOR" --arg to "$agent" --arg task "$task" --arg corr "$slug" --arg deadline "${due}T18:00:00Z" --arg now "$(date -u +%FT%TZ)" \
+     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),correlation_id:$corr,from:$from,to:$to,channel:"direct",intent:"handoff",task:$task,source_ids:"",expects_ack:true,deadline:$deadline,status:"open",created:$now}' >> "$d/handoffs.jsonl"
   jq --arg now "$(date -u +%FT%TZ)" '.stage="execute" | .updated=$now' "$d/state.json" > "$d/state.tmp" && mv "$d/state.tmp" "$d/state.json"
   klog "tarea asignada: $task -> $agent (due $due)"
 }
@@ -77,20 +77,31 @@ cmd_assign() {
 cmd_handoff() { # slug from to intent text [source_ids]
   local slug="$1" from="$2" to="$3" intent="$4" text="$5"; shift 5
   local d ids="${1:-}"; d="$(proj "$slug")"; proj_ok "$slug" || return 2
-  jq -cn --arg from "$from" --arg to "$to" --arg intent "$intent" --arg text "$text" --arg ids "$ids" \
+  local deadline; deadline="$(date -u -d "+$KT_TASK_DUE_DAYS days" +%FT%TZ 2>/dev/null || date -u +%FT%TZ)"
+  jq -cn --arg from "$from" --arg to "$to" --arg intent "$intent" --arg text "$text" --arg ids "$ids" --arg corr "$slug" --arg deadline "$deadline" \
      --arg now "$(date -u +%FT%TZ)" \
-     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),from:$from,to:$to,channel:"direct",intent:$intent,text:$text,source_ids:$ids,expects_ack:true,status:"open",created:$now}' >> "$d/handoffs.jsonl"
+     '{id:("H-"+(now|tostring|gsub("[^0-9]";""))),correlation_id:$corr,from:$from,to:$to,channel:"direct",intent:$intent,text:$text,source_ids:$ids,expects_ack:true,deadline:$deadline,status:"open",created:$now}' >> "$d/handoffs.jsonl"
   klog "mensaje $intent: $from -> $to"
 }
 
 cmd_ack() {
-  local slug="$1" hid="$2"; proj_ok "$slug" || return 2
+  # ack <slug> <handoff_id> [agente]: si se indica el agente, debe ser el
+  # destinatario del handoff. Sin agente se registra acked_by = destinatario
+  # (compatibilidad con llamadas existentes del facilitador).
+  local slug="$1" hid="$2" agent="${3:-}"; proj_ok "$slug" || return 2
   local d; d="$(proj "$slug")"
+  [ -f "$d/handoffs.jsonl" ] || { kfail "handoff no existe: $hid"; return 2; }
+  local to_val by
+  to_val="$(jq -r --arg id "$hid" 'select(type=="object" and .id==$id) | .to // empty' "$d/handoffs.jsonl" 2>/dev/null | head -1)"
+  [ -n "$to_val" ] || { kfail "handoff no existe: $hid"; return 2; }
+  if [ -n "$agent" ] && [ "$agent" != "$to_val" ]; then
+    kfail "ack rechazado: $agent no es el destinatario ($to_val) de $hid"; return 2
+  fi
+  by="${agent:-$to_val}"
   local tmp; tmp="$(mktemp)"
-  jq --arg id "$hid" --arg now "$(date -u +%FT%TZ)" 'if .id==$id then .status="ack" | .acked_at=$now else . end' "$d/handoffs.jsonl" > "$tmp" \
+  jq --arg id "$hid" --arg by "$by" --arg now "$(date -u +%FT%TZ)" 'if type=="object" and .id==$id then .status="ack" | .acked_at=$now | .acked_by=$by else . end' "$d/handoffs.jsonl" > "$tmp" \
     && mv "$tmp" "$d/handoffs.jsonl"
-  grep -q "\"$hid\"" "$d/handoffs.jsonl" || { kfail "handoff no existe: $hid"; return 2; }
-  klog "ack registrado: $hid"
+  klog "ack registrado: $hid (acked_by=$by)"
 }
 
 cmd_sync() {
@@ -164,7 +175,22 @@ cmd_advance() {
   case "$st" in
     intake) jq -e '.kpi != "<completar>" and .kpi != ""' "$d/state.json" >/dev/null 2>&1 || { kfail "KPI no definido"; return 1; };;
     decide) cmd_verify "$slug" || { kfail "verify en rojo: no se avanza a deliver"; return 1; };;
-    execute) local open; open="$(jq -r 'select(.status=="open")|.id' "$d/handoffs.jsonl" 2>/dev/null | grep -c . || :)"; [ "$open" = 0 ] || { kfail "hay $open acuses pendientes"; return 1; };;
+    execute)
+      local open; open="$(jq -r 'select(type=="object" and .status=="open") | .id' "$d/handoffs.jsonl" 2>/dev/null | grep -c . || :)"
+      [ "$open" = 0 ] || { kfail "hay $open acuses pendientes"; return 1; }
+      local not_done no_evidence
+      not_done="$(jq '[.[] | select(.status != "done")] | length' "$d/tasks.json" 2>/dev/null || echo 0)"
+      no_evidence="$(jq '[.[] | select(.status == "done" and ((.evidence_ref // "") | ltrimstr(" ") | length == 0))] | length' "$d/tasks.json" 2>/dev/null || echo 0)"
+      [ "$not_done" = 0 ] || { kfail "execute->review: hay $not_done tarea(s) sin cerrar; se exigen entregables, no solo acuses"; return 1; }
+      [ "$no_evidence" = 0 ] || { kfail "execute->review: hay $no_evidence tarea(s) done sin evidence_ref"; return 1; }
+      ;;
+    review)
+      local blocked; blocked="$(grep -l '^status: blocked$' "$d"/decisions/*.md 2>/dev/null | wc -l | tr -d ' ')"
+      [ "$blocked" = 0 ] || { kfail "review->decide: hay $blocked decision(es) blocked abiertas"; return 1; }
+      ;;
+    deliver)
+      "$ROOT/scripts/kaizen" check >/dev/null 2>&1 || { kfail "deliver->verify: kaizen check en rojo; no se avanza"; return 1; }
+      ;;
   esac
   case "$st" in
     intake) next=plan;; plan) next=squad;; squad) next=execute;; execute) next=review;;
@@ -228,7 +254,7 @@ kaizen-team <comando>
   standup <slug>              standup asincrono del dia
   assign <slug> <tarea> <agente>   asigna tarea con lease y handoff
   handoff <slug> <from> <to> <intent> <texto> [source_ids]
-  ack <slug> <handoff_id>     acusa recibo
+  ack <slug> <handoff_id> [agente]  acusa recibo; si se indica agente, debe ser el destinatario (acked_by)
   sync <slug>                consolida acuses, tareas y decisiones
   decide <slug> <tema> --sources ID,ID [--owner ID]   decision con evidencia
   verify <slug>              valida source_ids contra SOURCES.md

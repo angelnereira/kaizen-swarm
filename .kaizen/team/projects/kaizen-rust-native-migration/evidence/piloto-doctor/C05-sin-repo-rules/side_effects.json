@@ -1,0 +1,9 @@
+{
+  "verificacion": "manifiesto sha256 del sandbox antes/despues de la ejecucion",
+  "diff": {
+    "created": [],
+    "removed": [],
+    "changed": []
+  },
+  "sin_cambios": true
+}

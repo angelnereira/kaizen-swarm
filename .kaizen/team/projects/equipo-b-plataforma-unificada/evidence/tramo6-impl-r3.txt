@@ -1,0 +1,18 @@
+# tramo6-impl R3 reintentos acotados cap=3
+# sandbox=/tmp/opencode/tramo6-impl.wZ1p1W
+# date_utc=2026-12-11T23:03:29Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+# comando: FAKE_RC=1 timeout 15 scripts/kaizen-runtime work tramo6-test qa (base/max=0 en sandbox)
+agente=qa tarea=t6-r3 rc=1
+[kaizen-runtime] tarea t6-r3 con incidencia rc=1: reintento 1/3 en 0s
+agente=qa tarea=t6-r3 rc=1
+[kaizen-runtime] tarea t6-r3 con incidencia rc=1: reintento 2/3 en 0s
+agente=qa tarea=t6-r3 rc=1
+[kaizen-runtime] job.failed tarea=t6-r3 rc=1 intentos=3/3: no se reintenta
+[kaizen-runtime] trabajo continuo tramo6-test: 0 tarea(s) cerradas, 0 en awaiting_verification
+rc_work=0 elapsed=1s invocaciones=3 tarea={"status":"failed","attempts":3,"last_rc":1}
+--- fake log ---
+qa 777c0418a499
+qa 777c0418a499
+qa 777c0418a499
+VEREDICTO R3: PASS (corta en tope=3, status=failed, termina solo sin guardian)

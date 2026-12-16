@@ -1,0 +1,18 @@
+# Evidencia DLP fail-closed (F2-07 / ADR-0041) — 2026-12-06
+
+## Antes del cambio (HEAD sin parche)
+$ printf 'texto-sintetico-secreto\n' | KAZEN_VAULT_TEST_PASS=<valor-de-prueba-sintetico> HOME=$(mktemp -d) scripts/kaizen-vault redact
+texto-sintetico-secreto
+rc=0   (fallo abierto: el texto sale sin redactar)
+
+## Despues del cambio (commit 40533fc)
+rc=2 stdout=''
+stderr: redact: no se pudieron cargar los secretos; no se emite texto (FileNotFoundError)
+
+## Suite y gates
+python3 -m py_compile scripts/kaizen-vault -> compila
+
+294 pruebas pasadas, 0 fallidas
+ok: deuda 0 <= 0
+ok: kaizen check: todo en verde
+git log --oneline -1 -> 40533fc Hacer que kaizen-vault redact falle cerrado (F2-07, ADR-0041)

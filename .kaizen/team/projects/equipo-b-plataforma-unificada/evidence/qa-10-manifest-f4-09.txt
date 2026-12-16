@@ -1,0 +1,24 @@
+# QA B-10 — Probeta F4-09 (artefactos derivados desfasados del hash de su fuente) sobre datos reales
+# HEAD: 58256d2
+## muestra (2 entradas; campos source/target/sha256)
+{"source":".kaizen/org/knowledge/panama-compliance/MAPA-NORMATIVO.md","target":"cumplimiento-panama","sha256":"939c30981565","fed_at":"2026-11-22T02:43:32Z"}
+{"source":".kaizen/org/knowledge/panama-compliance/CHECKLIST.md","target":"cumplimiento-panama","sha256":"55c309b1525e","fed_at":"2026-11-22T02:43:32Z"}
+
+## calculo: para cada entrada, sha256 actual del archivo 'source' frente al sha256 registrado
+entradas: 127 | hash coincide con la fuente actual: 115 | NO coincide (digest desfasado): 12 | fuente ausente: 0
+
+## entradas desfasadas (fuente + fecha del ultimo feed)
+.kaizen/org/knowledge/SOURCES.md | fed_at=2026-11-22T02:43:33Z | registrado=1242d7f76ba8 actual=5f40a6ede8d5
+.kaizen/org/knowledge/SOURCES.md | fed_at=2026-11-22T03:03:56Z | registrado=8b11e0a8b083 actual=5f40a6ede8d5
+.kaizen/org/knowledge/SOURCES.md | fed_at=2026-11-22T03:03:56Z | registrado=8b11e0a8b083 actual=5f40a6ede8d5
+.kaizen/org/knowledge/business/OPENCODE-INTEGRACION.md | fed_at=2026-11-24T02:21:04Z | registrado=7d03348a62bd actual=97d35d131d38
+.kaizen/org/knowledge/business/OPENCODE-INTEGRACION.md | fed_at=2026-11-24T02:21:21Z | registrado=7d03348a62bd actual=97d35d131d38
+.kaizen/org/knowledge/business/OPENCODE-INTEGRACION.md | fed_at=2026-11-24T02:26:52Z | registrado=8e2ee7759447 actual=97d35d131d38
+.kaizen/org/knowledge/business/OPENCODE-INTEGRACION.md | fed_at=2026-11-24T02:26:55Z | registrado=8e2ee7759447 actual=97d35d131d38
+.kaizen/org/knowledge/business/OPENCODE-INTEGRACION.md | fed_at=2026-11-24T02:33:21Z | registrado=9228fe0e6872 actual=97d35d131d38
+(total desfasadas: 12; se listan hasta 8)
+
+## fuentes ausentes
+
+## existe hoy alguna prueba que compare manifest.jsonl con el hash de su fuente?
+en tests/run.sh: 0 menciones de manifest.jsonl

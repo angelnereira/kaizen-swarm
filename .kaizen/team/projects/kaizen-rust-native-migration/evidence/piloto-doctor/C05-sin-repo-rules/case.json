@@ -1,0 +1,34 @@
+{
+  "id": "C05-sin-repo-rules",
+  "title": "sin .kaizen/RULES.md en ROOT",
+  "seed": "sin-repo-rules",
+  "argv": [
+    "kaizen-doctor",
+    "check"
+  ],
+  "invocacion_real": [
+    "<python3-absoluto-del-host>",
+    "scripts/kaizen-doctor",
+    "check"
+  ],
+  "cwd": "$SB/root",
+  "env": {
+    "KAZEN_ROOT": "$SB/root",
+    "HOME": "$SB/home",
+    "APPDATA": "$SB/home/AppData/Roaming",
+    "PATH": "$SB/bin"
+  },
+  "stdin": "",
+  "timeout_sec": 15,
+  "exit_code": 0,
+  "outputs": {
+    "stdout": "stdout.txt",
+    "stderr": "stderr.txt",
+    "exit_code": "exit_code.txt",
+    "side_effects": "side_effects.json"
+  },
+  "sandbox": "sandbox/ (arbol sintetico de entrada, $SB)",
+  "normalizacion_aplicada": [
+    "$SB = ruta absoluta del sandbox temporal (sustituye tmpbase/<caso>)"
+  ]
+}

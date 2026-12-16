@@ -89,7 +89,7 @@ mv "$REPO/.kaizen/security/patterns.bak" "$REPO/.kaizen/security/patterns.txt"
 # organización: inventario, copia/especialización, guardado con versión y conocimiento
 ( cd "$REPO" && scripts/kaizen-org check >/dev/null 2>&1 ) && ok "kaizen-org check" || bad "kaizen-org check"
 N=$(cd "$REPO" && scripts/kaizen-org list 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ')
-[ "$N" = 91 ] && ok "inventario de 91 agentes" || bad "inventario de 58 agentes ($N)"
+[ "$N" = 95 ] && ok "inventario de 95 agentes" || bad "inventario de 95 agentes ($N)"
 for f in .kaizen/org/prompts/cumplimiento-panama.md .kaizen/org/prompts/capacidades-negocio.md \
          .kaizen/org/RESEARCH.md .kaizen/org/knowledge/SOURCES.md \
          .kaizen/org/knowledge/panama-compliance/MAPA-NORMATIVO.md \
@@ -145,7 +145,7 @@ done
   && ok "expediente de investigacion" || bad "expediente de investigacion"
 ( cd "$REPO" && scripts/kaizen-org catalog >/dev/null 2>&1 )
 C=$(jq -r '.count' "$REPO/.kaizen/org/catalog.json" 2>/dev/null || echo 0)
-[ "$C" = 91 ] && ok "catalogo consistente (91)" || bad "catalogo consistente ($C)"
+[ "$C" = 95 ] && ok "catalogo consistente (95)" || bad "catalogo consistente ($C)"
 grep -q 'REG-15' "$REPO/.kaizen/org/knowledge/panama-compliance/REGLAS-CUMPLIMIENTO.md" \
   && ok "reglas de cumplimiento" || bad "reglas de cumplimiento"
 ORIG=$(md5sum "$REPO/.kaizen/org/prompts/marketing.md" | cut -d' ' -f1)
@@ -190,6 +190,36 @@ BL=$(grep -l '^status: blocked$' "$REPO"/.kaizen/team/projects/demo/decisions/*.
 ( cd "$REPO" && scripts/kaizen-team verify demo >/dev/null 2>&1 ) && ok "verify con fuentes" || bad "verify con fuentes"
 ( cd "$REPO" && scripts/kaizen-team sync demo >/dev/null 2>&1 ) && ok "sync" || bad "sync"
 ( cd "$REPO" && scripts/kaizen-team retro demo >/dev/null 2>&1 ) && ok "retro" || bad "retro"
+# Tramo 3: gates de equipo (acuse con identidad y entregables, no solo acuses).
+( cd "$REPO" && scripts/kaizen-team init demo-gates --goal "Probar gates" --kpi "Gates verificables" --members facilitador-equipo,qa >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 )
+( cd "$REPO" && scripts/kaizen-team assign demo-gates "Tarea gate" qa >/dev/null 2>&1 )
+HID="$(jq -r 'select(type=="object") | .id' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null | head -1)"
+[ "$(jq -r --arg id "$HID" 'select(.id==$id) | .correlation_id // empty' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null)" = demo-gates ] \
+  && ok "handoff con correlation_id" || bad "handoff con correlation_id"
+( cd "$REPO" && scripts/kaizen-team ack demo-gates "$HID" facilitador-equipo >/dev/null 2>&1 ) \
+  && bad "ack de no destinatario debe fallar" || ok "ack de no destinatario rechazado"
+( cd "$REPO" && scripts/kaizen-team ack demo-gates "$HID" qa >/dev/null 2>&1 ) \
+  && ok "ack del destinatario" || bad "ack del destinatario"
+[ "$(jq -r --arg id "$HID" 'select(.id==$id) | .acked_by // empty' "$REPO/.kaizen/team/projects/demo-gates/handoffs.jsonl" 2>/dev/null)" = qa ] \
+  && ok "acked_by registrado" || bad "acked_by registrado"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "execute->review sin entregar debe fallar" || ok "execute->review exige entregables"
+jq '.[0].status="done"' "$REPO/.kaizen/team/projects/demo-gates/tasks.json" > "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" \
+  && mv "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" "$REPO/.kaizen/team/projects/demo-gates/tasks.json"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "done sin evidence_ref debe fallar" || ok "done sin evidence_ref bloquea"
+jq '.[0].evidence_ref="research/qa.md"' "$REPO/.kaizen/team/projects/demo-gates/tasks.json" > "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" \
+  && mv "$REPO/.kaizen/team/projects/demo-gates/tasks.tmp" "$REPO/.kaizen/team/projects/demo-gates/tasks.json"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && ok "execute->review con evidencia" || bad "execute->review con evidencia"
+printf 'status: blocked\n' > "$REPO/.kaizen/team/projects/demo-gates/decisions/DEC-999-bloqueo.md"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && bad "review->decide con BLOCK debe fallar" || ok "review->decide respeta BLOCK"
+rm -f "$REPO/.kaizen/team/projects/demo-gates/decisions/DEC-999-bloqueo.md"
+( cd "$REPO" && scripts/kaizen-team advance demo-gates >/dev/null 2>&1 ) \
+  && ok "review->decide sin BLOCK" || bad "review->decide sin BLOCK"
 
 # outsourcing por tecnologia: contrato, rechazo sin evidencia y aceptacion verificable
 ( cd "$REPO" && scripts/kaizen-org outsource wasm-spike --tech Wasmtime --to externo --deliverable "PR" --acceptance "tests verdes" >/dev/null 2>&1 )
@@ -204,6 +234,12 @@ grep -q '^status: accepted$' "$REPO/.kaizen/org/outsourcing/wasm-spike/contract.
 # runtime, instalador y notificaciones (sin llamar a ningun modelo)
 ( cd "$REPO" && scripts/kaizen-installer check >/dev/null 2>&1 ) && ok "instalador check" || bad "instalador check"
 ( cd "$REPO" && scripts/kaizen-runtime check >/dev/null 2>&1 ) && ok "runtime check" || bad "runtime check"
+# Tramo 6: anti-duplicados, cierre en dos fases con evidencia y reintentos acotados.
+grep -q 'awaiting_verification' "$REPO/scripts/kaizen-runtime" && grep -q 'job.duplicate_rejected' "$REPO/scripts/kaizen-runtime" \
+  && ok 'runtime dos fases y anti-duplicados' || bad 'runtime dos fases y anti-duplicados'
+grep -q 'KR_MAX_ATTEMPTS_PER_TASK' "$REPO/scripts/kaizen-runtime" && grep -q 'evidence_ref' "$REPO/scripts/kaizen-runtime" \
+  && ok 'runtime reintentos acotados con evidencia' || bad 'runtime reintentos acotados con evidencia'
+[ -f "$REPO/docs/kaizen/adr/0045-awaiting-verification-runtime.md" ] && ok 'ADR-0045 awaiting_verification' || bad 'ADR-0045 awaiting_verification'
 ( cd "$REPO" && KR_DRY_RUN=1 scripts/kaizen-runtime once equipo-central >/dev/null 2>&1 )
 [ -f "$REPO/.kaizen/team/runtime/last.json" ] && ok "runtime ciclo dry-run" || bad "runtime ciclo dry-run"
 mkdir -p "$REPO/.kaizen/team/inbox"
@@ -232,12 +268,13 @@ sed -i '/^## Colaboración/,$d' "$VICTIM"
 
 # aprendizaje continuo: registrar, deduplicar, digerir y promover
 ( cd "$REPO" && scripts/kaizen-learn check >/dev/null 2>&1 ) && ok "learn check" || bad "learn check"
+LF0=$(find "$REPO/.kaizen/learning/lessons/qa" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
 for i in 1 2; do
   ( cd "$REPO" && scripts/kaizen-learn record --agent qa --kind blocker --title "Sin evidencia" \
       --lesson "Toda propuesta exige source_ids verificados" --source "PA-001" >/dev/null 2>&1 )
 done
 LF=$(find "$REPO/.kaizen/learning/lessons/qa" -name '*.md' | wc -l | tr -d ' ')
-[ "$LF" = 1 ] && ok "leccion deduplicada" || bad "leccion deduplicada ($LF)"
+[ "$LF" = $((LF0 + 1)) ] && ok "leccion deduplicada" || bad "leccion deduplicada ($LF, base $LF0)"
 grep -q '^occurrences: 2$' "$REPO"/.kaizen/learning/lessons/qa/*.md && ok "recurrencia registrada" || bad "recurrencia registrada"
 ( cd "$REPO" && scripts/kaizen-learn digest qa >/dev/null 2>&1 )
 [ -f "$REPO/.kaizen/learning/experience/qa.md" ] && ok "experiencia generada" || bad "experiencia generada"
@@ -304,9 +341,24 @@ jq -e '.["normativa-corpus"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/
   && ok "equipo normativa con Hy4" || bad "equipo normativa con Hy4"
 grep -q 'kaizen-knowledge cite-check' "$REPO/.kaizen/org/prompts/monitor-gaceta.md" \
   && ok 'agentes con deber de cita' || bad 'agentes con deber de cita'
-grep -q 'ADR-0023' "$REPO/.kaizen/RULES.md" && ok 'push autonomo gobernado' || bad 'push autonomo gobernado'
-grep -q 'Puedes hacer commit y push' "$REPO/.opencode/agents/qa.md" 2>/dev/null \
-  && ok 'agente generado sin bloqueo push' || bad 'agente generado sin bloqueo push'
+# Tramo 5: cite-check reconoce IDs canonicos XX-NNN y rechaza inexistentes/nivel I.
+printf 'cita PA-001 e ISO-001\n' > "$TMP/cite-ok.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-ok.md" >/dev/null 2>&1 ) \
+  && ok 'cite-check ids canonicos validos' || bad 'cite-check ids canonicos validos'
+printf 'cita ZZ-999 inexistente\n' > "$TMP/cite-bad.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-bad.md" >/dev/null 2>&1 ) \
+  && bad 'cite-check rechaza inexistente' || ok 'cite-check rechaza inexistente'
+printf 'cita PA-LEG-000 nivel I\n' > "$TMP/cite-alias.md"
+( cd "$REPO" && scripts/kaizen-knowledge cite-check "$TMP/cite-alias.md" >/dev/null 2>&1 ) \
+  && bad 'cite-check rechaza alias nivel I' || ok 'cite-check rechaza alias nivel I'
+grep -q 'ADR-0041' "$REPO/.kaizen/RULES.md" && ok 'publicacion solo orquestador (ADR-0041)' || bad 'publicacion solo orquestador (ADR-0041)'
+jq -e '([.permissions[] | select(.resource=="git push*" or .resource=="git merge*" or .resource=="git rebase*")] | length==3 and all(.[]; .effect=="deny"))' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'push merge rebase denegados en opencode.json' || bad 'push merge rebase denegados en opencode.json'
+if grep -q 'Puedes hacer commit y push' "$REPO/.opencode/agents/qa.md" 2>/dev/null; then
+  bad 'agente sin permiso de push'
+else
+  ok 'agente sin permiso de push'
+fi
 for s in kaizen-workspace kaizen-peer kaizen-remote; do
   [ -x "$REPO/scripts/$s" ] && ok "script $s" || bad "script $s"
 done
@@ -322,8 +374,29 @@ grep -q 'ADR-0025' "$REPO/.opencode/agents/qa.md" 2>/dev/null && ok 'agente con 
 jq -e '.["whatsapp-onboarding"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo bienvenida' || bad 'equipo bienvenida'
 for f in Dockerfile docker-compose.yml scripts/kaizen-docker scripts/docker-entrypoint.sh observability/prometheus-container.yml; do [ -f "$REPO/$f" ] && ok "docker $f" || bad "docker $f"; done
 bash -n "$REPO/scripts/kaizen-docker" "$REPO/scripts/docker-entrypoint.sh" && ok 'docker sintaxis' || bad 'docker sintaxis'
+# Tramo 4: CI hermetico y ratchet ampliado (sin supresiones ni escrituras globales).
+! grep -rq '|| :' "$REPO/.github/workflows" && ! grep -rq 'continue-on-error' "$REPO/.github/workflows" \
+  && ok 'workflows sin supresiones' || bad 'workflows sin supresiones'
+grep -q 'contents: read' "$REPO/.github/workflows/kaizen-gates.yml" \
+  && ok 'gates contents read' || bad 'gates contents read'
+grep -q 'crates' "$REPO/.kaizen/config.env" && grep -q '"warnings_max"' "$REPO/.kaizen/baseline.json" \
+  && ok 'ratchet ampliado con warnings' || bad 'ratchet ampliado con warnings'
 [ -x "$REPO/scripts/kaizen-conflict" ] && ok 'script conflict' || bad 'script conflict'
-grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "allow"' && ok 'push permitido' || bad 'push permitido'
+grep -A2 'resource: "git push\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "deny"' && ok 'push denegado en agente' || bad 'push denegado en agente'
+# ADR-0048: allowlist segura de lectura/verificacion en politica y definiciones generadas.
+jq -e '([.permissions[] | select(.resource=="git ls-remote*")] | length==1 and .[0].effect=="allow")' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'allowlist segura en opencode.json' || bad 'allowlist segura en opencode.json'
+grep -A2 'resource: "git ls-remote\*"' "$REPO/.opencode/agents/qa.md" 2>/dev/null | grep -q 'effect: "allow"' \
+  && ok 'allowlist segura en agente qa' || bad 'allowlist segura en agente qa'
+grep -q 'git ls-remote' "$REPO/scripts/lib/opencode_agents.py" \
+  && ok 'allowlist en la fuente del generador' || bad 'allowlist en la fuente del generador'
+jq -e '([.permissions[] | select(.resource=="cargo test*")] | length==1 and .[0].effect=="allow")' "$REPO/opencode.json" >/dev/null 2>&1 \
+  && ok 'allowlist cargo en opencode.json' || bad 'allowlist cargo en opencode.json'
+grep -A2 'resource: "cargo test\*"' "$REPO/.opencode/agents/rust-porting-engineer.md" 2>/dev/null | grep -q 'effect: "allow"' \
+  && ok 'allowlist cargo en agente rust' || bad 'allowlist cargo en agente rust'
+# ADR-0048: el primario kaizen-equipo puede pushear ramas, nunca main (deny posterior y mas especifico).
+grep -A2 'resource: "git push \*main\*"' "$REPO/.opencode/agents/kaizen-equipo.md" 2>/dev/null | grep -q 'effect: "deny"' \
+  && ok 'primario sin push a main' || bad 'primario sin push a main'
 [ -x "$REPO/scripts/kaizen-meta" ] && ok 'meta script' || bad 'meta script'
 jq -e '.["meta-auditoria"] and .["direccion-ejecutiva"] and .["incentivos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipos nuevos' || bad 'equipos nuevos'
 [ -x "$REPO/scripts/kaizen-incentive" ] && ok 'script incentivos' || bad 'script incentivos'
@@ -352,11 +425,42 @@ jq -e '.["comunidad-desarrollo"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&
 
 [ -x "$REPO/scripts/kaizen-invoke" ] && ok 'CLI invocacion multi-cliente' || bad 'CLI invocacion multi-cliente'
 ( cd "$REPO" && scripts/kaizen-invoke check >/dev/null 2>&1 ) && ok 'clientes detectados' || bad 'clientes detectados'
+# Tramo 7: con agy instalado, el chequeo debe contar 4 clientes (dry-run; el adaptador sigue no verificado).
+if command -v agy >/dev/null 2>&1; then
+  INV_OUT="$(cd "$REPO" && scripts/kaizen-invoke check 2>/dev/null)"
+  printf '%s' "$INV_OUT" | grep -q '"count": 4' && printf '%s' "$INV_OUT" | grep -q '"agy": true' \
+    && ok 'invoke cuenta agy (4 clientes)' || bad 'invoke cuenta agy (4 clientes)'
+else
+  ok 'invoke cuenta agy (no aplica sin agy)'
+fi
 ( cd "$REPO" && scripts/kaizen-scout check >/dev/null 2>&1 ) && ok 'CLI investigacion' || bad 'CLI investigacion'
 jq -e '.["investigacion-capacidades"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo investigacion' || bad 'equipo investigacion'
 
 [ -x "$REPO/scripts/kaizen-vault" ] && ok 'CLI custodia secretos' || bad 'CLI custodia secretos'
 ( cd "$REPO" && scripts/kaizen-vault check >/dev/null 2>&1 ) && ok 'vault check' || bad 'vault check'
+# F2-07 / ADR-0041: regresion del fallo abierto de cmd_redact (outbox equipo-b-vault-redact-fail-open).
+TMPH="$TMP/vault-redact-home"; mkdir -p "$TMPH"
+OUT="$(printf 'texto-sintetico-secreto\n' | KAZEN_VAULT_TEST_PASS=prueba HOME="$TMPH" "$REPO/scripts/kaizen-vault" redact 2>/dev/null)"; RC=$?
+[ "$RC" -ne 0 ] && [ -z "$OUT" ] && ok 'redact falla cerrado' || bad 'redact falla cerrado'
+# Tramo 3 (H-3/F2-04): un lote de autorizacion alterado no verifica ni permite.
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh create --id prueba-integridad --scope 'eval-test-cmd ' --days 1 --reason 'prueba sintetica' --evidence 'prueba tramo 3' >/dev/null 2>&1 ) \
+  && ok 'lote de prueba creado' || bad 'lote de prueba creado'
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh verify prueba-integridad >/dev/null 2>&1 ) \
+  && ok 'verify lote integro' || bad 'verify lote integro'
+jq '.motivo="ALTERADO"' "$REPO/docs/kaizen/authorizations/records/prueba-integridad.json" > "$REPO/docs/kaizen/authorizations/records/prueba-integridad.tmp" \
+  && mv "$REPO/docs/kaizen/authorizations/records/prueba-integridad.tmp" "$REPO/docs/kaizen/authorizations/records/prueba-integridad.json"
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh verify prueba-integridad >/dev/null 2>&1 ) \
+  && bad 'verify lote alterado debe fallar' || ok 'verify lote alterado falla'
+( cd "$REPO" && bash contrib/fastpath/kaizen-authorize.sh check "eval-test-cmd x" >/dev/null 2>&1 ) \
+  && bad 'lote alterado no debe permitir' || ok 'lote alterado denegado'
+# F0-03: un ADR nuevo con numero duplicado (>=0041) hace fallar --only policy.
+printf '# ADR-0041 prueba A\n' > "$REPO/docs/kaizen/adr/0041-copia-prueba-a.md"
+printf '# ADR-0041 prueba B\n' > "$REPO/docs/kaizen/adr/0041-copia-prueba-b.md"
+( cd "$REPO" && scripts/kaizen check --only policy >/dev/null 2>&1 ) \
+  && bad 'ADR duplicado >=0041 debe fallar policy' || ok 'ADR duplicado >=0041 falla policy'
+rm -f "$REPO/docs/kaizen/adr/0041-copia-prueba-a.md" "$REPO/docs/kaizen/adr/0041-copia-prueba-b.md"
+( cd "$REPO" && scripts/kaizen check --only policy >/dev/null 2>&1 ) \
+  && ok 'policy sin duplicado nuevo' || bad 'policy sin duplicado nuevo'
 grep -qiE 'chat nunca es un canal seguro|NO al chat' "$REPO/docs/kaizen/adr/0037-custodia-secretos-broker-humano.md" 2>/dev/null && ok 'ADR-0037' || bad 'ADR-0037'
 jq -e '.["custodia-secretos"]' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 && ok 'equipo custodia' || bad 'equipo custodia'
 

@@ -1,5 +1,6 @@
 ## Resumen
 <Una linea, hasta 256 caracteres; sirve como titulo del PR>
+Tarea: <Fx-yy del plan, o "ninguna" si no aplica>
 
 ## Componente afectado
 <Modulo, servicio, epica o fase>

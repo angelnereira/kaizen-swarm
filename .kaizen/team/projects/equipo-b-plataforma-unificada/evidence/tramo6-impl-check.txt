@@ -1,0 +1,5 @@
+# tramo6-impl compat: scripts/kaizen-runtime check (sin agentes)
+# date_utc=2026-12-11T23:04:12Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+[kaizen-runtime] kaizen-runtime check: todo en verde (23 equipos)
+rc_check=0

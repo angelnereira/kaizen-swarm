@@ -1,0 +1,24 @@
+{
+  "slug": "kaizen-rust-native-migration",
+  "goal": "Tramo 0 de la migracion a Rust: inventario de ejecutables, matriz de contratos, baseline reproducible y mapa de dependencias, sin tocar codigo",
+  "kpi": "Inventario completo de entrypoints con lenguaje/dependencias/side-effects; matriz de contratos de tests/run.sh, kaizen, kaizen-swarm, kaizen-runtime, kaizen-doctor y kaizen-vault; baseline 320/320 reproducible; 0 cambios de codigo; 0 escrituras GitHub",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "rust-systems-specialist",
+    "qa",
+    "security",
+    "platform-engineer",
+    "dx",
+    "finops",
+    "rust-migration-architect",
+    "rust-source-analyst",
+    "rust-contract-engineer",
+    "rust-porting-engineer"
+  ],
+  "stage": "review",
+  "created": "2026-12-12T09:57:57Z",
+  "updated": "2026-12-15T03:41:23Z"
+}

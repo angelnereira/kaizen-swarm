@@ -1,0 +1,8 @@
+# Toolchain fijado y reproducible (rector, Tramo 2). Canal exacto medido el
+# 2026-12-12 en la maquina de desarrollo: rustc/cargo 1.99.0 (ver
+# research/workspace-oleada1.md seccion 1.2). NO declara MSRV: compilar con
+# un toolchain mas antiguo y registrar el resultado es tarea posterior.
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+components = ["rustfmt", "clippy"]

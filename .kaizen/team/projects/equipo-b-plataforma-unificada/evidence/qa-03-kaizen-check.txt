@@ -1,0 +1,12 @@
+# comando: TMPDIR=/tmp/opencode ./scripts/kaizen check
+# fecha: 2026-12-05T20:38:39Z  HEAD: 58256d2999a155f3a5eece0723acc5624f8796f1  rama: main
+# inicio: 20:38:39
+ok: descriptores validados
+ok: politicas de contenido
+ok: formato
+ok: lint
+ok: tests
+ok: deuda 0 <= 0
+ok: kaizen check: todo en verde
+# rc=0
+# fin: 20:39:58

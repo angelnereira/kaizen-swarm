@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""kaizen-invoke: invoca agentes Kaizen en OpenCode, Claude Code o Codex.
+"""kaizen-invoke: invoca agentes Kaizen en OpenCode, Claude Code, Codex o Antigravity (`agy`).
 
 Usa la sintaxis REAL de cada cliente detectada en esta maquina. Dry-run por defecto:
 KZ_DRY_RUN=0 ejecuta. Nunca autoriza acciones externas por su cuenta.
@@ -28,9 +28,9 @@ def clients():
     cx = shutil.which("codex")
     if cx:
         out["codex"] = {"path": cx, "syntax": "codex exec <prompt>  (sin --agent: el rol va en el prompt)"}
-    ag = shutil.which("antigravity")
+    ag = shutil.which("agy") or shutil.which("antigravity")
     if ag:
-        out["antigravity"] = {"path": ag, "syntax": "antigravity (adapter no verificado; usar prompt con rol)"}
+        out["agy"] = {"path": ag, "syntax": "agy -p <prompt>  (adapter no verificado: verificar la sintaxis de `agy -p` en contenedor desechable antes de activar modo desatendido, GEMINI.md)"}
     return out
 
 def build(client, agent, task):
@@ -41,8 +41,9 @@ def build(client, agent, task):
         return ["claude", "-p", "--agent", agent, prompt]
     if client == "codex":
         return ["codex", "exec", f"Actúa como el agente `{agent}` de la comunidad Kaizen.\n{prompt}"]
-    if client == "antigravity":
-        return ["antigravity", f"Actúa como el agente `{agent}` de la comunidad Kaizen.\n{prompt}"]
+    if client in ("agy", "antigravity"):
+        bin_agy = "agy" if shutil.which("agy") else ("antigravity" if shutil.which("antigravity") else "agy")
+        return [bin_agy, "-p", f"Actúa como el agente `{agent}` de la comunidad Kaizen.\n{prompt}"]
     return []
 
 def cmd_detect():
@@ -71,6 +72,7 @@ def cmd_check():
     cs = clients()
     print(json.dumps({"clients": sorted(cs), "count": len(cs),
                       "opencode": "opencode" in cs, "claude": "claude" in cs, "codex": "codex" in cs,
+                      "agy": "agy" in cs,
                       "ok": len(cs) >= 1}, ensure_ascii=False, indent=2))
     return 0 if cs else 1
 

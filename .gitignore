@@ -26,3 +26,6 @@ worktrees/
 
 # Estado efimero de runtime y observabilidad
 .kaizen/team/runtime/
+
+# Rust workspace (oleada 1, research/workspace-oleada1.md §2.4)
+/target/

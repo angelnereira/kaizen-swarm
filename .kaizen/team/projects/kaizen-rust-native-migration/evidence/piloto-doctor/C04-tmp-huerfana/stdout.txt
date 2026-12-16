@@ -1,0 +1,26 @@
+{
+  "system": "Linux",
+  "release": "7.0.0-44-generic",
+  "python": "3.14.4",
+  "git": "$SB/bin/git",
+  "jq": "$SB/bin/jq",
+  "opencode": "$SB/bin/opencode",
+  "config_dirs": [
+    "$SB/home/.config/opencode"
+  ],
+  "agentes_por_config": {
+    "$SB/home/.config/opencode": 2
+  },
+  "framework_global": "$SB/home/.local/share/kaizen-swarm/framework/RULES.md",
+  "repo_rules": "$SB/root/.kaizen/RULES.md",
+  "referencias_tmp_huerfanas": [
+    {
+      "file": "$SB/home/.config/opencode/opencode.json",
+      "fragment": "{   \"plugin\": \"file:///tmp/tmp.SINTETICO123/plugin.js\",   \"theme\": \"synthetic\" } "
+    }
+  ],
+  "issues": [
+    "1 referencia(s) a tmp huérfana en config de OpenCode"
+  ],
+  "ok": false
+}

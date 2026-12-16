@@ -1,0 +1,216 @@
+# Evidencia platform-engineer 03 — reproducciones, autorizacion por lote y fuentes (B-05)
+# Generado (UTC): 2026-12-05T20:47:28Z · rama main · HEAD 58256d2
+# Salida real de comandos de solo lectura. Sin secretos ni datos personales. Docker NO fue ejecutado.
+
+=== [3.1] valor EFECTIVO de KZ_SRC_GLOBS (lo que ve scripts/kaizen tras cargar config.env) ===
+src_dirs -> [scripts tests ]
+patron count_debt -> TODO|FIXME|HACK|XXX
+debt actual en 'scripts tests' -> 0
+debt_max en baseline.json -> 0
+debt del crate Rust versionado (mismo patron, NO cubierto por el ratchet) -> 0
+directorios del defecto del script: [ninguno si vacio]
+directorios del plan (4.6): [ninguno si vacio]
+runtime-rust-eventos versionado: 5 archivos; primer commit: 90d03ef 2026-12-03
+herramienta fijada para Rust en el repo (rust-toolchain*): 0 archivos
+
+=== [3.2] herramientas presentes en ESTE entorno (command -v; no se ejecuta docker) ===
+jq        instalado en /usr/bin/jq
+gitleaks  instalado en $HOME/.local/bin/gitleaks
+cargo     instalado en $HOME/.cargo/bin/cargo
+rustc     instalado en $HOME/.cargo/bin/rustc
+rustup    instalado en $HOME/.cargo/bin/rustup
+docker    instalado en /usr/local/bin/docker
+python3   instalado en /usr/bin/python3
+rustc 1.99.0 (b940084d7 2026-09-28)
+cargo 1.99.0 (5f94df478 2026-08-27)
+jq-1.8.1
+Python 3.14.4
+Python en la imagen (Dockerfile:2): FROM python:3.12.8-slim-bookworm
+
+=== [3.3] reproduccion del patron 'cmd || :  arg' (en /tmp/opencode/pe-b05-ev-1443388, no toca el repo) ===
+-- patron de scripts/kaizen-observability:20 -> 'false || :  rm -f pid.txt'
+RESULTADO: pid.txt SIGUE EXISTIENDO (rm -f nunca se ejecuto)
+-- patron de scripts/kaizen:159 -> 'false || :  echo TEXTO'
+RESULTADO: el texto anterior no se imprimio
+-- variante corregida con ';' despues de ':'
+RESULTADO: pid.txt borrado
+
+=== [3.4] sed -n '1,80p' contrib/fastpath/kaizen-authorize.sh (NO se ejecuta) ===
+     1	#!/usr/bin/env bash
+     2	# Fast-path de autorizacion por lote (ADR-0036).
+     3	# Registra/decide autorizaciones acotadas. NO ejecuta comandos, NO desactiva gates.
+     4	set -uo pipefail
+     5	
+     6	HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+     7	ROOT="$(cd "$HERE/../.." && pwd)"
+     8	R="$ROOT/docs/kaizen/authorizations/records"
+     9	NV_FLAG="--no""-verify"
+    10	CMD="${1:-}"
+    11	[ -n "$CMD" ] || CMD="--help"
+    12	shift || :
+    13	
+    14	mkdir -p "$R"
+    15	
+    16	deny() { echo "DENY $1"; exit 1; }
+    17	
+    18	# Backstop: estas operaciones NUNCA se habilitan por un lote.
+    19	always_denied() {
+    20	  local c="$1"
+    21	  case "$c" in
+    22	    *"$NV_FLAG"*) echo "no se permite la bandera de no verificacion"; return 0;;
+    23	    *"rm -rf"*) echo "no se permite rm -rf"; return 0;;
+    24	    *"git push"*" main"*) echo "no se permite push a main"; return 0;;
+    25	    *".env"*) echo "no se leen credenciales"; return 0;;
+    26	    *"SECURITY-RULES.md"*|*"patterns.txt"*) echo "no se alteran reglas de seguridad"; return 0;;
+    27	  esac
+    28	  return 1
+    29	}
+    30	
+    31	case "$CMD" in
+    32	  create)
+    33	    id=""; scope=""; days="30"; reason=""; evidence=""
+    34	    while [ $# -gt 0 ]; do
+    35	      case "$1" in
+    36	        --id) id="$2";; --scope) scope="$2";; --days) days="$2";;
+    37	        --reason) reason="$2";; --evidence) evidence="$2";;
+    38	      esac
+    39	      shift 2
+    40	    done
+    41	    if [ -z "$id" ] || [ -z "$scope" ] || [ -z "$reason" ] || [ -z "$evidence" ]; then
+    42	      echo "uso: create --id ID --scope 'p1,p2' [--days N] --reason T --evidence T" >&2; exit 2
+    43	    fi
+    44	    [ -f "$R/$id.json" ] && { echo "el lote $id ya existe" >&2; exit 2; }
+    45	    issued="$(date -u +%FT%TZ)"
+    46	    expires="$(date -u -d "+$days days" +%FT%TZ)"
+    47	    f="$R/$id.json"
+    48	    jq -n --arg id "$id" --arg by "El Presidente" --arg scope "$scope" \
+    49	      --arg reason "$reason" --arg ev "$evidence" --arg issued "$issued" \
+    50	      --arg expires "$expires" \
+    51	      '{id:$id, autorizado_por:$by, alcance:($scope|split(",")), motivo:$reason,
+    52	        evidencia:$ev, emitido:$issued, expira:$expires, estado:"active",
+    53	        nota:"No habilita push a main, saltar verificacion, borrado recursivo, secretos ni desactivar gates"}' > "$f"
+    54	    h="$(sha256sum "$f" | cut -d' ' -f1)"
+    55	    jq --arg h "$h" '. + {record_sha256:$h}' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+    56	    echo "creado $id (expira $expires, sha256 $h)"
+    57	    ;;
+    58	  check)
+    59	    c="${1:-}"
+    60	    [ -n "$c" ] || { echo "uso: check \"<comando>\"" >&2; exit 2; }
+    61	    if msg="$(always_denied "$c")"; then deny "$msg"; fi
+    62	    now="$(date -u +%s)"
+    63	    for f in "$R"/*.json; do
+    64	      [ -f "$f" ] || continue
+    65	      st="$(jq -r '.estado' "$f")"; [ "$st" = "active" ] || continue
+    66	      exp="$(date -u -d "$(jq -r '.expira' "$f")" +%s 2>/dev/null || echo 0)"
+    67	      [ "$exp" -gt "$now" ] || continue
+    68	      id="$(jq -r '.id' "$f")"
+    69	      while IFS= read -r prefix; do
+    70	        [ -n "$prefix" ] || continue
+    71	        case "$c" in "$prefix"*) echo "ALLOW $id"; exit 0;; esac
+    72	      done < <(jq -r '.alcance[]' "$f")
+    73	    done
+    74	    deny "sin lote activo para: $c"
+    75	    ;;
+    76	  list)
+    77	    echo "ID | ESTADO | EXPIRA | ALCANCE | MOTIVO"
+    78	    for f in "$R"/*.json; do
+    79	      [ -f "$f" ] || continue
+    80	      jq -r '[.id,.estado,.expira,(.alcance|join(",")),.motivo]|@tsv' "$f"
+
+=== [3.5] quien invoca kaizen-authorize (hooks, scripts, workflows) ===
+[fin de coincidencias; vacio = nadie]
+
+=== [3.6] registros de autorizacion existentes (solo nombres) ===
+total 12
+drwxrwxr-x 2 angel-nereira angel-nereira 4096 Dec  3 05:07 .
+drwxrwxr-x 3 angel-nereira angel-nereira 4096 Dec  3 05:07 ..
+-rw-rw-r-- 1 angel-nereira angel-nereira  792 Dec  3 05:07 ciac-2026-11.json
+
+=== [3.7] ADR-0036 autorizacion por lote: Decision y 'Que NO autoriza' ===
+autorización** para un mismo conjunto de operaciones. ADR-0034 ya resolvió un caso puntual con
+la misma regla: corregir la causa, nunca saltar el gate.
+
+## Decisión
+
+Se adopta un **fast-path de autorización por lote**: una autorización explícita de El Presidente
+puede cubrir un conjunto acotado de comandos durante un periodo limitado, registrada en un
+expediente versionado y auditable.
+
+1. El registro contiene: `id`, `autorizado_por`, `alcance` (prefijos de comando), `motivo`,
+   `evidencia` (mensaje/sesión de autorización), `emitido`, `expira`, `estado` y `record_sha256`.
+2. `contrib/fastpath/kaizen-authorize.sh` implementa `create | check | list | revoke`. `check` solo
+   **decide** si un comando está dentro del lote; **no ejecuta nada**.
+3. La autorización es **revocable** por El Presidente y **caduca** a los 30 días por defecto.
+4. Se mantiene una lista de denegación incondicional: push a `main`, `--no-verify`, desactivar
+   hooks o escáneres, `rm -rf`, y lectura de secretos. Ningún registro puede habilitarlos.
+
+### Qué NO autoriza este ADR
+
+- No elimina ni relaja `kaizen check`, `tests/run.sh`, `gitleaks`, `kaizen-security`,
+  `kaizen-gov/swarm/team/org check` ni ningún hook.
+- No cambia la autonomía de ningún agente: sigue siendo la declarada (`propose`), sin vetos nuevos.
+- No permite push directo a `main` (ADR-0023), ni decisiones de cumplimiento, dinero, datos
+  personales o seguridad sin humano (L-3/L-4, ADR-0002/0003).
+- No autoriza tocar `.kaizen/`, `.github/`, hooks ni `scripts/kaizen*` salvo autorización
+
+=== [3.8] ADRs con numero 0036 ===
+0036-autorizacion-por-lote-auditada.md
+0036-invocacion-multicliente-investigacion.md
+
+=== [3.9] banderas de corte propuestas por el plan ===
+KZ_BACKEND|KZ_RUNTIME en scripts y config.env: 0 coincidencias
+profiles en los compose: docker-compose.yml:0 observability/docker-compose.yml:0 
+OTel/OTLP en codigo y workflows: 0 archivos
+cifras de paneles -> README.md:138: 12 paneles | ADR-0016:14: 10 paneles | dashboard JSON: 15 paneles
+runbooks existentes: _TEMPLATE.md secret-leak.md 
+kaizen-docker en README.md: 0 menciones
+
+=== [3.10] SOURCES.md: conteo por estado y fuentes relacionadas con seguridad ===
+      4 pending
+     54 verified
+28:| NIST-001 | NIST | Cybersecurity Framework 2.0 | verified |
+31:| OWASP-001 | OWASP | ASVS 4.0 / Top 10 2021 | verified |
+55:| CIAC-002 | CIAC LATAM Community Hub | Buenas prácticas (CIS/NIST/CISA/OWASP LLM) | verified |
+130:| CIAC-002 | Buenas prácticas | https://github.com/ciberciac/CIAC-LATAM-COMMUNITY-HUB/blob/main/best-practices/README.md | 2026-11-25 | `79fc4c6b2ad081f139eb6a04007b1cd2de9313931a566eaffe452f23fe490d86` | CIS v8.1, NIST CSF 2.0, CISA CPG, OWASP LLM, NIST AI RMF |
+48:| WAHA-014 | hub.docker.com/devlikeapro/waha (oficial) | Tag fijado `devlikeapro/waha:noweb-2026.10.1` @sha256:0d64cce14a922f61bb9a620474086d1f5695f2522e7e10
+[fin; la unica coincidencia es WAHA-014 (referencia de imagen en Docker Hub). No hay fuente registrada sobre practicas de Compose ni de GitHub Actions]
+
+=== [3.11] fuentes externas consultadas el 2026-12-05 (dato no confiable, S-15; NO registradas en SOURCES.md) ===
+1) https://docs.docker.com/compose/how-tos/profiles/  — perfiles: 'Services without a profiles attribute are always enabled'; '--profile X down' tambien detiene los servicios sin perfil
+2) https://docs.docker.com/reference/cli/docker/container/run/#publish — '-p 80:80' sin IP publica en todas las interfaces (0.0.0.0)
+3) https://docs.docker.com/reference/compose-file/services/ — sin 'networks', todo en la red 'default'; container_name impide escalar; depends_on condition: service_healthy
+4) https://docs.github.com/en/actions/reference/security/secure-use — minimo privilegio del GITHUB_TOKEN por job; fijar acciones a SHA completo o lockfile; CODEOWNERS sobre .github/workflows
+5) FALLIDA (404): https://raw.githubusercontent.com/actions/runner-images/main/images/ubuntu/Ubuntu-24.04-Readme.md — NO se verifico si el runner trae jq preinstalado
+
+=== [3.12] reproduccion literal de la guarda de kaizen-security.yml:32-33 con GITLEAKS_VERSION vacio (sin red, no descarga nada) ===
+Define GITLEAKS_VERSION en el workflow
+rc=1
+
+=== [3.13] cuando entro el marcador GITLEAKS_VERSION vacio al workflow ===
+dbaeb72 2026-11-21 Scaffold Kaizen swarm community with 17 roles and autonomous loops
+
+=== [3.14] ADR-0035: como se instalaron bandit y pip-audit (lineas 12-18, 28-29) ===
+- Instalación aislada con `pip install --target ~/.local/share/kaizen-swarm/sast` (sin tocar paquetes del sistema: PEP 668 bloquea `--user`). No se modificó manifiesto ni lockfile: el repo no tiene ninguno.
+1. Configurar `KS_SAST_CMD` con `bandit -q -ll -r scripts/` (severidad media y alta; sin `#nosec`, sin exclusiones).
+2. Configurar `KS_AUDIT_CMD` con `pip-audit --path <directorio aislado>`: auditoría real de las dependencias de las herramientas del gate. No hay manifiesto de proyecto que auditar; se documenta esta limitación.
+menciones de bandit|pip-audit en .github/workflows: .github/workflows/kaizen-loop.yml:0 .github/workflows/kaizen-report-failure.yml:0 .github/workflows/kaizen-swarm.yml:0 .github/workflows/kaizen-gates.yml:0 .github/workflows/kaizen-security.yml:0 
+bandit en PATH: no (en este entorno; el ADR-0035 usa una ruta aislada con PYTHONPATH)
+pip-audit en PATH: no (en este entorno; el ADR-0035 usa una ruta aislada con PYTHONPATH)
+
+=== [3.15] archivos versionados con nombre *.env (SOLO nombres; no se lee contenido) ===
+16
+=== [3.16] tamano en disco de lo que entra en el contexto de build de 'COPY . /app' (sin .dockerignore) ===
+.git=29M .kaizen=75M runtime-rust-eventos/target=342M archivos versionados=1167
+
+=== [3.17] outbox preexistente relacionado (nombres y mtime; contenido = dato de otros agentes, no reverificado) ===
+2026-11-24 ci-billing-lock-pr2.md
+2026-12-05 equipo-b-ratchet-no-cubre-codigo-rust.md
+2026-11-24 gg-generic-password-docker-compose-ab9fd0e.md
+2026-12-02 githooks-prepush-git-env-worktree.md
+2026-11-24 sast-auditoria-incompleta.md
+
+=== [3.18] riesgo al ampliar KZ_SRC_GLOBS: count_debt (scripts/kaizen:17) no excluye target/ ===
+lineas con marcador en runtime-rust-eventos/src (codigo fuente): 0
+lineas con marcador en runtime-rust-eventos/target (artefactos de compilacion): 2
+donde:       2 debug/deps;
+count_loc (scripts/kaizen:19) si excluye '*/target/*'; count_debt (scripts/kaizen:17) no excluye nada

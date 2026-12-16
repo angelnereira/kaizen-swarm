@@ -106,6 +106,30 @@ Estado: `verified` = fuente oficial consultada; `pending` = requiere verificaci�
 | IFRS / NIIF | IFRS Foundation | https://www.ifrs.org |
 | GDPR | EUR-Lex | https://eur-lex.europa.eu |
 
+## Rust Anything (RA-*) — fuentes tecnicas en pending (pinning v5.3.1 aprobado 2026-12-12, DEC-002)
+
+Nota: El Presidente aprobo el pinning v5.3.1 condicionado a re-verificar digest/tamano el dia de la descarga (release mutable). Estas filas permanecen `pending` hasta esa verificacion con artefacto real (REG-EV-01); no fundan decisiones por si solas.
+
+| ID | Emisor | Documento | URL | retrieved | sha256 | Estado |
+| --- | --- | --- | --- | --- | --- | --- |
+| RA-001 | erkam yaman / Rust Anything (oficial) | Repositorio y README: flujo record/replay/diff/gate, tabla de comandos, seguridad/sandbox, licencia | https://github.com/erkamyaman/rust-anything | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-002 | GitHub (releases oficiales del proyecto) | Pagina de releases (ultima observada al consultar: NO fijada) | https://github.com/erkamyaman/rust-anything/releases | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-003 | GitHub API (oficial) | Metadato de la ultima release al consultar (tag/fecha/assets/digest expuestos; NO fija version) | https://api.github.com/repos/erkamyaman/rust-anything/releases/latest | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-004 | erkam yaman / Rust Anything (oficial) | Licencia MIT (LICENSE-MIT en main; re-verificar en el tag pinneado) | https://raw.githubusercontent.com/erkamyaman/rust-anything/main/LICENSE-MIT | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-005 | rustanything.ai (oficial) | Install: vias oficiales (Cargo/npm/binarios/Homebrew/Scoop/.deb/Nix), plataformas y runtimes por lenguaje | https://rustanything.ai/docs/introduction/install | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-006 | rustanything.ai (oficial) | Languages overview: matriz Verified/Tested; Bash/Shell ausente | https://rustanything.ai/docs/languages/overview | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-007 | rustanything.ai (oficial) | Status (actualizado 2026-12-10): madurez por lenguaje/comando, go/profile, sandbox Linux no ejecutado, obligations | https://rustanything.ai/docs/project/status | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-008 | rustanything.ai (oficial) | MCP tools reference: herramientas CLI/MCP, cuales leen, ejecutan el original o sobrescriben; parametro sandbox | https://rustanything.ai/docs/reference/mcp-tools | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-009 | rustanything.ai (oficial) | Whole apps — Record and replay: app record/app replay para CLI/servidor de cualquier lenguaje, casos trycmd y efectos | https://rustanything.ai/docs/whole-apps/record-replay | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-010 | rustanything.ai (oficial) | Doctor: requisitos (cargo 1.97+, cc, runtimes por lenguaje), exit 1 si falta un requerido | https://rustanything.ai/docs/introduction/doctor | 2026-12-12 | pendiente de verificacion humana | pending |
+| RA-011 | rustanything.ai (oficial) | Set up your agent: alcance de escritura de setup por cliente (OpenCode incluido), .rust-anything.bak, rust-anything mcp stdio | https://rustanything.ai/docs/introduction/agents | 2026-12-12 | pendiente de verificacion humana | pending |
+
+
+**Instalacion verificada 2026-12-14 (DEC-002):** asset v5.3.1 descargado por canal oficial y cotejado en cuarentena (11172860 B; sha256 65ac50b4a4b54017cf87c229e91946745cf5f8a5fedd94775e8b6b249ac3b8cc; SHA256SUMS 778 B / 8e6816fb...3e8; binario instalado sha256 b2c3a2f8553ada910ab569b88f5f1fe28a0795fa2eaf7aef5e2bf9660f56c51a). doctor/selftest en verde con salvedades; canario sandbox: escritura fuera bloqueada, lectura fuera permitida (G5 parcial). RA-* sigue pending hasta dictamen de security (REG-EV-01). Detalle: research/instalacion-rust-anything.md del proyecto kaizen-rust-native-migration.
+
+
+**Registro MCP (2026-12-14):** servidor `rust-anything` registrado en OpenCode global solo con herramientas de lectura (analyze/map/log/cases/obligations/obligations_check); las otras 28 denegadas por permisos. Skill de terceros NO instalada. RA-* sigue pending hasta dictamen de security.
+
 ## Reglas de actualización
 
 1. Una fuente secundaria nunca reemplaza a la oficial; se usa para localizarla.

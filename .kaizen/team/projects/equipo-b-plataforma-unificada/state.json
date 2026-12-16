@@ -1,0 +1,23 @@
+{
+  "slug": "equipo-b-plataforma-unificada",
+  "goal": "Analizar e investigar, sin implementar cambios, la adaptacion del plan 'Plataforma Kaizen unificada' al repo actual: hacia que evoluciona el proyecto, que capacidades ampliar y que decisiones Requiren humano",
+  "kpi": "12/12 roles con hallazgos en research/<rol>.md con comandos reproducibles o source_ids verificados; 100% de afirmaciones del plan contrastadas; 0 cambios de codigo; 1 memorial con kaizen-team verify en verde y escalado humano en seguridad/cumplimiento/dinero",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "systems",
+    "platform-engineer",
+    "security",
+    "cumplimiento-panama",
+    "ai-rag-engineer",
+    "data-expert",
+    "qa",
+    "finops",
+    "dx"
+  ],
+  "stage": "review",
+  "created": "2026-12-05T20:29:25Z",
+  "updated": "2026-12-12T09:57:48Z"
+}

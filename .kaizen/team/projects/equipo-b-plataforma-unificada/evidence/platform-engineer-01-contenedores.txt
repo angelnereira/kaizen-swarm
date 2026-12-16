@@ -1,0 +1,348 @@
+# Evidencia platform-engineer 01 — contenedores actuales (B-05)
+# Generado (UTC): 2026-12-05T20:46:46Z · rama main · HEAD 58256d2
+# Salida real de comandos de solo lectura. Sin secretos ni datos personales.
+# El valor por defecto de observability/docker-compose.yml:23 se ENMASCARA (no se copia).
+# Docker NO fue ejecutado (restriccion de la tarea).
+
+=== [1.1] cat -n docker-compose.yml ===
+     1	# Despliegue LOCAL completo: exporter + Prometheus + Grafana.
+     2	# Imágenes fijadas, sin root, sin secretos en el repo, volúmenes persistentes.
+     3	services:
+     4	  kaizen-exporter:
+     5	    build: .
+     6	    image: kaizen-swarm:local
+     7	    container_name: kaizen-exporter
+     8	    restart: unless-stopped
+     9	    environment:
+    10	      KO_EXPORTER_BIND: "0.0.0.0"
+    11	      KO_EXPORTER_PORT: "9101"
+    12	      KO_MONITOR_SIBLINGS: "0"
+    13	    volumes:
+    14	      - ${KAZEN_REPO_PATH:-.}:/app:ro
+    15	      - ${KAZEN_WORKSPACES_PATH:-$HOME/.local/share/kaizen-swarm/workspaces}:/workspaces:ro
+    16	    ports:
+    17	      - "9101:9101"
+    18	    healthcheck:
+    19	      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9101/health"]
+    20	      interval: 10s
+    21	      timeout: 3s
+    22	      retries: 3
+    23	
+    24	  prometheus:
+    25	    image: prom/prometheus:v3.6.0
+    26	    container_name: kaizen-prometheus
+    27	    restart: unless-stopped
+    28	    volumes:
+    29	      - ./observability/prometheus-container.yml:/etc/prometheus/prometheus.yml:ro
+    30	      - prometheus-data:/prometheus
+    31	    ports:
+    32	      - "9090:9090"
+    33	    depends_on:
+    34	      - kaizen-exporter
+    35	
+    36	  grafana:
+    37	    image: grafana/grafana:12.3.0
+    38	    container_name: kaizen-grafana
+    39	    restart: unless-stopped
+    40	    environment:
+    41	      GF_SECURITY_ADMIN_USER: ${KAZEN_GRAFANA_ADMIN_USER:-kaizen-admin}
+    42	      GF_SECURITY_ADMIN_PASSWORD: ${KAZEN_GRAFANA_ADMIN_PASSWORD:?Debe definir KAZEN_GRAFANA_ADMIN_PASSWORD}
+    43	      GF_USERS_ALLOW_SIGN_UP: "false"
+    44	    volumes:
+    45	      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+    46	      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    47	      - grafana-data:/var/lib/grafana
+    48	    ports:
+    49	      - "3000:3000"
+    50	    depends_on:
+    51	      - prometheus
+    52	
+    53	volumes:
+    54	  prometheus-data:
+    55	  grafana-data:
+
+=== [1.2] cat -n Dockerfile ===
+     1	#kaizen-swarm — imagen local de gobernanza y observabilidad (sin secretos ni credenciales).
+     2	FROM python:3.12.8-slim-bookworm
+     3	
+     4	LABEL org.opencontainers.image.title="kaizen-swarm" \
+     5	      org.opencontainers.image.description="Comunidad de agentes Kaizen - exporter y CLI" \
+     6	      org.opencontainers.image.source="https://github.com/angelnereira/kaizen-swarm"
+     7	
+     8	RUN apt-get update \
+     9	 && apt-get install -y --no-install-recommends bash jq git curl ca-certificates \
+    10	 && rm -rf /var/lib/apt/lists/*
+    11	
+    12	WORKDIR /app
+    13	COPY . /app
+    14	RUN chmod +x scripts/* 2>/dev/null || : #26
+    15	
+    16	#Usuario no root (S-16)
+    17	RUN useradd --uid 10001 --create-home --shell /bin/bash kaizen \
+    18	 && chown -R kaizen:kaizen /app
+    19	USER kaizen
+    20	
+    21	ENV KAZEN_ROOT=/app \
+    22	    PYTHONUNBUFFERED=1
+    23	
+    24	EXPOSE 9101
+    25	
+    26	ENTRYPOINT ["/app/scripts/docker-entrypoint.sh"]
+    27	CMD ["exporter"]
+
+=== [1.3] test -f .dockerignore ===
+NO EXISTE .dockerignore en la raiz
+
+=== [1.4] ls -la observability/ ===
+total 24
+drwxrwxr-x  3 angel-nereira angel-nereira 4096 Nov 22 22:14 .
+drwxrwxr-x 17 angel-nereira angel-nereira 4096 Dec  5 15:30 ..
+-rw-rw-r--  1 angel-nereira angel-nereira 1054 Nov 22 08:44 docker-compose.yml
+drwxrwxr-x  4 angel-nereira angel-nereira 4096 Nov 22 01:35 grafana
+-rw-rw-r--  1 angel-nereira angel-nereira  210 Nov 22 22:14 prometheus-container.yml
+-rw-rw-r--  1 angel-nereira angel-nereira  215 Nov 22 01:36 prometheus.yml
+
+=== [1.5] cat -n observability/docker-compose.yml (valor por defecto enmascarado) ===
+     1	# Observabilidad opcional: Prometheus + Grafana + exporter Kaizen.
+     2	# El exporter corre en el host (127.0.0.1:9101) leyendo archivos del repo;
+     3	# Prometheus lo consulta como host.docker.internal.
+     4	services:
+     5	  prometheus:
+     6	    image: prom/prometheus:v3.6.0
+     7	    container_name: kaizen-prometheus
+     8	    ports:
+     9	      - "9090:9090"
+    10	    volumes:
+    11	      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    12	      - prometheus-data:/prometheus
+    13	    extra_hosts:
+    14	      - "host.docker.internal:host-gateway"
+    15	
+    16	  grafana:
+    17	    image: grafana/grafana:12.3.0
+    18	    container_name: kaizen-grafana
+    19	    ports:
+    20	      - "3000:3000"
+    21	    environment:
+    22	      GF_SECURITY_ADMIN_USER: ${KO_GRAFANA_ADMIN_USER:-kaizen-admin}
+    23	      GF_SECURITY_ADMIN_PASSWORD: ${KO_GRAFANA_ADMIN_PASSWORD:-<ENMASCARADO>}
+    24	      GF_USERS_ALLOW_SIGN_UP: "false"
+    25	    volumes:
+    26	      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    27	      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    28	      - grafana-data:/var/lib/grafana
+    29	    depends_on:
+    30	      - prometheus
+    31	
+    32	volumes:
+    33	  prometheus-data:
+    34	  grafana-data:
+
+=== [1.6] cat -n observability/prometheus-container.yml ===
+     1	global:
+     2	  scrape_interval: 5s
+     3	  evaluation_interval: 5s
+     4	
+     5	scrape_configs:
+     6	  - job_name: kaizen-swarm
+     7	    static_configs:
+     8	      - targets: ["kaizen-exporter:9101"]
+     9	        labels:
+    10	          service: kaizen-swarm
+
+=== [1.7] cat -n observability/prometheus.yml ===
+     1	global:
+     2	  scrape_interval: 5s
+     3	  evaluation_interval: 5s
+     4	
+     5	scrape_configs:
+     6	  - job_name: kaizen-swarm
+     7	    static_configs:
+     8	      - targets: ["host.docker.internal:9101"]
+     9	        labels:
+    10	          service: kaizen-swarm
+
+=== [1.8] sed -n '1,60p' scripts/docker-entrypoint.sh ===
+     1	#!/usr/bin/env bash
+     2	# Entrypoint del contenedor: solo comandos de gobernanza/observabilidad, sin push ni agentes con modelo.
+     3	set -uo pipefail
+     4	cd /app
+     5	case "${1:-exporter}" in
+     6	  exporter)
+     7	    exec python3 scripts/kaizen-exporter.py
+     8	    ;;
+     9	  check)
+    10	    exec scripts/kaizen check
+    11	    ;;
+    12	  org)
+    13	    shift; exec scripts/kaizen-org "$@"
+    14	    ;;
+    15	  knowledge)
+    16	    shift; exec scripts/kaizen-knowledge "$@"
+    17	    ;;
+    18	  shell)
+    19	    exec /bin/bash
+    20	    ;;
+    21	  *)
+    22	    echo "uso: docker run <imagen> [exporter|check|org|knowledge|shell]"
+    23	    exit 2
+    24	    ;;
+    25	esac
+
+=== [1.9] cat -n scripts/kaizen-docker ===
+     1	#!/usr/bin/env bash
+     2	# kaizen-docker: empaqueta y despliega la comunidad en contenedores locales.
+     3	set -uo pipefail
+     4	ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+     5	cd "$ROOT"
+     6	klog() { printf '[kaizen-docker] %s\n' "$*"; }
+     7	preflight() {
+     8	  command -v docker >/dev/null 2>&1 || { klog "docker no instalado"; return 2; }
+     9	  if ! docker info >/dev/null 2>&1; then
+    10	    klog "daemon Docker NO disponible: inicia Docker Desktop y reintenta"
+    11	    mkdir -p .kaizen/loop/outbox
+    12	    cat > .kaizen/loop/outbox/docker-daemon-down.md <<'EOF'
+    13	kind: failure
+    14	title: No se pudo desplegar el stack Docker: daemon no disponible
+    15	fingerprint: docker-daemon-down
+    16	---
+    17	## Qué pasó
+    18	`docker info` falló: "Cannot connect to the Docker daemon". El empaquetado (Dockerfile, compose, entrypoint, Prometheus y Grafana) existe pero no se pudo levantar.
+    19	
+    20	## Impacto
+    21	El stack local (exporter, Prometheus, Grafana) no está corriendo en contenedores. El exporter nativo en :9101 sigue disponible.
+    22	
+    23	## Evidencia
+    24	Salida real de `docker info`; sin secretos.
+    25	
+    26	## Propuesta
+    27	Iniciar Docker Desktop en la máquina y ejecutar `scripts/kaizen-docker up`. No se afirma despliegue (K-10).
+    28	EOF
+    29	    return 1
+    30	  fi
+    31	}
+    32	case "${1:-status}" in
+    33	  preflight) preflight;;
+    34	  build) preflight && docker compose build --pull false && klog "imagen kaizen-swarm:local construida";;
+    35	  up) preflight && docker compose up -d && klog "stack arriba: exporter :9101, Prometheus :9090, Grafana :3000";;
+    36	  down) preflight && docker compose down && klog "stack detenido (volúmenes conservados)";;
+    37	  status) docker compose ps 2>/dev/null || klog "sin stack activo";;
+    38	  logs) docker compose logs --tail 40 "${2:-}" 2>/dev/null || klog "sin logs";;
+    39	  check) bash -n scripts/docker-entrypoint.sh scripts/kaizen-docker && docker compose config -q && klog "configuración Docker válida";;
+    40	  *) echo "uso: kaizen-docker preflight|build|up|down|status|logs|check";;
+    41	esac
+
+=== [1.10] cat -n scripts/kaizen-observability ===
+     1	#!/usr/bin/env bash
+     2	# kaizen-observability: exporter Prometheus + dashboard Grafana para la comunidad.
+     3	set -uo pipefail
+     4	ROOT="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
+     5	[ -f "$ROOT/.kaizen/observability/observability.env" ] && . "$ROOT/.kaizen/observability/observability.env"
+     6	: "${KO_EXPORTER_PORT:=9101}" "${KO_EXPORTER_BIND:=127.0.0.1}" "${KO_GRAFANA_PORT:=3000}"
+     7	S="$ROOT/.kaizen/team/runtime"; mkdir -p "$S"
+     8	klog() { printf '[kaizen-observability] %s\n' "$*"; }
+     9	alive() { [ -f "$S/exporter.pid" ] && kill -0 "$(cat "$S/exporter.pid")" 2>/dev/null; }
+    10	
+    11	cmd_start() {
+    12	  alive && { klog "exporter ya activo (PID $(cat "$S/exporter.pid"))"; return 0; }
+    13	  KAZEN_ROOT="$ROOT" KO_EXPORTER_PORT="$KO_EXPORTER_PORT" KO_EXPORTER_BIND="$KO_EXPORTER_BIND" \
+    14	    nohup python3 "$ROOT/scripts/kaizen-exporter.py" >> "$S/exporter.log" 2>&1 &
+    15	  echo $! > "$S/exporter.pid"
+    16	  klog "exporter en http://$KO_EXPORTER_BIND:$KO_EXPORTER_PORT/metrics"
+    17	}
+    18	
+    19	cmd_stop() {
+    20	  alive && { kill "$(cat "$S/exporter.pid")" 2>/dev/null || :  rm -f "$S/exporter.pid"; klog "exporter detenido"; } \
+    21	    || klog "exporter no activo"
+    22	}
+    23	
+    24	cmd_status() {
+    25	  if alive; then echo "exporter: ACTIVO (PID $(cat "$S/exporter.pid")) http://$KO_EXPORTER_BIND:$KO_EXPORTER_PORT/metrics"; else echo "exporter: inactivo"; fi
+    26	  echo "dashboard: observability/grafana/dashboards/kaizen-swarm.json"
+    27	  echo "stack: docker compose -f observability/docker-compose.yml up -d (Grafana :$KO_GRAFANA_PORT)"
+    28	  echo "series: kaizen_agents_total, kaizen_agent_last_rc, kaizen_team_log_age_seconds, kaizen_outbox_findings, kaizen_eval_score"
+    29	}
+    30	
+    31	cmd_check() {
+    32	  local fail=0
+    33	  for f in scripts/kaizen-exporter.py observability/prometheus.yml observability/docker-compose.yml \
+    34	           observability/grafana/dashboards/kaizen-swarm.json \
+    35	           observability/grafana/provisioning/datasources/prometheus.yml \
+    36	           observability/grafana/provisioning/dashboards/dashboards.yml \
+    37	           .kaizen/observability/observability.env; do
+    38	    [ -f "$ROOT/$f" ] || { printf 'FALLA: falta %s\n' "$f" >&2; fail=1; }
+    39	  done
+    40	  python3 -m py_compile "$ROOT/scripts/kaizen-exporter.py" 2>/dev/null || fail=1
+    41	  jq -e '.panels | length > 0' "$ROOT/observability/grafana/dashboards/kaizen-swarm.json" >/dev/null 2>&1 || fail=1
+    42	  [ $fail = 0 ] || { klog "check: FALLO"; return 1; }
+    43	  klog "check: todo en verde"
+    44	}
+    45	
+    46	cmd_stack() {
+    47	  command -v docker >/dev/null 2>&1 || { klog "docker no disponible"; return 2; }
+    48	  docker compose -f "$ROOT/observability/docker-compose.yml" up -d
+    49	  klog "Grafana en http://localhost:$KO_GRAFANA_PORT (credenciales por defecto en docker-compose.yml)"
+    50	}
+    51	
+    52	case "${1:-status}" in
+    53	  start) cmd_start;; stop) cmd_stop;; status) cmd_status;; check) cmd_check;; stack) cmd_stack;;
+    54	  *) echo "uso: kaizen-observability start|stop|status|check|stack";;
+    55	esac
+
+=== [1.11] atributos de endurecimiento en ambos compose (conteo de lineas coincidentes; 0 = ausente) ===
+profiles       raiz=0 observability=0
+user:          raiz=0 observability=0
+networks:      raiz=0 observability=0
+cap_drop       raiz=0 observability=0
+security_opt   raiz=0 observability=0
+read_only      raiz=0 observability=0
+condition:     raiz=0 observability=0
+healthcheck    raiz=1 observability=0
+
+=== [1.12] puertos publicados (sin IP de host => todas las interfaces) ===
+docker-compose.yml:17:      - "9101:9101"
+docker-compose.yml:32:      - "9090:9090"
+docker-compose.yml:49:      - "3000:3000"
+observability/docker-compose.yml:9:      - "9090:9090"
+observability/docker-compose.yml:14:      - "host.docker.internal:host-gateway"
+observability/docker-compose.yml:20:      - "3000:3000"
+
+=== [1.13] jq '.panels|length' dashboard ===
+15
+
+=== [1.14] ADR-0026 (estado y decision) ===
+# ADR-0026: empaquetado Docker local de la comunidad
+
+Estado: aceptado (empaquetado listo; despliegue bloqueado por daemon)
+Fecha: 2026-11-22
+Aprobado por: Angel Nereira
+
+## Contexto
+El usuario pidió empaquetar y desplegar el proyecto en local con contenedores Docker. El stack anterior (`observability/docker-compose.yml`) solo definía Prometheus y Grafana y dependía de un exporter nativo.
+
+## Decisión
+1. `Dockerfile` con imagen base fijada `python:3.12.8-slim-bookworm` (sin `latest`), usuario no root UID 10001, solo herramientas necesarias (`bash`, `jq`, `git`, `curl`), sin secretos ni credenciales copiadas.
+2. `scripts/docker-entrypoint.sh` expone exclusivamente `exporter|check|org|knowledge|shell`; **no** ejecuta agentes con modelo ni push dentro del contenedor.
+3. `docker-compose.yml` en la raíz orquesta `kaizen-exporter` (:9101), Prometheus (:9090) y Grafana (:3000), con imágenes fijadas, healthcheck, restart y volúmenes persistentes `prometheus-data`/`grafana-data`.
+4. `observability/prometheus-container.yml` apunta a `kaizen-exporter:9101` dentro de la red del compose (el otro archivo apunta al host para modo nativo).
+5. `scripts/kaizen-docker` con `preflight|build|up|down|status|logs|check`. Si el daemon no responde, falla cerrado y documenta en outbox; no afirma despliegue (K-10).
+
+=== [1.15] ADR-0016 punto 5 ===
+5. Bind por defecto `127.0.0.1:9101`: la telemetría no se expone a la red sin decisión explícita (S-6).
+
+=== [1.16] outbox con 'docker' en el nombre ===
+docker-daemon-down.md
+docker-desktop-no-arranca.md
+gg-generic-password-docker-compose-ab9fd0e.md
+grafana-docker-daemon-down.md
+
+=== [1.17] diario/postmortems que mencionan 'kaizen-docker up' ===
+[fin de coincidencias]
+
+=== [1.18] git ls-files runtime-rust-eventos (crate Rust versionado) ===
+runtime-rust-eventos/.gitignore
+runtime-rust-eventos/Cargo.lock
+runtime-rust-eventos/Cargo.toml
+runtime-rust-eventos/README.md
+runtime-rust-eventos/src/main.rs
+lineas .rs: 471

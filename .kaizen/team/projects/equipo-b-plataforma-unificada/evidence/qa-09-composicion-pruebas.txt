@@ -1,0 +1,29 @@
+# QA B-10 — Composicion de las 293 pruebas de tests/run.sh (salida real de qa-01-tests-run.txt)
+# HEAD: 58256d2
+total ok: 293
+
+## por tipo de asercion (etiqueta de salida)
+existe <archivo/directorio>                  105
+sintaxis (bash -n / py_compile)              8
+script <nombre> existe y es ejecutable       8
+docker <archivo> existe                      6
+sala 101/<archivo> existe                    6
+TOTAL de solo presencia/existencia/sintaxis  133
+
+## en el codigo fuente de tests/run.sh: aserciones que solo buscan un texto en un archivo (grep ... && ok)
+lineas: 34
+ejemplos (control de seguridad verificado por presencia de texto, no por comportamiento):
+390:grep -q 'hmac.compare_digest' "$REPO/scripts/kaizen-inbox.py" && ok 'C1 HMAC buzón' || bad 'C1 HMAC buzón'
+391:grep -q 'trust: untrusted' "$REPO/scripts/kaizen-inbox.py" && ok 'C3 confianza del mensaje' || bad 'C3 confianza del mensaje'
+393:grep -q 'KN_CHANNELS:=file' "$REPO/scripts/kaizen-notify" && ok 'C4 egress opt-in' || bad 'C4 egress opt-in'
+394:grep -q -- '-fsS' "$REPO/scripts/kaizen-notify" && ok 'C4 curl -f' || bad 'C4 curl -f'
+395:grep -q 'case "$KN_WHATSAPP_MODE"' "$REPO/scripts/kaizen-whatsapp" && ok 'C5 modo BSP' || bad 'C5 modo BSP'
+397:grep -q 'bsp-cloud-webhook' "$REPO/scripts/kaizen-whatsapp" && ok 'C5 modo cloud' || bad 'C5 modo cloud'
+409:grep -q 'KI_HMAC_SECRET_VAR' "$REPO/scripts/kaizen-inbox" && ok 'HMAC enlazado' || bad 'HMAC enlazado'
+
+## etiquetas que declaran cifras fijas en el texto
+339:( cd "$REPO" && scripts/kaizen-arch check >/dev/null 2>&1 ) && ok 'copiloto 9 agentes' || bad 'copiloto 9 agentes'
+345:( cd "$REPO" && scripts/kaizen-orquesta check >/dev/null 2>&1 ) && ok 'orquestacion 5 agentes' || bad 'orquestacion 5 agentes'
+350:( cd "$REPO" && scripts/kaizen-devcommunity check >/dev/null 2>&1 ) && ok 'comunidad 6 agentes' || bad 'comunidad 6 agentes'
+92:[ "$N" = 91 ] && ok "inventario de 91 agentes" || bad "inventario de 58 agentes ($N)"
+148:[ "$C" = 91 ] && ok "catalogo consistente (91)" || bad "catalogo consistente ($C)"

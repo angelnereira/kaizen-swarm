@@ -1,0 +1,9 @@
+# tramo6-impl R5 dry-run no escribe tasks.json y selecciona assigned
+# sandbox=/tmp/opencode/tramo6-impl.wZ1p1W
+# date_utc=2026-12-11T23:03:30Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+# comando: KR_DRY_RUN=1 timeout 10 scripts/kaizen-runtime work tramo6-test qa
+[kaizen-runtime] [dry-run] work tramo6-test -> qa: t6-r5-assigned
+rc=0 sha_antes=45f650f28b2cebf2bda119be64ff027a798ae36cc6b15a24b2713e85b864890f
+sha_despues=45f650f28b2cebf2bda119be64ff027a798ae36cc6b15a24b2713e85b864890f tareas=1
+VEREDICTO R5: PASS (hash identico, 1 tarea, anuncia la assigned, sin importar outbox)

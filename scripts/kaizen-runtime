@@ -8,6 +8,8 @@ ROOT="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
 [ -f "$ROOT/.kaizen/finops/tokens.env" ] && . "$ROOT/.kaizen/finops/tokens.env"
 : "${KR_AGENT_CMD:=opencode}" "${KR_INTERVAL_SEC:=900}" "${KR_MAX_RUNS_PER_DAY:=24}"
 : "${KR_TIMEOUT_SEC:=900}" "${KR_DRY_RUN:=0}" "${KR_PAUSE_FILE:=.kaizen/loop/PAUSE}" "${KR_MAX_DEPTH:=3}" "${KR_MAX_TEAMS_PARALLEL:=6}"
+# Tramo 6 (R3/A-4): reintentos acotados por tarea y backoff exponencial acotado.
+: "${KR_MAX_ATTEMPTS_PER_TASK:=3}" "${KR_RETRY_BASE_SEC:=5}" "${KR_RETRY_MAX_SEC:=300}"
 # Piso de timeout: un timeout artificial bajo (<300s) causó rc=124 con Hy4 sano.
 [ "$KR_TIMEOUT_SEC" -ge 300 ] 2>/dev/null || KR_TIMEOUT_SEC=300
 : "${KR_STATE_DIR:=.kaizen/team/runtime}" "${KR_TEAMS_FILE:=.kaizen/team/teams.json}"
@@ -76,7 +78,7 @@ $instruction"
       fi
       command -v "$KR_AGENT_CMD" >/dev/null 2>&1 || { echo "AGENTE_NO_DISPONIBLE $KR_AGENT_CMD"; rc=1; break; }
       local fmt_args=(); [ "${KT_TOKEN_CAPTURE:-0}" = 1 ] && fmt_args=(--format json)
-      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$member" "${session_args[@]}" "${model_args[@]}" "${fmt_args[@]}" --archived "$prompt" >> "$log" 2>&1 || rc=$?
+      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$member" "${session_args[@]}" "${model_args[@]}" "${fmt_args[@]}" --archived "$prompt" 7>&- >> "$log" 2>&1 || rc=$?
       if [ "${KT_TOKEN_CAPTURE:-0}" = 1 ] && [ -x "$ROOT/scripts/kaizen-tokens" ]; then
         local usage; usage="$(grep -o '{.*}' "$log" 2>/dev/null | tail -1)"
         local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
@@ -108,6 +110,14 @@ cmd_up() {
   local rot=0 teams=() t
   while IFS= read -r t; do teams+=("$t"); done < <(team_names)
   [ ${#teams[@]} -gt 0 ] || { kfail "no hay equipos definidos"; return 2; }
+  # Tramo 6 (R4/A-1): un solo daemon. El lock se pide ANTES de escribir pid,
+  # asi la segunda instancia sale sin sobrescribir el pidfile de la primera.
+  mkdir -p "$S/locks"
+  exec 7>"$S/locks/runtime.lock"
+  if ! flock -n 7; then
+    klog "job.duplicate_rejected runtime ya en curso (pid=$(cat "$S/pid" 2>/dev/null || echo desconocido))"
+    return 1
+  fi
   echo $$ > "$S/pid"
   klog "runtime iniciado (PID $$), equipos: ${teams[*]}"
   trap 'rm -f "$S/pid"; klog "runtime detenido"; exit 0' INT TERM
@@ -145,12 +155,29 @@ cmd_work() {
   local team="${1:?uso: work <equipo>}" only_agent="${2:-}"
   local project="$ROOT/.kaizen/team/projects/$team"
   local tasks="$project/tasks.json"
+  local max_attempts="${KR_MAX_ATTEMPTS_PER_TASK:-3}" retry_base="${KR_RETRY_BASE_SEC:-5}" retry_max="${KR_RETRY_MAX_SEC:-300}"
+  case "$max_attempts" in ''|*[!0-9]*) max_attempts=3;; esac
+  case "$retry_base" in ''|*[!0-9]*) retry_base=5;; esac
+  case "$retry_max" in ''|*[!0-9]*) retry_max=300;; esac
+  [ "$max_attempts" -ge 1 ] || max_attempts=1
   if paused; then klog "PAUSA activa: no se trabaja"; return 0; fi
   team_names | grep -qx "$team" || { kfail "equipo desconocido: $team"; return 2; }
-  mkdir -p "$project"
+  # Tramo 6 (R5): dry-run sin escritura: ni mkdir, ni alta en tasks.json,
+  # ni importacion desde el outbox, ni work-<equipo>.json. Solo lee y anuncia.
+  if dry; then
+    if [ -f "$tasks" ]; then
+      local dry_next; dry_next="$(jq -r '([.[]|select(.status=="pending" or .status=="assigned" or .status=="ready")] + [.[]|select(.status=="awaiting_verification")])[0].task // empty' "$tasks" 2>/dev/null)"
+      if [ -n "$dry_next" ]; then klog "[dry-run] work $team -> ${only_agent:-<rotacion>}: $dry_next"; else klog "[dry-run] work $team: sin tareas trabajables"; fi
+    else
+      klog "[dry-run] work $team: sin tasks.json (no se crea)"
+    fi
+    return 0
+  fi
+  mkdir -p "$project" "$S/locks" "$project/evidence"
   [ -f "$tasks" ] || printf '[]\n' > "$tasks"
-  # Si no hay tareas pendientes, el equipo las propone desde el outbox (proactividad).
-  local pending; pending="$(jq -r '[.[]|select(.status=="pending")]|length' "$tasks" 2>/dev/null || echo 0)"
+  # Si no hay tareas trabajables, el equipo las propone desde el outbox (proactividad).
+  # Tramo 6 (R5): trabajables = pending|assigned|ready (kaizen-team assign escribe assigned).
+  local pending; pending="$(jq -r '[.[]|select(.status=="pending" or .status=="assigned" or .status=="ready" or .status=="awaiting_verification")]|length' "$tasks" 2>/dev/null || echo 0)"
   if [ "$pending" = 0 ]; then
     local f t n=0
     for f in "$ROOT/.kaizen/loop/outbox"/*.md; do
@@ -169,29 +196,85 @@ cmd_work() {
   local psession; psession="$(presidente_session)"
   [ -n "$psession" ] && session_args=(--session "$psession")
   [ -n "$only_agent" ] && members=("$only_agent")
-  local idx=0 done_n=0 max=$(( ${KT_MAX_TASKS_PER_AGENT:-3} * ${#members[@]} ))
+  local idx=0 done_n=0 awaiting_n=0 attempts_n=0 max=$(( ${KT_MAX_TASKS_PER_AGENT:-3} * ${#members[@]} ))
+  local max_attempts_total=$(( max_attempts * max ))
   local task owner next
-  while [ $done_n -lt "$max" ]; do
-    next="$(jq -r '[.[]|select(.status=="pending")][0].task // empty' "$tasks" 2>/dev/null)"
+  while [ $done_n -lt "$max" ] && [ $attempts_n -lt "$max_attempts_total" ]; do
+    if paused; then klog "PAUSA activa: se detiene work"; break; fi
+    next="$(jq -r '([.[]|select(.status=="pending" or .status=="assigned" or .status=="ready")] + [.[]|select(.status=="awaiting_verification")])[0].task // empty' "$tasks" 2>/dev/null)"
     [ -n "$next" ] || break
+    local cur_status cur_owner
+    cur_status="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.status' "$tasks" | head -1)"
+    cur_owner="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.owner // empty' "$tasks" | head -1)"
+    # Fase 2 (R2/A-3): done solo con evidence_ref no vacia verificada por otro rol.
+    if [ "$cur_status" = "awaiting_verification" ]; then
+      local ev_ref verified_by
+      ev_ref="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.evidence_ref // empty' "$tasks" | head -1)"
+      verified_by="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.verified_by // empty' "$tasks" | head -1)"
+      if [ -n "$ev_ref" ] && [ -n "$verified_by" ] && [ "$verified_by" != "$cur_owner" ] && [ -s "$ROOT/$ev_ref" ]; then
+        jq --arg t "$next" --arg n "$(date -u +%FT%TZ)" '(.[]|select(.task==$t and .status=="awaiting_verification")) |= . + {status:"done",finished:$n}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+        klog "tarea cerrada con evidencia verificada: $next (evidence_ref=$ev_ref verified_by=$verified_by)"
+        done_n=$((done_n + 1)); idx=$((idx + 1)); continue
+      fi
+      klog "awaiting_verification tarea=$next: falta evidence_ref verificada por otro rol (owner=$cur_owner verified_by=${verified_by:-<sin verificar>}); no se cierra ni se re-ejecuta"
+      break
+    fi
     owner="${members[$((idx % ${#members[@]}))]}"
     local prompt="Eres $owner del equipo $team (El Presidente: .kaizen/team/OWNER.md). Objetivo: $goal. KPI: $kpi. Tarea: $next. Lee .kaizen/RULES.md y tu definición .kaizen/org/prompts/$owner.md. Entrega UNA respuesta concreta con evidencia/source_ids y un handoff corto con ack. No hagas commit, push ni PR (orquestador). No leas credenciales. Termina en menos de 5 minutos."
-    if dry; then klog "[dry-run] work $team -> $owner: $next"; break; else
-      local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
-      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" >> "$wlog" 2>&1 || trc=$?
-      local usage; usage="$(grep -o '{.*}' "$wlog" 2>/dev/null | tail -1)"
-      local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
-      tout="$(printf '%s' "$usage" | jq -r '.usage.output_tokens // .output_tokens // 0' 2>/dev/null || echo 0)"
-      tcost="$(printf '%s' "$usage" | jq -r '.usage.total_cost_usd // .total_cost_usd // 0' 2>/dev/null || echo 0)"
-      [ -x "$ROOT/scripts/kaizen-tokens" ] && "$ROOT/scripts/kaizen-tokens" record --agent "$owner" --task "$next" --input "$tin" --output "$tout" --cost "$tcost" --model "${tmodel:-defecto}" >/dev/null 2>&1 || : #21
-      echo "agente=$owner tarea=$next rc=$trc"
-      [ "$trc" != 0 ] && { klog "tarea $next con incidencia rc=$trc: no se cierra"; continue; }
+    local phash; phash="$(printf '%s\n%s' "$owner" "$prompt" | sha256sum | cut -d' ' -f1)"
+    local ev_path=".kaizen/team/projects/$team/evidence/$owner-${phash:0:12}.md"
+    prompt="$prompt Escribe tu entregable de evidencia en $ev_path (crea el directorio si falta) y NO cierres la tarea: runtime solo pasa a done con evidence_ref verificada por otro rol."
+    # Tramo 6 (R1/A-1): exclusion por (agente, hash de prompt), antes de invocar al agente.
+    exec 8>"$S/locks/job-$owner-$phash.lock"
+    if ! flock -n 8; then klog "job.duplicate_rejected agente=$owner prompt_hash=$phash tarea=$next"; exec 8>&-; break; fi
+    # Reclamo: attempts persistente + prompt_hash; se borra toda verificacion anterior.
+    jq --arg t "$next" --arg o "$owner" --arg h "$phash" '(.[]|select(.task==$t and (.status=="pending" or .status=="assigned" or .status=="ready"))) |= (. + {owner:$o,prompt_hash:$h,attempts:((.attempts//0)+1)} | del(.verified_by, .verified_at))' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+    local claimed; claimed="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.prompt_hash // empty' "$tasks" | head -1)"
+    if [ "$claimed" != "$phash" ]; then klog "job.duplicate_rejected (reclamo perdido) agente=$owner tarea=$next"; exec 8>&-; break; fi
+    attempts_n=$((attempts_n + 1))
+    local att_now; att_now="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.attempts // 0' "$tasks" | head -1)"
+    local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
+    KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" 7>&- >> "$wlog" 2>&1 || trc=$?
+    local usage; usage="$(grep -o '{.*}' "$wlog" 2>/dev/null | tail -1)"
+    local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
+    tout="$(printf '%s' "$usage" | jq -r '.usage.output_tokens // .output_tokens // 0' 2>/dev/null || echo 0)"
+    tcost="$(printf '%s' "$usage" | jq -r '.usage.total_cost_usd // .total_cost_usd // 0' 2>/dev/null || echo 0)"
+    [ -x "$ROOT/scripts/kaizen-tokens" ] && "$ROOT/scripts/kaizen-tokens" record --agent "$owner" --task "$next" --input "$tin" --output "$tout" --cost "$tcost" --model "${tmodel:-defecto}" >/dev/null 2>&1 || : #21
+    echo "agente=$owner tarea=$next rc=$trc"
+    # Tramo 6 (R3/A-4): reintentos con tope y backoff; al llegar al tope, failed.
+    if [ "$trc" != 0 ]; then
+      if [ "$att_now" -ge "$max_attempts" ]; then
+        jq --arg t "$next" --arg r "$trc" --arg n "$(date -u +%FT%TZ)" '(.[]|select(.task==$t)) |= . + {status:"failed",last_rc:($r|tonumber),failed_at:$n}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+        klog "job.failed tarea=$next rc=$trc intentos=$att_now/$max_attempts: no se reintenta"
+        idx=$((idx + 1))
+      else
+        local delay=$(( retry_base * (1 << (att_now - 1)) )); [ "$delay" -gt "$retry_max" ] && delay="$retry_max"
+        klog "tarea $next con incidencia rc=$trc: reintento $att_now/$max_attempts en ${delay}s"
+        [ "$delay" -gt 0 ] && sleep "$delay"
+      fi
+      exec 8>&-; continue
     fi
-    jq --arg t "$next" --arg o "$owner" '(.[]|select(.task==$t and .status=="pending")) |= . + {owner:$o,status:"done",finished:"'$(date -u +%FT%TZ)'"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
-    done_n=$((done_n + 1)); idx=$((idx + 1))
+    # rc=0 NO cierra: exige archivo de evidencia no vacio (evidence_ref preset o la ruta del prompt).
+    local preset_ev ev_use
+    preset_ev="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.evidence_ref // empty' "$tasks" | head -1)"
+    ev_use="${preset_ev:-$ev_path}"
+    if [ -s "$ROOT/$ev_use" ]; then
+      jq --arg t "$next" --arg o "$owner" --arg e "$ev_use" '(.[]|select(.task==$t)) |= . + {status:"awaiting_verification",evidence_ref:$e,produced_by:$o,last_rc:0}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+      klog "evidence_ref registrada tarea=$next -> awaiting_verification (evidence_ref=$ev_use produced_by=$owner); done exige verificacion de otro rol"
+      awaiting_n=$((awaiting_n + 1)); idx=$((idx + 1))
+    elif [ "$att_now" -ge "$max_attempts" ]; then
+      jq --arg t "$next" --arg n "$(date -u +%FT%TZ)" '(.[]|select(.task==$t)) |= . + {status:"failed",last_rc:0,failed_at:$n,failure_reason:"missing_evidence"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+      klog "job.failed tarea=$next rc=0 sin evidencia (evidence_ref=$ev_use vacia/ausente) intentos=$att_now/$max_attempts"
+      idx=$((idx + 1))
+    else
+      local delay2=$(( retry_base * (1 << (att_now - 1)) )); [ "$delay2" -gt "$retry_max" ] && delay2="$retry_max"
+      klog "evidence_missing tarea=$next rc=0 sin evidencia en $ev_use: reintento $att_now/$max_attempts en ${delay2}s; no se cierra"
+      [ "$delay2" -gt 0 ] && sleep "$delay2"
+    fi
+    exec 8>&-
   done
   printf '%s work team=%s tareas=%s\n' "$(date -u +%FT%TZ)" "$team" "$done_n" > "$S/work-$team.json"
-  klog "trabajo continuo $team: $done_n tarea(s) cerradas"
+  klog "trabajo continuo $team: $done_n tarea(s) cerradas, $awaiting_n en awaiting_verification"
 }
 
 cmd_deploy() {

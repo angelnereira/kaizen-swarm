@@ -298,7 +298,7 @@ Credenciales locales por defecto (sobrescribibles; **no usar fuera de localhost*
 
 ## Comunidad de desarrollo y automejora
 
-Seis agentes trabajan en el repositorio como comunidad: `maintainer-proactivo` detecta mejoras con evidencia, `issue-reporter` redacta borradores, `pr-builder` prepara PRs en ramas `kaizen/*`, `consensus-facilitator` modera 2 turnos con memorial, `retador-decisiones` exige contraejemplos y `self-improvement` convierte lecciones en mejoras con ratchet. `kaizen-devcommunity propose|issue|comment|pr|consensus|retro|check` es dry-run por defecto; ningún agente aprueba ni hace push a `main` (ADR-0035).
+Seis agentes trabajan en el repositorio como comunidad: `maintainer-proactivo` detecta mejoras con evidencia, `issue-reporter` redacta borradores, `pr-builder` prepara descriptores de PR que publica el orquestador, `consensus-facilitator` modera 2 turnos con memorial, `retador-decisiones` exige contraejemplos y `self-improvement` convierte lecciones en mejoras con ratchet. `kaizen-devcommunity propose|issue|comment|pr|consensus|retro|check` es dry-run por defecto; ningún agente aprueba ni hace push a `main` (ADR-0035).
 
 ## Orquestación dinámica y jerarquía por tarea
 

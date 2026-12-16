@@ -1,0 +1,161 @@
+# tramo6-01 — verificacion estatica read-only de scripts/kaizen-runtime
+# fecha UTC: 2026-12-11T14:31:00Z  receptor: qa EQUIPO B tramo6
+## git
+kaizen/equipo-b-f0-08-gates
+d7e472cd106b876e37a8742035be1ba5d144b859
+d7e472c Verificar la integridad de los lotes y exigir entregables en los gates (F2-04, F0-03, F0-06)
+## flock en todo el archivo (conteo y lineas)
+49:  flock -n 9 || { klog "ya hay un ciclo de $team en curso: se omite (anti-recursividad)"; return 0; }
+conteo_flock=1
+## hitos por linea
+48:  exec 9>"$S/ciclo-$team.lock"
+111:  echo $$ > "$S/pid"
+(sin coincidencias evidence_ref/verified_by si no se lista)
+153:  local pending; pending="$(jq -r '[.[]|select(.status=="pending")]|length' "$tasks" 2>/dev/null || echo 0)"
+159:      jq --arg t "$t" '. + [{task:$t,owner:"?",status:"pending",source:"outbox"}]' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+175:    next="$(jq -r '[.[]|select(.status=="pending")][0].task // empty' "$tasks" 2>/dev/null)"
+188:      [ "$trc" != 0 ] && { klog "tarea $next con incidencia rc=$trc: no se cierra"; continue; }
+190:    jq --arg t "$next" --arg o "$owner" '(.[]|select(.task==$t and .status=="pending")) |= . + {owner:$o,status:"done",finished:"'$(date -u +%FT%TZ)'"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+## extractos nl
+    42	cmd_once() {
+    43	  local team="$1" goal kpi tmodel member prompt rc=0 n=0 log
+    44	  local -a model_args=() session_args=()
+    45	  local psession; psession="$(presidente_session)"
+    46	  [ -n "$psession" ] && session_args=(--session "$psession")
+    47	  # Un ciclo por equipo: permite equipos en paralelo sin repetir el mismo equipo.
+    48	  exec 9>"$S/ciclo-$team.lock"
+    49	  flock -n 9 || { klog "ya hay un ciclo de $team en curso: se omite (anti-recursividad)"; return 0; }
+    50	  if paused; then klog "PAUSA activa: no se ejecuta"; return 0; fi
+    51	  budget_ok || return 0
+    52	  team_names | grep -qx "$team" || { kfail "equipo desconocido: $team"; return 2; }
+   107	cmd_up() {
+   108	  local rot=0 teams=() t
+   109	  while IFS= read -r t; do teams+=("$t"); done < <(team_names)
+   110	  [ ${#teams[@]} -gt 0 ] || { kfail "no hay equipos definidos"; return 2; }
+   111	  echo $$ > "$S/pid"
+   112	  klog "runtime iniciado (PID $$), equipos: ${teams[*]}"
+   113	  trap 'rm -f "$S/pid"; klog "runtime detenido"; exit 0' INT TERM
+   114	  while true; do
+   115	    local inbox; inbox="$(first_inbox_file)"
+   116	    local req_team req_agent
+   117	    if [ -n "$inbox" ]; then
+   118	      req_team="$(inbox_field "$inbox" team)"; [ -n "$req_team" ] || req_team="equipo-central"
+   119	      # Por defecto se levanta la escuadra completa; solo [single-agent] usa un agente.
+   120	      if single_agent_requested "$inbox"; then
+   121	        req_agent="$(inbox_field "$inbox" agent)"; [ -n "$req_agent" ] || req_agent="facilitador-equipo"
+   122	        mark_inbox_processed "$inbox"
+   123	        cmd_work "$req_team" "$req_agent" || klog "ciclo single-agent $req_agent con incidencia; continúa"
+   124	      else
+   125	        mark_inbox_processed "$inbox"
+   126	        cmd_once "$req_team" || klog "ciclo $req_team con incidencia; se reporta y continúa"
+   127	      fi
+   128	    else
+   129	      # Sin instruccion explicita tambien se activa un equipo de forma proactiva.
+   130	      t="${teams[$((rot % ${#teams[@]}))]}"
+   131	      cmd_once "$t" || klog "ciclo $t con incidencia; se reporta y continúa"
+   132	      rot=$((rot + 1))
+   133	    fi
+   134	    sleep "$KR_INTERVAL_SEC"
+   135	  done
+   136	}
+   137	
+   138	cmd_down() {
+   139	  [ -f "$S/pid" ] || { klog "runtime no está corriendo"; return 0; }
+   140	  kill "$(cat "$S/pid")" 2>/dev/null || klog "no se pudo detener el PID"
+   141	  rm -f "$S/pid"; klog "runtime detenido"
+   142	}
+   144	cmd_work() {
+   145	  local team="${1:?uso: work <equipo>}" only_agent="${2:-}"
+   146	  local project="$ROOT/.kaizen/team/projects/$team"
+   147	  local tasks="$project/tasks.json"
+   148	  if paused; then klog "PAUSA activa: no se trabaja"; return 0; fi
+   149	  team_names | grep -qx "$team" || { kfail "equipo desconocido: $team"; return 2; }
+   150	  mkdir -p "$project"
+   151	  [ -f "$tasks" ] || printf '[]\n' > "$tasks"
+   152	  # Si no hay tareas pendientes, el equipo las propone desde el outbox (proactividad).
+   153	  local pending; pending="$(jq -r '[.[]|select(.status=="pending")]|length' "$tasks" 2>/dev/null || echo 0)"
+   154	  if [ "$pending" = 0 ]; then
+   155	    local f t n=0
+   156	    for f in "$ROOT/.kaizen/loop/outbox"/*.md; do
+   157	      [ -f "$f" ] || continue
+   158	      t="$(sed -n 's/^title: //p' "$f" | head -1)"; [ -n "$t" ] || continue
+   159	      jq --arg t "$t" '. + [{task:$t,owner:"?",status:"pending",source:"outbox"}]' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+   160	      n=$((n + 1)); [ $n -ge "${KT_MAX_TASKS_PER_AGENT:-3}" ] && break
+   161	    done
+   162	    klog "tareas propuestas desde outbox: $n"
+   163	  fi
+   164	  local -a members=(); local m
+   165	  while IFS= read -r m; do members+=("$m"); done < <(team_members "$team")
+   166	  local goal kpi tmodel; goal="$(team_field "$team" goal)"; kpi="$(team_field "$team" kpi)"; tmodel="$(team_field "$team" model)"
+   167	  local -a model_args=() session_args=()
+   168	  [ -n "$tmodel" ] && model_args=(--model "$tmodel")
+   169	  local psession; psession="$(presidente_session)"
+   170	  [ -n "$psession" ] && session_args=(--session "$psession")
+   171	  [ -n "$only_agent" ] && members=("$only_agent")
+   172	  local idx=0 done_n=0 max=$(( ${KT_MAX_TASKS_PER_AGENT:-3} * ${#members[@]} ))
+   173	  local task owner next
+   174	  while [ $done_n -lt "$max" ]; do
+   175	    next="$(jq -r '[.[]|select(.status=="pending")][0].task // empty' "$tasks" 2>/dev/null)"
+   176	    [ -n "$next" ] || break
+   177	    owner="${members[$((idx % ${#members[@]}))]}"
+   178	    local prompt="Eres $owner del equipo $team (El Presidente: .kaizen/team/OWNER.md). Objetivo: $goal. KPI: $kpi. Tarea: $next. Lee .kaizen/RULES.md y tu definición .kaizen/org/prompts/$owner.md. Entrega UNA respuesta concreta con evidencia/source_ids y un handoff corto con ack. No hagas commit, push ni PR (orquestador). No leas credenciales. Termina en menos de 5 minutos."
+   179	    if dry; then klog "[dry-run] work $team -> $owner: $next"; break; else
+   180	      local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
+   181	      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" >> "$wlog" 2>&1 || trc=$?
+   182	      local usage; usage="$(grep -o '{.*}' "$wlog" 2>/dev/null | tail -1)"
+   183	      local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
+   184	      tout="$(printf '%s' "$usage" | jq -r '.usage.output_tokens // .output_tokens // 0' 2>/dev/null || echo 0)"
+   185	      tcost="$(printf '%s' "$usage" | jq -r '.usage.total_cost_usd // .total_cost_usd // 0' 2>/dev/null || echo 0)"
+   186	      [ -x "$ROOT/scripts/kaizen-tokens" ] && "$ROOT/scripts/kaizen-tokens" record --agent "$owner" --task "$next" --input "$tin" --output "$tout" --cost "$tcost" --model "${tmodel:-defecto}" >/dev/null 2>&1 || : #21
+   187	      echo "agente=$owner tarea=$next rc=$trc"
+   188	      [ "$trc" != 0 ] && { klog "tarea $next con incidencia rc=$trc: no se cierra"; continue; }
+   189	    fi
+   190	    jq --arg t "$next" --arg o "$owner" '(.[]|select(.task==$t and .status=="pending")) |= . + {owner:$o,status:"done",finished:"'$(date -u +%FT%TZ)'"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+   191	    done_n=$((done_n + 1)); idx=$((idx + 1))
+   192	  done
+   193	  printf '%s work team=%s tareas=%s\n' "$(date -u +%FT%TZ)" "$team" "$done_n" > "$S/work-$team.json"
+   194	  klog "trabajo continuo $team: $done_n tarea(s) cerradas"
+   195	}
+## hashes de funciones (mismo metodo awk que repro.sh)
+cmd_work: ba2e8f90bfa41b29 (52 lineas)
+cmd_up: 30503d1a7e0ca67f (30 lineas)
+cmd_down: f1af2ce2ad416ec7 (5 lineas)
+## herramientas
+/usr/bin/flock
+/usr/bin/sha256sum
+/usr/bin/timeout
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+## lote F0-08 (sin record_sha256)
+{
+  "id": "equipo-b-f0-08",
+  "estado": "active",
+  "emitido": "2026-12-06T01:57:38Z",
+  "expira": "2026-12-13T01:57:38Z",
+  "alcance": [
+    "git checkout -b kaizen/",
+    "git add ",
+    "git commit",
+    "scripts/kaizen check",
+    "bash tests/run.sh",
+    "scripts/kaizen-vault",
+    "scripts/kaizen-team ",
+    "scripts/kaizen-learn"
+  ]
+}
+## kaizen-team: assigned + gate evidence_ref (tramo 3, HEAD)
+70:     '. + [{task:$t,owner:$a,due:$due,status:"assigned",created:$now}]' "$d/tasks.json" > "$d/tasks.tmp" && mv "$d/tasks.tmp" "$d/tasks.json"
+181:      local not_done no_evidence
+183:      no_evidence="$(jq '[.[] | select(.status == "done" and ((.evidence_ref // "") | ltrimstr(" ") | length == 0))] | length' "$d/tasks.json" 2>/dev/null || echo 0)"
+185:      [ "$no_evidence" = 0 ] || { kfail "execute->review: hay $no_evidence tarea(s) done sin evidence_ref"; return 1; }
+## estados en tasks.json de todos los proyectos (conteo)
+     63 assigned
+     77 done
+      8 pending
+      3 ready
+## tests/run.sh: clon y punto de insercion actual
+27:TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+28:git clone -q --local --no-hardlinks "$ROOT" "$TMP/repo" || { bad "clon de prueba"; exit 1; }
+236:( cd "$REPO" && scripts/kaizen-runtime check >/dev/null 2>&1 ) && ok "runtime check" || bad "runtime check"
+330:( cd "$REPO" && KR_DRY_RUN=1 scripts/kaizen-runtime work equipo-central >/dev/null 2>&1 ) && ok "work continuo" || bad "work continuo"
+## sin escritura: estado git antes/después solo lectura (no commit)
+(vacio = sin cambios en rutas protegidas por este frente)

@@ -1,0 +1,144 @@
+{
+  "id": "H-179650258039694",
+  "from": "facilitador-equipo",
+  "to": "facilitador-equipo",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-01-coordinacion-y-sintesis",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:44Z"
+}
+{
+  "id": "H-1796502580423721",
+  "from": "facilitador-equipo",
+  "to": "verificador-evidencias",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-02-verificar-evidencia-y-cifras",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:42Z"
+}
+{
+  "id": "H-1796502580450706",
+  "from": "facilitador-equipo",
+  "to": "architect",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-03-arquitectura-target-y-ADR",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:43Z"
+}
+{
+  "id": "H-1796502580479581",
+  "from": "facilitador-equipo",
+  "to": "systems",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-04-runtime-persistente-y-eventos",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:44Z"
+}
+{
+  "id": "H-179650258050829",
+  "from": "facilitador-equipo",
+  "to": "platform-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-05-compose-ci-gates-y-reversibilidad",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:44Z"
+}
+{
+  "id": "H-1796502580535802",
+  "from": "facilitador-equipo",
+  "to": "security",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-06-control-plane-y-seguridad",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:43Z"
+}
+{
+  "id": "H-1796502580564023",
+  "from": "facilitador-equipo",
+  "to": "cumplimiento-panama",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-07-normativa-panama-y-humano",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:43Z"
+}
+{
+  "id": "H-1796502580592561",
+  "from": "facilitador-equipo",
+  "to": "ai-rag-engineer",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-08-knowledge-fabric-y-rag",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:44Z"
+}
+{
+  "id": "H-179650258062075",
+  "from": "facilitador-equipo",
+  "to": "data-expert",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-09-datos-tenant-memorias-grafo",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:45Z"
+}
+{
+  "id": "H-1796502580647621",
+  "from": "facilitador-equipo",
+  "to": "qa",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-10-suites-de-contrato-y-ratchet",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:44Z"
+}
+{
+  "id": "H-1796502580676763",
+  "from": "facilitador-equipo",
+  "to": "finops",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-11-coste-fases-y-saas",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:43Z"
+}
+{
+  "id": "H-1796502580704338",
+  "from": "facilitador-equipo",
+  "to": "dx",
+  "channel": "direct",
+  "intent": "handoff",
+  "task": "B-12-amplificacion-de-capacidades",
+  "expects_ack": true,
+  "status": "ack",
+  "created": "2026-12-05T20:29:40Z",
+  "acked_at": "2026-12-05T20:30:45Z"
+}

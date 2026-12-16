@@ -1,0 +1,33 @@
+# QA B-10 — Ratchets: que cubren hoy (salidas reales)
+# HEAD: 58256d2
+
+## A. ratchet de agentes (scripts/kaizen-eval): cobertura
+# comando: python3 scripts/kaizen-eval check | grep -v ' 100$'
+[OK ] auditor-riesgos                     70  falla: colaboracion, recursion, seguridad
+[OK ] data-protection-specialist          80  falla: autonomia, recursion
+[OK ] legal-corporativo                   70  falla: colaboracion, recursion, seguridad
+
+agentes=91 promedio=99.1 minimo=70 bajo_minimo=0
+# agentes en la linea base (.kaizen/evals/baseline.json): 45 de agentes=91
+# estan esos 3 agentes en la linea base?: ]=false ]=false ]=false 
+# comando: python3 scripts/kaizen-eval ratchet
+ratchet OK: promedio 100.0 -> 100.0, sin regresiones
+# rc=0
+
+## B. ratchet de calidad (scripts/kaizen check --only ratchet): que mide
+# comando: ./scripts/kaizen check --only ratchet
+ok: deuda 0 <= 0
+ok: kaizen check: todo en verde
+# rc=0
+# KZ_SRC_GLOBS efectivo (.kaizen/config.env): 12:KZ_SRC_GLOBS="scripts tests"
+# KZ_COVERAGE_CMD: 6:KZ_COVERAGE_CMD=""   KZ_WARNINGS_CMD: 7:KZ_WARNINGS_CMD=""
+# baseline.json: {  "updated": "2026-11-21T00:00:00Z",  "debt_max": 0}
+# directorios fuera del trinquete que el plan quiere crear: crates workers schemas deploy 
+
+## C. guardia anti-recursion de tests/run.sh: la suite 'pasa' sin ejecutar nada si KSW_TESTING=1
+# comando: KSW_TESTING=1 bash tests/run.sh; echo rc=$?
+# rc=0 (sin ninguna linea de salida: 0 pruebas ejecutadas, exito)
+
+## D. metricas de decision y de calidad registradas
+# .kaizen/evals/metrics.jsonl existe: no
+# docs/kaizen/data/metrics.jsonl: 0 lineas; ultima: 

@@ -825,6 +825,50 @@
     "triggers": "[issue.label:swarm:ready, knowledge.updated:*, schedule:weekly]"
   },
   {
+    "id": "rust-contract-engineer",
+    "name": "Ingeniero de Contratos para Migración Rust",
+    "department": "tecnologia",
+    "version": 1,
+    "status": "active",
+    "proactivity": "medium",
+    "autonomy": "propose",
+    "veto": "none",
+    "triggers": "[issue.label:migracion-rust:contrato, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly]"
+  },
+  {
+    "id": "rust-migration-architect",
+    "name": "Arquitecto de Migración Rust",
+    "department": "tecnologia",
+    "version": 1,
+    "status": "active",
+    "proactivity": "medium",
+    "autonomy": "propose",
+    "veto": "none",
+    "triggers": "[issue.label:migracion-rust:plan, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly]"
+  },
+  {
+    "id": "rust-porting-engineer",
+    "name": "Ingeniero de Port a Rust",
+    "department": "tecnologia",
+    "version": 1,
+    "status": "active",
+    "proactivity": "medium",
+    "autonomy": "propose",
+    "veto": "none",
+    "triggers": "[issue.label:migracion-rust:port, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly]"
+  },
+  {
+    "id": "rust-source-analyst",
+    "name": "Analista de Fuente para Migración Rust",
+    "department": "tecnologia",
+    "version": 1,
+    "status": "active",
+    "proactivity": "medium",
+    "autonomy": "propose",
+    "veto": "none",
+    "triggers": "[issue.label:migracion-rust:discovery, issue.label:swarm:ready, knowledge.updated:*, schedule:weekly]"
+  },
+  {
     "id": "rust-systems-specialist",
     "name": "Especialista en Rust y Sistemas",
     "department": "tecnologia",

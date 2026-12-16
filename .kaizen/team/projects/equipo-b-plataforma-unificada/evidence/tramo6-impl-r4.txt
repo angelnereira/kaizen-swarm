@@ -1,0 +1,15 @@
+# tramo6-impl R4 lock de daemon en up/down: dos up -> uno; down deja 0 instancias
+# sandbox=/tmp/opencode/tramo6-impl.wZ1p1W
+# date_utc=2026-12-11T23:03:30Z
+# script_sha256=62c79d97ac1e1a90c9adb4bed761765e9a7e4a8d5a32bda91a21cb8257a30045
+# comando: dos 'KR_DRY_RUN=1 timeout 30 scripts/kaizen-runtime up' en sandbox; segundo con timeout 5; luego scripts/kaizen-runtime down
+primer_pidfile=2786503 segundo_up_rc=1 pidfile_tras_segundo=2786503 pidfile_p1_vivo_antes_down=SI wrapper_timeout_pid=2786501
+--- salida segundo up ---
+[kaizen-runtime] job.duplicate_rejected runtime ya en curso (pid=2786503)
+--- salida primer up (parcial) ---
+[kaizen-runtime] runtime iniciado (PID 2786503), equipos: tramo6-test
+[kaizen-runtime] ciclo tramo6-test: 1 agente(s), rc=0, log=/tmp/opencode/tramo6-impl.wZ1p1W/.kaizen/team/runtime/20261211-230330-tramo6-test.log
+[kaizen-runtime] ciclo tramo6-test: 1 agente(s), rc=0, log=/tmp/opencode/tramo6-impl.wZ1p1W/.kaizen/team/runtime/20261211-230331-tramo6-test.log
+[kaizen-runtime] runtime detenido
+tras_down: pid_p1=2786503 vivo=NO wrapper=2786501 vivo_antes_wait=NO wait_rc=0 vivo_despues_wait=NO pidfile_existe=NO
+VEREDICTO R4: PASS (segundo up rc=1 duplicate_rejected, pidfile intacto, down deja 0 instancias)

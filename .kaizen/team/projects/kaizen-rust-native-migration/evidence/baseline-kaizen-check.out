@@ -1,0 +1,16 @@
+== kaizen check qa baseline ==
+fecha_utc: 2026-12-12T09:59:30Z
+rama: kaizen/equipo-b-rust-plan
+tip: 4b42418bd4453640051db6b5c0bdf5d50833b6b3
+comando: ./scripts/kaizen check
+ok: descriptores validados
+ok: politicas de contenido
+ok: formato
+ok: lint
+ok: tests
+ok: deuda 0 <= 0
+ok: advertencias 3 <= 3
+ok: kaizen check: todo en verde
+RC_KAIZEN_CHECK=0
+DURACION_SEGUNDOS=85
+fecha_fin_utc: 2026-12-12T10:00:55Z

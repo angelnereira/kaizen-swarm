@@ -1,0 +1,65 @@
+# QA B-10 — runtime: flock y cierre done (salidas reales)
+# HEAD: 58256d2
+
+## sed -n '40,60p;180,200p' scripts/kaizen-runtime
+}
+
+cmd_once() {
+  local team="$1" goal kpi tmodel member prompt rc=0 n=0 log
+  local -a model_args=() session_args=()
+  local psession; psession="$(presidente_session)"
+  [ -n "$psession" ] && session_args=(--session "$psession")
+  # Un ciclo por equipo: permite equipos en paralelo sin repetir el mismo equipo.
+  exec 9>"$S/ciclo-$team.lock"
+  flock -n 9 || { klog "ya hay un ciclo de $team en curso: se omite (anti-recursividad)"; return 0; }
+  if paused; then klog "PAUSA activa: no se ejecuta"; return 0; fi
+  budget_ok || return 0
+  team_names | grep -qx "$team" || { kfail "equipo desconocido: $team"; return 2; }
+  goal="$(team_field "$team" goal)"; kpi="$(team_field "$team" kpi)"; tmodel="$(team_field "$team" model)"
+  [ -n "$tmodel" ] && model_args=(--model "$tmodel")
+  local inbox_file=""; inbox_file="$(find "$ROOT/.kaizen/team/inbox" -name '*.md' -print 2>/dev/null | sort | head -1)"
+  local instruction=""; [ -n "$inbox_file" ] && instruction="$(sed '1,/^---$/d' "$inbox_file" | head -30)"
+  # Marcar como procesado: si no, el mismo mensaje se reinyecta en cada ciclo (recursión).
+  if [ -n "$inbox_file" ]; then
+    sed -i 's/^status: pending$/status: processed/' "$inbox_file"
+  fi
+      local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
+      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" >> "$wlog" 2>&1 || trc=$?
+      local usage; usage="$(grep -o '{.*}' "$wlog" 2>/dev/null | tail -1)"
+      local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
+      tout="$(printf '%s' "$usage" | jq -r '.usage.output_tokens // .output_tokens // 0' 2>/dev/null || echo 0)"
+      tcost="$(printf '%s' "$usage" | jq -r '.usage.total_cost_usd // .total_cost_usd // 0' 2>/dev/null || echo 0)"
+      [ -x "$ROOT/scripts/kaizen-tokens" ] && "$ROOT/scripts/kaizen-tokens" record --agent "$owner" --task "$next" --input "$tin" --output "$tout" --cost "$tcost" --model "${tmodel:-defecto}" >/dev/null 2>&1 || : #21
+      echo "agente=$owner tarea=$next rc=$trc"
+      [ "$trc" != 0 ] && { klog "tarea $next con incidencia rc=$trc: no se cierra"; continue; }
+    fi
+    jq --arg t "$next" --arg o "$owner" '(.[]|select(.task==$t and .status=="pending")) |= . + {owner:$o,status:"done",finished:"'$(date -u +%FT%TZ)'"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+    done_n=$((done_n + 1)); idx=$((idx + 1))
+  done
+  printf '%s work team=%s tareas=%s\n' "$(date -u +%FT%TZ)" "$team" "$done_n" > "$S/work-$team.json"
+  klog "trabajo continuo $team: $done_n tarea(s) cerradas"
+}
+
+cmd_deploy() {
+  local t running=0 n=0 teams=()
+  if paused; then klog "PAUSA activa: no se despliega"; return 0; fi
+  while IFS= read -r t; do teams+=("$t"); done < <(team_names)
+
+## grep -n 'flock\|evidence\|cmd_work\|cmd_once\|status:"done"\|trc' scripts/kaizen-runtime
+42:cmd_once() {
+49:  flock -n 9 || { klog "ya hay un ciclo de $team en curso: se omite (anti-recursividad)"; return 0; }
+123:        cmd_work "$req_team" "$req_agent" || klog "ciclo single-agent $req_agent con incidencia; continúa"
+126:        cmd_once "$req_team" || klog "ciclo $req_team con incidencia; se reporta y continúa"
+131:      cmd_once "$t" || klog "ciclo $t con incidencia; se reporta y continúa"
+144:cmd_work() {
+180:      local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
+181:      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" >> "$wlog" 2>&1 || trc=$?
+187:      echo "agente=$owner tarea=$next rc=$trc"
+188:      [ "$trc" != 0 ] && { klog "tarea $next con incidencia rc=$trc: no se cierra"; continue; }
+190:    jq --arg t "$next" --arg o "$owner" '(.[]|select(.task==$t and .status=="pending")) |= . + {owner:$o,status:"done",finished:"'$(date -u +%FT%TZ)'"}' "$tasks" > "$tasks.tmp" && mv "$tasks.tmp" "$tasks"
+208:    cmd_once "$t" &
+238:  once) shift; cmd_once "${1:?uso: once <equipo>}";;
+239:  work) shift; cmd_work "$@";;
+
+## wc -l scripts/kaizen-runtime
+253 scripts/kaizen-runtime

@@ -1,0 +1,24 @@
+# Evidencia tramo 2 — publicacion solo por orquestador (ADR-0041) — 2026-12-06
+
+## Politica opencode.json
+git push* = deny
+git merge* = deny
+git rebase* = deny
+
+## Definiciones generadas (82 archivos)
+archivos con push allow: 0
+archivos con push deny: 82
+archivos con la frase 'Puedes hacer commit y push': 0
+
+## Aserciones que fallaban antes del cambio (clon de HEAD sin parche)
+FALLA publicacion solo orquestador (ADR-0041)
+FALLA push merge rebase denegados en opencode.json
+FALLA agente sin permiso de push
+FALLA push denegado en agente
+
+## Despues del commit 6224320
+
+295 pruebas pasadas, 0 fallidas
+ok: deuda 0 <= 0
+ok: kaizen check: todo en verde
+6224320 Denegar push, merge y rebase a los agentes: publica el orquestador (ADR-0041)

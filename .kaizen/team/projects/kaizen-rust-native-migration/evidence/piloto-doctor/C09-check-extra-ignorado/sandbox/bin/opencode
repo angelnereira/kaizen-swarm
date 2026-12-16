@@ -1,0 +1,3 @@
+#!/bin/sh
+# stub sintetico: solo existe para which()
+exit 0

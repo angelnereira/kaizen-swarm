@@ -35,11 +35,25 @@ check_descriptors() {
   [ $any = 1 ] && ok "descriptores validados" || ok "sin descriptores pendientes"
   local br; br="$(git rev-parse --abbrev-ref HEAD)"
   if [ "$br" != "$KZ_DEFAULT_BRANCH" ] && [ "$br" != "HEAD" ] && [ "${CI:-}" != "true" ]; then
-    [ -f "$KZ_DRAFTS_DIR/$(flat_branch).md" ] || fail "falta el descriptor $KZ_DRAFTS_DIR/$(flat_branch).md"
+    local branch_desc="$KZ_DRAFTS_DIR/$(flat_branch).md"
+    [ -f "$branch_desc" ] || fail "falta el descriptor $branch_desc"
+    # F0-06: el descriptor de la rama en curso declara su ID de tarea del plan.
+    # Los descriptores historicos no lo exigen retroactivamente.
+    if [ -f "$branch_desc" ]; then
+      grep -q 'Tarea:' "$branch_desc" || fail "$branch_desc: falta el campo 'Tarea:' (F0-06)"
+    fi
   fi
 }
 
 check_policy() {
+  # F0-03: un ADR con numero repetido (>=0041) hace fallar el check.
+  # Los duplicados legacy <=0040 (0031..0036) estan inventariados en
+  # .kaizen/loop/outbox/equipo-b-adr-numeracion-duplicada-y-huecos.md y su
+  # renumeracion es trabajo separado: no se silencian, siguen abiertos ahi.
+  local dup_adr
+  dup_adr="$(for f in docs/kaizen/adr/[0-9][0-9][0-9][0-9]-*.md; do [ -e "$f" ] || continue; basename "$f"; done \
+    | grep -oE '^[0-9]{4}' | awk '$1+0>=41' | sort | uniq -d | tr '\n' ' ')"
+  [ -n "$dup_adr" ] && fail "ADR con numero duplicado (>=0041): $dup_adr" || :
   local files; files="$(git ls-files -- "$KZ_DRAFTS_DIR" docs .kaizen 2>/dev/null || :)"
   if [ "${KZ_POLICY_NO_EMOJI:-0}" = "1" ] && [ -n "$files" ]; then
     echo "$files" | xargs grep -lP '[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]' 2>/dev/null | while read -r x; do
