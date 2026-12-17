@@ -534,5 +534,54 @@ jq -n --arg repo /otro/repo --arg v 0.0.1 --arg mode external-non-invasive '{rep
 ( cd "$REPO" && scripts/kaizen-sync install-hook --apply > "$TMP/sync-hook.out" 2>&1 ) && ok 'sync hook' || bad 'sync hook'
 [ -x "$REPO/.git/hooks/post-merge" ] && ok 'hook post-merge' || bad 'hook post-merge'
 unset XDG_CONFIG_HOME XDG_DATA_HOME
+# F1 — nucleo madre y anti-degradacion (ADR-0050/0051 aceptados por El Presidente).
+[ -f "$REPO/.kaizen/org/core/KAIZEN-CORE.md" ] && ok 'F1 existe KAIZEN-CORE' || bad 'F1 existe KAIZEN-CORE'
+[ "$(sha256sum "$REPO/.kaizen/org/core/KAIZEN-CORE.md" | cut -d' ' -f1)" = "$(awk '{print $1}' "$REPO/.kaizen/org/core/CORE.sha256")" ] \
+  && ok 'F1 hash canonico del nucleo' || bad 'F1 hash canonico del nucleo'
+TMPG="$(mktemp -d)"
+python3 "$REPO/scripts/lib/opencode_agents.py" "$TMPG" >/dev/null 2>&1
+core_missing=0
+for f in "$TMPG"/*.md; do
+  [ "$(grep -c 'KAIZEN-CORE:BEGIN' "$f")" = 1 ] || core_missing=$((core_missing + 1))
+done
+[ "$core_missing" = 0 ] && ok 'F1 bloque en toda definicion generada' || bad 'F1 bloque en toda definicion generada'
+[ "$(find "$TMPG" -name '*.md' | wc -l)" -ge 95 ] && ok 'F1 95+ definiciones generadas' || bad 'F1 95+ definiciones generadas'
+# Regresion del hallazgo qa/3049678350: apply ordena por recurrencia, no por titulo.
+mkdir -p "$REPO/.kaizen/learning/lessons/qa"
+cat > "$REPO/.kaizen/learning/lessons/qa/2026-01-001-failure.md" <<'EOF'
+---
+fingerprint: fp-recurrencia-baja
+agent: qa
+kind: failure
+title: MENOR_RECURRENCIA
+occurrences: 1
+applied: false
+---
+
+## Qué aprendimos
+mensaje de baja recurrencia
+EOF
+cat > "$REPO/.kaizen/learning/lessons/qa/2026-01-002-failure.md" <<'EOF'
+---
+fingerprint: fp-recurrencia-alta
+agent: qa
+kind: failure
+title: MAYOR_RECURRENCIA
+occurrences: 5
+applied: false
+---
+
+## Qué aprendimos
+mensaje de alta recurrencia
+EOF
+( cd "$REPO" && scripts/kaizen-learn apply qa ) >/dev/null 2>&1
+python3 - "$REPO/.kaizen/org/prompts/qa.md" <<'PYTEST'
+import sys
+s=open(sys.argv[1],encoding='utf-8').read()
+assert 'MAYOR_RECURRENCIA' in s and 'MENOR_RECURRENCIA' in s, 'lecciones no aplicadas'
+assert s.index('MAYOR_RECURRENCIA') < s.index('MENOR_RECURRENCIA'), 'orden por recurrencia incorrecto'
+PYTEST
+[ $? = 0 ] && ok 'F1 learn apply ordena por recurrencia' || bad 'F1 learn apply ordena por recurrencia'
+
 printf '\n%d pruebas pasadas, %d fallidas\n' "$PASS" "$FAILN"
 [ "$FAILN" = 0 ]

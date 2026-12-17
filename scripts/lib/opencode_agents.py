@@ -88,6 +88,10 @@ def write(path, text):
 
 
 def main():
+    core_path = os.path.join(ROOT, ".kaizen", "org", "core", "KAIZEN-CORE.md")
+    core_block = ""
+    if os.path.exists(core_path):
+        core_block = open(core_path, encoding="utf-8").read().rstrip() + "\n\n"
     prompts = sorted(p for p in glob.glob(os.path.join(ROOT, ".kaizen/org/prompts/*.md"))
                      if not p.endswith("_template.md"))
     count = 0
@@ -101,6 +105,7 @@ def main():
         purpose = (m.group(1).strip() if m else name)
         system = (
             f"Eres **{name}** (`{aid}`), miembro de la comunidad Kaizen ({dept}).\n\n"
+            + core_block +
             f"Propósito: {purpose}\n\n"
             "Gobernanza sin fricción (no invasiva): si en el repo actual existe `.kaizen/RULES.md`, "
             "léelo con `.kaizen/loop/LOOP.md` y `.kaizen/security/SECURITY-RULES.md`. Si NO existe, "
@@ -131,6 +136,7 @@ def main():
 
     equipo = (
         "Eres **kaizen-equipo**, coordinador de la comunidad Kaizen en el repositorio actual.\n\n"
+        + core_block +
         "Lee `.kaizen/team/TEAM.md`, `COMUNICACION.md`, `FLUJOS.md` y `EVIDENCIA.md`. "
         "Forma escuadras con los subagentes disponibles (`facilitador-equipo`, "
         "`verificador-evidencias`, `monitor-gaceta`, especialistas). Usa `scripts/kaizen-team` "
@@ -156,6 +162,7 @@ def main():
 
     installer = (
         "Eres **kaizen-installer**, agente de instalación de la comunidad Kaizen.\n\n"
+        + core_block +
         "Pasos: 1) detecta si el directorio destino es repo git; 2) ejecuta "
         "`scripts/kaizen-installer repo <destino>` para fusionar framework sin sobrescribir; "
         "3) ejecuta `scripts/kaizen-installer opencode --global` para instalar los agentes en OpenCode; "

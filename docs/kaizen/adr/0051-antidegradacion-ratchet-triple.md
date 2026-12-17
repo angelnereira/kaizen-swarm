@@ -2,8 +2,9 @@
 
 # ADR-0051: Anti-degradación — ratchet triple, held-out oculto y revert automático
 
-Estado: propuesto
+Estado: aceptado
 Fecha: 2026-12-16
+Aceptado por: El Presidente (2026-12-16, DEC-001 del proyecto core-madre).
 Propuesto por: `architect` (tarea `F1-adr-0050-0051`, proyecto `core-madre`), desde `research/adr-0050-0051-borrador.md`
 Proyecto: `core-madre`
 

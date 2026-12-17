@@ -2,8 +2,9 @@
 
 # ADR-0050: Núcleo madre `KAIZEN-CORE.md` — fuente única, inyección generada y hash protegido
 
-Estado: propuesto
+Estado: aceptado
 Fecha: 2026-12-16
+Aceptado por: El Presidente (2026-12-16, decisión registrada en DEC-001 del proyecto core-madre). Modo `auto`: el humano autoriza edición libre del núcleo por el agente; se conservan auditoría, hash y revert.
 Propuesto por: `architect` (tarea `F1-adr-0050-0051`, proyecto `core-madre`), desde `research/adr-0050-0051-borrador.md`
 Proyecto: `core-madre`
 

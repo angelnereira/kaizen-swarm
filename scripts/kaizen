@@ -101,6 +101,26 @@ check_org() { "$ROOT/scripts/kaizen-org" check >/dev/null 2>&1 || fail "organiza
 check_team() { "$ROOT/scripts/kaizen-team" check >/dev/null 2>&1 || fail "equipo: ver kaizen-team check"; }
 check_eval() { python3 "$ROOT/scripts/kaizen-eval" check >/dev/null 2>&1 || fail "evaluación: ver kaizen-eval check"; }
 check_learn() { "$ROOT/scripts/kaizen-learn" check >/dev/null 2>&1 || fail "aprendizaje: ver kaizen-learn check"; }
+
+check_core() {
+  local core="$ROOT/.kaizen/org/core/KAIZEN-CORE.md" sum="$ROOT/.kaizen/org/core/CORE.sha256"
+  [ -f "$core" ] || { fail "nucleo: falta KAIZEN-CORE.md"; return; }
+  [ "$(sha256sum "$core" | cut -d' ' -f1)" = "$(awk '{print $1}' "$sum" 2>/dev/null)" ] || {
+    fail "nucleo: hash no coincide con CORE.sha256"; return; }
+  local tmp; tmp="$(mktemp -d)"
+  python3 "$ROOT/scripts/lib/opencode_agents.py" "$tmp" >/dev/null 2>&1 || {
+    fail "nucleo: no se pudieron generar definiciones"; return; }
+  local f n=0
+  for f in "$tmp"/*.md; do
+    [ "$(grep -c 'KAIZEN-CORE:BEGIN' "$f")" = 1 ] || {
+      fail "nucleo: falta bloque en $(basename "$f")"; return; }
+    n=$((n+1))
+  done
+  find "$tmp" -type f -delete 2>/dev/null || : #28
+  rmdir "$tmp" 2>/dev/null || : #28
+  [ "$n" -ge 95 ] || { fail "nucleo: solo $n definiciones generadas"; return; }
+  ok "nucleo: hash verificado y bloque en $n definiciones"
+}
 check_gov() { python3 "$ROOT/scripts/kaizen-gov" check >/dev/null 2>&1 || fail "gobernanza: ver kaizen-gov check"; }
 
 cmd_check() {
@@ -116,9 +136,10 @@ cmd_check() {
     team) check_team;;
     eval) check_eval;;
     learn) check_learn;;
+    core) check_core;;
     gov) check_gov;;
-    "") check_descriptors; check_policy; check_tests; check_security; check_swarm; check_org; check_team; check_eval; check_learn; check_gov; check_ratchet;;
-    *) echo "uso: check [--only descriptors|policy|ratchet|security|swarm|org|team|eval|learn|gov] [--quiet]"; exit 2;;
+    "") check_descriptors; check_policy; check_tests; check_security; check_swarm; check_org; check_team; check_eval; check_learn; check_core; check_gov; check_ratchet;;
+    *) echo "uso: check [--only descriptors|policy|ratchet|security|swarm|org|team|eval|learn|core|gov] [--quiet]"; exit 2;;
   esac
   [ $FAIL = 0 ] || { echo "kaizen check: FALLO" >&2; exit 1; }
   ok "kaizen check: todo en verde"
@@ -184,7 +205,7 @@ kaizen <comando>
   init        activa los git hooks
   start <br>  crea rama + descriptor desde la plantilla
   check       descriptors, politicas, formato/lint/tests, seguridad, swarm, organizacion, equipo, eval, aprendizaje, gobernanza y ratchet
-              [--only descriptors|policy|ratchet|security|swarm|org|team|eval|learn|gov] [--quiet]
+              [--only descriptors|policy|ratchet|security|swarm|org|team|eval|learn|core|gov] [--quiet]
   baseline    escribe/sube la linea base de calidad
   metrics     agrega una linea a docs/kaizen/data/metrics.jsonl
   retro [desde]  resumen de datos para la retrospectiva
