@@ -2,7 +2,7 @@ decision_id: DEC-001
 topic: firmar-declaracion-y-abrir-f1
 source_ids: ["PA-001", "ISO-001", "NIST-001", "OWASP-001"]
 retrieved: 2026-12-17T00:34:06Z
-status: proposed
+status: verified
 human_owner: El Presidente
 ---
 

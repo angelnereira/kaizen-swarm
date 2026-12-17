@@ -583,5 +583,20 @@ assert s.index('MAYOR_RECURRENCIA') < s.index('MENOR_RECURRENCIA'), 'orden por r
 PYTEST
 [ $? = 0 ] && ok 'F1 learn apply ordena por recurrencia' || bad 'F1 learn apply ordena por recurrencia'
 
+# DD-01..DD-06 y Fase 8: registro documents, sin activacion de reglas ni modos.
+for dd in DD-01 DD-02 DD-03 DD-04 DD-05 DD-06; do
+  grep -q "$dd" "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok "operativas $dd registrada" || bad "operativas $dd registrada"
+done
+grep -q 'El Presidente: ____________________' "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok 'operativas bloque de firma en blanco' || bad 'operativas bloque de firma en blanco'
+grep -q '^Estado: propuesto' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 propuesto' || bad 'ADR-0056 propuesto'
+grep -q 'El Presidente: ____________________' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 sin firma' || bad 'ADR-0056 sin firma'
+grep -q '### Fase 8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && grep -q 'Gate F8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && ok 'Fase 8 con gate' || bad 'Fase 8 con gate'
+grep -q 'OP-016' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && ok 'fuentes operativas con correcciones' || bad 'fuentes operativas con correcciones'
+# Ninguna derogacion se aplico: las reglas y denylists siguen vigentes.
+grep -q '^## S-2 El agente no toca credenciales' "$REPO/.kaizen/security/SECURITY-RULES.md" && ok 'S-2 sigue vigente' || bad 'S-2 sigue vigente'
+grep -q '^## S-12 Secreto filtrado' "$REPO/.kaizen/security/SECURITY-RULES.md" && ok 'S-12 sigue vigente' || bad 'S-12 sigue vigente'
+grep -q 'no se permite push' "$REPO/contrib/fastpath/kaizen-authorize.sh" && ok 'denylist de push vigente' || bad 'denylist de push vigente'
+grep -q 'KZ_AUTONOMY_MODE' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'interruptor de modo documentado' || bad 'interruptor de modo documentado'
+
 printf '\n%d pruebas pasadas, %d fallidas\n' "$PASS" "$FAILN"
 [ "$FAILN" = 0 ]

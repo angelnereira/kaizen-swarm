@@ -1,4 +1,4 @@
-> **ESTADO: FIRMADA POR EL PRESIDENTE (2026-12-16).** Documento adjuntado por El Presidente y registrado sin modificar su cuerpo. Firmada por El Presidente el 2026-12-16 mediante decisión registrada en `DEC-001` del proyecto `core-madre`; el bloque manuscrito se conserva como registro histórico. ADR-0050/0051 aceptados y Fase 1 ejecutada (commit `d9f5be8`); ADR-0052..0055 y fases F2..F6 siguen propuestos; `auto` no puede activarse sin ADR-0053 firmado. Ningún agente puede auto-firmarlo.
+> **ESTADO: FIRMADA POR EL PRESIDENTE (2026-12-16).** Documento adjuntado por El Presidente y registrado sin modificar su cuerpo. Firmada por El Presidente el 2026-12-16 mediante decisión registrada en `DEC-001` del proyecto `core-madre`; el bloque manuscrito se conserva como registro histórico. ADR-0050/0051 aceptados y Fase 1 ejecutada (commit `d9f5be8`); ADR-0052..0055 y fases F2..F6 siguen propuestos. El 2026-12-17 El Presidente añadió la Fase 8 «Operaciones» y seis decisiones DD-01..DD-06 (`KAIZEN-DECISIONES-OPERATIVAS.md`, ADR-0056 propuesto, sin vigencia hasta su firma junto con ADR-0053). `auto` no puede activarse sin ADR-0053 firmado. Ningún agente puede auto-firmarlo.
 
 # Kaizen-Swarm — Declaración ejecutora y plan de implementación
 
@@ -161,7 +161,22 @@ Base: Tramo 6 del plan rector y el prototipo `runtime-rust-eventos/` (hoy exclui
 - **6.4** Enjambre de enjambres: solo tras F3 de la plataforma y Tramo 6 estables.
 - **Gate F6:** migración con equivalencia verificada; un nodo comprometido no puede ampliar privilegios de otro.
 
-**Orden:** F1 → F2 → F3 en paralelo parcial con el contrato 4.1 → F4 → F5 → F6. F1 y F2 dan valor inmediato y no dependen del runtime.
+### Fase 8 — Operaciones (tamaño L; depende de F3, F4 y de ADR-0056 firmado)
+
+Registro de las decisiones DD-01..DD-06 de `docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md` y de ADR-0056. Nada de esta fase se activa sin ADR-0056 y ADR-0053 firmados; en `manual` y `semi` todas las libertades siguen denegadas. Las derogaciones se aplican solo mientras `auto` esté activo.
+
+- **8.1 Registro y banderas.** Versionar el documento de decisiones y ADR-0056 como `propuesto`; reflejar en `governance.json` las banderas por modo sin activarlas: custodia sin grant, riesgo como actitud, shells, infraestructura e interfaz. Ni una sola denylist ni regla S se modifica en esta fase sin firma.
+- **8.2 Escuadra de llaves (DD-01/DD-02).** Adaptar `vault-custodian`, `secret-lifecycle`, `secret-injector`, `access-auditor`, `leak-responder` y `crypto-architect` al ciclo completo en `auto`; `human-approval-gate` duerme solo en `auto` y se reactiva en los otros modos; SOPS+age con **claves post-cuánticas** (age ≥ 1.3) y auditoría sin valores.
+- **8.3 Catálogo operativo.** Registrar las filas «leída» de §3 como fuentes `OP-* pending` con versión y digest antes de darlas de alta; contrastar las comparativas del fabricante con la documentación oficial (research `fuentes-operativas.md`); `kubernetes-mcp-server` entra como tercero y el MCP oficial de OpenTofu como solo lectura, sin reemplazar el CLI.
+- **8.4 Terminal (DD-04).** Skills `shell-linux` y `shell-powershell` con análisis estático (ShellCheck, PSScriptAnalyzer) y corrida aislada; scripts idempotentes con `set -euo pipefail`, `trap`, `-WhatIf` y `$ErrorActionPreference`. La denylist de ADR-0047/0048 se deroga solo en `auto` firmado.
+- **8.5 Infraestructura (DD-05).** `infra/` como código con rama, commit y diario; skills `docker-ops`, `k8s-ops`, `tofu-ops`, `caddy-ops` y agente `infra-operator`; imágenes por digest, healthchecks, `plan`/`diff` previos, estado cifrado, snapshots antes de destruir y rollback verificado.
+- **8.6 Interfaz (DD-06).** Activar `computer-operator` y `kaizen-desktop` solo en `auto` firmado (deroga ADR-0018); skills `desktop-use` y `browser-use` con bucle mirar-actuar-verificar, orden API/CLI → navegador accesible → escritorio accesible → píxeles, pantalla privada, registro de acciones y parada inmediata.
+- **8.7 Pruebas de aceptación.** Convertir las seis pruebas de §5 del documento en casos con datos sintéticos: ciclo de secretos y auditoría sin valor; exposición sembrada rotada sin humano; misma tarea en bash y PowerShell con análisis limpio; Compose+Caddy+OpenTofu con plan y vuelta atrás; flujo gráfico con parada inmediata; `manual`/`semi` sin libertades y modo solo desde terminal humana.
+- **8.8 Matriz de reglas y reversibilidad.** Verificar por prueba que en `auto` se conservan registro sin secretos, ratchet, honestidad y contenido externo como dato, y que `PAUSE` y el interruptor restauran `manual`/`semi` con `human-approval-gate` activo.
+
+**Gate F8:** ADR-0056 y ADR-0053 firmados; seis pruebas de aceptación en verde con datos sintéticos; 0 secretos en logs, diffs ni mensajes; ninguna libertad disponible en `manual`/`semi`; destrucción irregenerable con copia y rollback comprobados; `kaizen check` y `kaizen-security check` en verde; re-estimación del tamaño con datos medidos antes de ampliar.
+
+**Orden:** F1 → F2 → F3 en paralelo parcial con el contrato 4.1 → F4 → F5 → F6. F8 arranca tras F3 y F4 y con ADR-0056 firmado, en paralelo a F5/F6. F1 y F2 dan valor inmediato y no dependen del runtime.
 
 ---
 
@@ -372,3 +387,5 @@ Ejemplo de configuración generada desde el catálogo (fuente: guía de instalac
 6. Aprobar ADR-0050…0055 como borradores y abrir la Fase 1.
 
 **Siguiente paso recomendado:** abrir `kaizen/core-madre` con descriptor, redactar `KAIZEN-CORE.md` y el borrador de ADR-0050/0051, y en paralelo verificar en vivo las entradas `TL-*` del catálogo.
+
+**Actualización 2026-12-17:** las decisiones 1..4 de esta sección fueron respondidas por El Presidente en `DEC-001` (F1 abierta, edición del núcleo = proponer sin humano, nodo en esta máquina, backend `redb`). Se añaden las decisiones DD-01..DD-06 y la Fase 8, registradas en `docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md` y ADR-0056 (**propuesto**): requieren la firma humana conjunta de ADR-0056 y ADR-0053 para entrar en vigor. El agente no activa nada ni deroga reglas por su cuenta.
