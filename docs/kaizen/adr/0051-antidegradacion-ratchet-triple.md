@@ -37,6 +37,9 @@ Hoy `.kaizen/learn/proposals/` no existe y el orden de promoción de `kaizen-lea
 - **Borrar o desactivar pruebas fallidas para cerrar el gate**: prohibida (L-10/S-10); la salida correcta es revertir el cambio, no silenciar la prueba.
 - **Promover lecciones por orden cronológico (estado actual)**: descartada; prioriza ×1 sobre ×2. Se corrige en la tarea 1.4 antes de habilitar promociones.
 
+
+> **Aclaración del coordinador (2026-12-16, sin firma):** REQ-K1 de la declaración dice «toda definición generada», y el generador produce **97** (95 prompts + `kaizen-equipo` + `kaizen-installer`). Por tanto el bloque `KAIZEN-CORE` cubre las 97 generadas; el eval y el catálogo siguen midiendo **95 definiciones fuente** (prompts, sin `_template.md`). La基线 no se relaja: `kaizen-eval` no lee definiciones generadas. El dictamen `CHANGES_REQUESTED` de `rust-migration-architect` en `.kaizen/team/projects/core-madre/research/nucleo-madre-borrador.md` propone este criterio; sigue requiriendo la firma de El Presidente y el dictamen `architecture`.
+
 ## Consecuencias
 
 - Positivas: toda mejora propia queda sujeta a evidencia reproducible; la degradación se revierte sola y deja rastro en el outbox; el held-out evita el overfitting a la métrica visible; una mejora por ciclo reduce el radio del daño y hace el revert determinista.

@@ -3,8 +3,10 @@
     "task": "F1-nucleo-madre",
     "owner": "rust-migration-architect",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:12:30Z"
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/reviews/rust-migration-architect.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   },
   {
     "task": "F1-adr-0050-0051",

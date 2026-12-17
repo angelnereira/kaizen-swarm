@@ -35,6 +35,9 @@ El conteo real es verificable: hay 95 definiciones de agente y un `_template.md`
 - **Excluir el bloque del eval para no mover la baseline**: descartada; REQ-K1 exige que esté en toda definición generada y ocultarlo al eval sería degradar la verificación. La baseline se ajusta, si acaso, con ADR humano.
 - **Contar los 96 archivos `.md` como definiciones**: descartada; `_template.md` no es un agente. Se documenta el criterio de conteo para que `tests/run.sh` no falle por un off-by-one.
 
+
+> **Aclaración del coordinador (2026-12-16, sin firma):** REQ-K1 de la declaración dice «toda definición generada», y el generador produce **97** (95 prompts + `kaizen-equipo` + `kaizen-installer`). Por tanto el bloque `KAIZEN-CORE` cubre las 97 generadas; el eval y el catálogo siguen midiendo **95 definiciones fuente** (prompts, sin `_template.md`). La基线 no se relaja: `kaizen-eval` no lee definiciones generadas. El dictamen `CHANGES_REQUESTED` de `rust-migration-architect` en `.kaizen/team/projects/core-madre/research/nucleo-madre-borrador.md` propone este criterio; sigue requiriendo la firma de El Presidente y el dictamen `architecture`.
+
 ## Consecuencias
 
 - Positivas: una sola fuente del núcleo, verificable por hash; 95 agentes comparten misión, ciclo y reglas de honestidad sin copias divergentes; el generador pasa a ser el único punto de inyección y `tests/run.sh` detecta cualquier deriva.
