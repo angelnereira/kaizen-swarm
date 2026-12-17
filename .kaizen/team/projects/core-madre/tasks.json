@@ -19,28 +19,36 @@
     "task": "F1-antidegradacion-heldout",
     "owner": "qa",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:12:30Z"
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/antidegradacion-heldout.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   },
   {
     "task": "F2-catalogo-esquema",
     "owner": "dx",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:12:31Z"
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/catalogo-esquema-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   },
   {
     "task": "F2-fuentes-TL",
     "owner": "verificador-evidencias",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:12:31Z"
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/fuentes-TL.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   },
   {
     "task": "F3-modos-threat-model",
     "owner": "security",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:12:31Z"
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/modos-threat-model.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   }
 ]
