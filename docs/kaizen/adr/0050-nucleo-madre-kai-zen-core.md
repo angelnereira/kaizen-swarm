@@ -1,4 +1,6 @@
 > **ESTADO: ACEPTADO POR EL PRESIDENTE (2026-12-16), EN VIGOR.** Decisión registrada en `DEC-001` del proyecto `core-madre`. La aceptación no activa `auto`: ADR-0053 sigue propuesto y con veto de `security`. F1 ejecutada en el commit `d9f5be8`; el bloque se verifica en las 97 definiciones generadas.
+> **Aclaración del Presidente (2026-12-17, opción A de DEC-001):** «edición totalmente libre» significa proponer cambios al núcleo sin aprobación humana previa. El texto aceptado de este ADR no se enmienda: la aplicación de un cambio sigue exigiendo registro de la propuesta, verificación del hash y decisión humana/ADR. El bloque y su hash no cambian.
+
 
 # ADR-0050: Núcleo madre `KAIZEN-CORE.md` — fuente única, inyección generada y hash protegido
 
