@@ -1,0 +1,46 @@
+[
+  {
+    "task": "F1-nucleo-madre",
+    "owner": "rust-migration-architect",
+    "due": "2026-12-24",
+    "status": "assigned",
+    "created": "2026-12-17T00:12:30Z"
+  },
+  {
+    "task": "F1-adr-0050-0051",
+    "owner": "architect",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0050-0051-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F1-antidegradacion-heldout",
+    "owner": "qa",
+    "due": "2026-12-24",
+    "status": "assigned",
+    "created": "2026-12-17T00:12:30Z"
+  },
+  {
+    "task": "F2-catalogo-esquema",
+    "owner": "dx",
+    "due": "2026-12-24",
+    "status": "assigned",
+    "created": "2026-12-17T00:12:31Z"
+  },
+  {
+    "task": "F2-fuentes-TL",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-24",
+    "status": "assigned",
+    "created": "2026-12-17T00:12:31Z"
+  },
+  {
+    "task": "F3-modos-threat-model",
+    "owner": "security",
+    "due": "2026-12-24",
+    "status": "assigned",
+    "created": "2026-12-17T00:12:31Z"
+  }
+]
