@@ -66,8 +66,10 @@
     "task": "F3-adr-0053-modos",
     "owner": "security",
     "due": "2026-12-24",
-    "status": "assigned",
-    "created": "2026-12-17T00:24:14Z"
+    "status": "done",
+    "created": "2026-12-17T00:24:14Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0053-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
   },
   {
     "task": "F4-adr-0054-runtime",
