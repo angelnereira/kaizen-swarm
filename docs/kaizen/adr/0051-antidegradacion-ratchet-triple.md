@@ -1,4 +1,4 @@
-> **ESTADO: PROPUESTO (2026-12-16), SIN VIGENCIA.** Copiado del borrador de `architect` en el proyecto `core-madre`; no autoriza cambios en rutas protegidas ni activar `auto`. Requiere firma de El Presidente y dictamen `architecture`. La declaración de origen sigue siendo BORRADOR.
+> **ESTADO: ACEPTADO POR EL PRESIDENTE (2026-12-16), EN VIGOR.** Decisión registrada en `DEC-001` del proyecto `core-madre`. La aceptación no activa `auto`: ADR-0053 sigue propuesto y con veto de `security`. F1 ejecutada en el commit `d9f5be8`; el bloque se verifica en las 97 definiciones generadas.
 
 # ADR-0051: Anti-degradación — ratchet triple, held-out oculto y revert automático
 

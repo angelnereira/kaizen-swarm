@@ -1,4 +1,4 @@
-> **ESTADO: FIRMADA POR EL PRESIDENTE (2026-12-16).** Documento adjuntado por El Presidente y registrado sin modificar su cuerpo. Firmada por El Presidente el 2026-12-16 mediante decisión registrada en `DEC-001` del proyecto `core-madre`; el bloque manuscrito se conserva como registro histórico. Los ADR-0050..0055 y las fases F1..F6 son propuestas; `auto` no puede activarse sin ADR-0053 firmado. Ningún agente puede auto-firmarlo.
+> **ESTADO: FIRMADA POR EL PRESIDENTE (2026-12-16).** Documento adjuntado por El Presidente y registrado sin modificar su cuerpo. Firmada por El Presidente el 2026-12-16 mediante decisión registrada en `DEC-001` del proyecto `core-madre`; el bloque manuscrito se conserva como registro histórico. ADR-0050/0051 aceptados y Fase 1 ejecutada (commit `d9f5be8`); ADR-0052..0055 y fases F2..F6 siguen propuestos; `auto` no puede activarse sin ADR-0053 firmado. Ningún agente puede auto-firmarlo.
 
 # Kaizen-Swarm — Declaración ejecutora y plan de implementación
 
