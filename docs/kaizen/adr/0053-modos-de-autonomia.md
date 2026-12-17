@@ -1,3 +1,5 @@
+> **Nota de decisión humana (DEC-001, 2026-12-16):** El Presidente designó **esta máquina** como primer nodo `auto`, aceptando expresamente el riesgo frente a la recomendación de VM aislada. El veto de `security` y la condición F5 siguen vigentes; la designación no activa el modo ni levanta el veto.
+
 > **ESTADO: PROPUESTO (2026-12-16), SIN VIGENCIA Y CON VETO ACTIVO.** `security` emite BLOCK a activar `auto`; este ADR no autoriza el modo hasta que El Presidente lo firme, exista entorno aislado con snapshot y F5 esté en verde (0 acciones inducidas por contenido externo). No deroga S-1/S-3/S-4/S-5/S-10, el ratchet de ADR-0051 ni ADR-0041/0043/0045. Ningún agente puede auto-firmarlo.
 
 # ADR-0053: Modos de autonomía — interruptor único, derogaciones condicionadas de `auto`

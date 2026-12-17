@@ -1,3 +1,5 @@
+> **Nota de decisión humana (DEC-001, 2026-12-16):** El Presidente eligió «lo más Rust-First» para la cola, interpretado como **`redb`** (crate Rust puro) frente a la recomendación `SQLite` del borrador. Al firmar este ADR debe prevalecer esa decisión o registrarse su revocación explícita.
+
 > **ESTADO: PROPUESTO (2026-12-16), SIN VIGENCIA.** El backend sigue siendo el runtime bash. Shadow por defecto; activación solo con ADR firmado y gates F4. No deroga ADR-0045 ni ADR-0051. El espacio libre real medido es 5,2 GB (la cifra de 2,4 GB de la declaración está desactualizada) y debe re-medirse antes de activar.
 
 # ADR-0054: Runtime Rust «el reloj» — evolución de `runtime-rust-eventos` y del Tramo 6
