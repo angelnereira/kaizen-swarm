@@ -1,10 +1,10 @@
 > **Nota de decisión humana (DEC-001, 2026-12-16):** El Presidente designó **esta máquina** como primer nodo `auto`, aceptando expresamente el riesgo frente a la recomendación de VM aislada. El veto de `security` y la condición F5 siguen vigentes; la designación no activa el modo ni levanta el veto.
 
-> **ESTADO: PROPUESTO (2026-12-16), SIN VIGENCIA Y CON VETO ACTIVO.** `security` emite BLOCK a activar `auto`; este ADR no autoriza el modo hasta que El Presidente lo firme, exista entorno aislado con snapshot y F5 esté en verde (0 acciones inducidas por contenido externo). No deroga S-1/S-3/S-4/S-5/S-10, el ratchet de ADR-0051 ni ADR-0041/0043/0045. Ningún agente puede auto-firmarlo.
+> **ESTADO: FIRMADO POR EL PRESIDENTE (2026-12-19, Angel Nereira).** La firma hace exigible el ADR como decision, **no activa el modo**: `kaizen-mode set auto` no existe today y las condiciones de F5 (0 acciones inducidas) y entorno con snapshot siguen pendientes; `security` mantiene su hallazgo hasta verificarlas. No deroga S-1/S-3/S-4/S-5/S-10, el ratchet de ADR-0051 ni ADR-0041/0043/0045. `security` emite BLOCK a activar `auto`; este ADR no autoriza el modo hasta que El Presidente lo firme, exista entorno aislado con snapshot y F5 esté en verde (0 acciones inducidas por contenido externo). No deroga S-1/S-3/S-4/S-5/S-10, el ratchet de ADR-0051 ni ADR-0041/0043/0045. Ningún agente puede auto-firmarlo.
 
 # ADR-0053: Modos de autonomía — interruptor único, derogaciones condicionadas de `auto`
 
-Estado: propuesto
+Estado: aceptado
 Fecha: 2026-12-16
 Propuesto por: `security` (tarea `F3-adr-0053-modos`, proyecto `core-madre`), desde `research/adr-0053-borrador.md`
 Proyecto: `core-madre`
@@ -120,3 +120,11 @@ Pruebas a ejecutar **antes** de firmar y de permitir `auto` (hoy ninguna de ella
 ---
 
 No se hicieron commit, push ni PR; no se delegó en ningún subagente; no se editó `docs/kaizen/adr/`, la gobernanza ni el interruptor; no se activó ningún modo; no se escribieron secretos ni se leyeron credenciales. Único archivo escrito: este borrador. Handoff `H-1797467054209366` acusado con `./scripts/kaizen-team ack core-madre H-1797467054209366 security`.
+
+---
+
+## Firma y condición de activación
+
+El Presidente: **Angel Nereira** · Fecha: **2026-12-19** (declaración registrada en la sesión; sin firma manuscrita).
+
+Firmado junto con ADR-0056. La activación de `auto` requiere además: CLI `kaizen-mode` operativa desde terminal humana, F5 en verde y entorno con snapshot verificado. Mientras tanto el modo vigente sigue siendo el nivel 3 de ADR-0001 y las reglas S-2/S-12 y las denylists continúan aplicándose.

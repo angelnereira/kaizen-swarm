@@ -588,8 +588,9 @@ for dd in DD-01 DD-02 DD-03 DD-04 DD-05 DD-06; do
   grep -q "$dd" "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok "operativas $dd registrada" || bad "operativas $dd registrada"
 done
 grep -q 'El Presidente: ____________________' "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok 'operativas bloque de firma en blanco' || bad 'operativas bloque de firma en blanco'
-grep -q '^Estado: propuesto' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 propuesto' || bad 'ADR-0056 propuesto'
-grep -q 'El Presidente: ____________________' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 sin firma' || bad 'ADR-0056 sin firma'
+grep -q '^Estado: aceptado' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 aceptado' || bad 'ADR-0056 aceptado'
+grep -q 'Angel Nereira' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 firmado' || bad 'ADR-0056 firmado'
+grep -q 'Angel Nereira' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'ADR-0053 firmado' || bad 'ADR-0053 firmado'
 grep -q '### Fase 8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && grep -q 'Gate F8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && ok 'Fase 8 con gate' || bad 'Fase 8 con gate'
 grep -q 'OP-016' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && ok 'fuentes operativas con correcciones' || bad 'fuentes operativas con correcciones'
 # Ninguna derogacion se aplico: las reglas y denylists siguen vigentes.

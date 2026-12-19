@@ -1,8 +1,8 @@
-> **ESTADO: PROPUESTO (2026-12-17), SIN VIGENCIA.** Registrado desde el documento `KAIZEN-DECISIONES-OPERATIVAS.md` aportado por El Presidente. Las decisiones DD-01..DD-06 están **tomadas** por El Presidente, pero no entran en vigor hasta que firme este ADR **junto con ADR-0053**. Ningún agente ha desactivado reglas, modificado denylists, activado el escritorio ni cambiado el interruptor de modo. `auto` sigue inactivo y el veto de `security` vigente.
+> **ESTADO: FIRMADO POR EL PRESIDENTE (2026-12-19, Angel Nereira) junto con ADR-0053.** Como decisión humana está aceptada; sus derogaciones **solo operan cuando el modo `auto` esté activo**, y el modo sigue inactivo: no se han desactivado reglas S, denylists ni activado skills o escritorio. Las condiciones de ADR-0053 (F5 y entorno con snapshot) siguen pendientes. Registrado desde el documento `KAIZEN-DECISIONES-OPERATIVAS.md` aportado por El Presidente. Las decisiones DD-01..DD-06 están **tomadas** por El Presidente, pero no entran en vigor hasta que firme este ADR **junto con ADR-0053**. Ningún agente ha desactivado reglas, modificado denylists, activado el escritorio ni cambiado el interruptor de modo. `auto` sigue inactivo y el veto de `security` vigente.
 
 # ADR-0056: Decisiones operativas definitivas — secretos, riesgo, terminal, infraestructura e interfaz
 
-Estado: propuesto
+Estado: aceptado
 
 Fecha: 2026-12-17
 
@@ -61,6 +61,8 @@ Si alguna prueba falla o el KPI de calidad empeora: no se firma el ADR; si ya es
 
 ## Firma
 
-El Presidente: ____________________ · Fecha: ____________
+El Presidente: **Angel Nereira** · Fecha: **2026-12-19** (declaración en sesión; sin firma manuscrita).
 
 Firmar junto con ADR-0053. Sin ambos bloques firmados, este ADR es propuesto y ninguna de sus derogaciones opera.
+
+Firmado junto con ADR-0053 el 2026-12-19 por Angel Nereira. Verificación de la activación en Gate F8; ninguna derogación se aplica en `manual`/`semi` ni antes de que el interruptor cambie desde terminal humana.

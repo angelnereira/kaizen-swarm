@@ -1,7 +1,7 @@
 ## Resumen
 Declaración ejecutora firmada por El Presidente (DEC-001): ADR-0050/0051 aceptados y Fase 1 ejecutada; ADR-0052..0055 propuestos. El 2026-12-17 se registran seis decisiones operativas definitivas (DD-01..DD-06), ADR-0056 propuesto y la Fase 8 «Operaciones» con gates, sin activar `auto`.
 
-Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commits d9f5be8..F8
+Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commit de firma 2026-12-19
 
 ## Componente afectado
 `docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md` (§4 Fase 8), `docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md`, `docs/kaizen/adr/0050..0056`, `.kaizen/org/core/`, `.kaizen/team/projects/core-madre/` y `tests/run.sh`.
@@ -23,7 +23,7 @@ Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commits d9
 - `bash tests/run.sh` (331 pruebas, 0 fallidas) y `scripts/kaizen check` (rc=0, gate `core` incluido).
 - `sha256sum .kaizen/org/core/KAIZEN-CORE.md` frente a `CORE.sha256`; bloque presente en las 97 definiciones versionadas y generadas.
 - `kaizen-learn apply qa` ordena por recurrencia (regresión del hallazgo `3049678350`).
-- Solo ADR-0050/0051 están `aceptado` por firma humana; 0052..0056 siguen `propuesto`. Lote `equipo-b-core-f1` vigente hasta 2026-12-24. Verificación de fuentes: 0 `verified` en `OP-*`; contradictions documentadas.
+- ADR-0050/0051, 0053 y 0056 están `aceptado` por firma humana; 0052/0054/0055 siguen `propuesto`. **Auto no activado**: F5, snapshot y `kaizen-mode` pendientes. Conflicto abierto ADR-0053 §3 vs DD-01/DD-02 (credenciales) en DEC-003 y outbox S-11, resuelto solo por humano antes de activar. Fuentes `OP-*`: 0 `verified`.
 
 ## Impacto en calidad (ratchet)
 - Cobertura: igual (no se mide).
@@ -34,7 +34,7 @@ Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commits d9
 - [x] Declaración registrada con cabecera explícita de BORRADOR y bloque de firma intacto.
 - [x] `KAIZEN-CORE.md` y ADR-0050/0051 aceptados por firma humana e inyectados en 97 definiciones.
 - [x] Fuentes `TL-*` registradas como `pending` (11 investigadas, 0 `verified`, REG-EV-01).
-- [x] DD-01..DD-06 registradas con cuerpo intacto; ADR-0056 propuesto con firma en blanco; Fase 8 con Gate F8; OP-* `pending` con dos correcciones y una contradicción de licencia.
+- [x] DD-01..DD-06 registradas con cuerpo intacto; ADR-0056 y ADR-0053 firmados por Angel Nereira el 2026-12-19; Fase 8 con Gate F8; OP-* `pending` con dos correcciones y una contradicción de licencia.
 
 ## Aprendizaje (opcional)
 Un documento con firma vacía no cambia gobernanza: se versiona como borrador y solo el humano lo activa.
