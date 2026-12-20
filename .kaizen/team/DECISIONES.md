@@ -11,7 +11,7 @@ Un equipo de alto rendimiento no "decide entre todos": reparte roles de pensamie
 | **Retador** | `architect`, `qa`, `security`, `cumplimiento-panama` | Busca fallos, contraejemplos y riesgos; su voz es obligatoria |
 | **Escriva** | `knowledge-curator`, `verificador-evidencias` | Escribe el memorial y conserva `source_ids` |
 | **Facilitador** | `facilitador-equipo` | Ordena turnos, evita debate circular, marca acuerdos |
-| **Humano** | El Presidente | Aprueba decisiones sensibles (L-3/L-4) |
+| **Humano** | El Presidente | Define objetivos y alcance; en `manual`/`semi` aprueba decisiones sensibles (L-3/L-4). En `auto` (ADR-0057) solo interviene cuando pide hacerlo o una dependencia externa real lo exige. |
 
 La regla del retador: si nadie objetó, la decisión no está lista. El retador no bloquea por capricho: bloquea con evidencia o marcando `unknown`.
 

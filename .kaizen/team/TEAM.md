@@ -8,7 +8,7 @@ Complementa `.kaizen/RULES.md`, `.kaizen/org/ORGANIZATION.md` y `.kaizen/swarm/P
 2. **Memoria compartida**: `blackboard.md` del proyecto contiene solo hechos verificados (`source_ids` o comandos reproducibles).
 3. **Decisión = evidencia + consenso + registro**: sin `source_ids` verificados no hay decisión (`.kaizen/team/EVIDENCIA.md`).
 4. **Comunicación con sobre**: `id`, `correlation_id`, `channel`, `intent`, `expects_ack`, `deadline`, `source_ids`.
-5. **Proactividad con frenos**: iniciar hilos está permitido; auto-aprobar, cambiar etapa o publicar sin humano en áreas sensibles no (L-3/L-4).
+5. **Proactividad**: iniciar hilos está permitido. En `auto` (ADR-0057) los agentes pueden ejecutar y publicar dentro del alcance configurado con gates/evidencia; en `manual`/`semi` se conservan frenos humanos en áreas sensibles (L-3/L-4).
 6. **Rotación de turnos y acuses**: evita que dos agentes escriban a ciegas y que un handoff muera sin responder.
 
 ## Rol del facilitador
