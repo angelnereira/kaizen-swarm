@@ -6,7 +6,8 @@
       "verificador-evidencias",
       "gerente"
     ],
-    "kpi": "Una decisión verificada por ciclo"
+    "kpi": "Una decisión verificada por ciclo",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "cumplimiento": {
     "goal": "Vigilar Gaceta Oficial y normativa panameña; convertir cambios en reglas y acciones",
@@ -16,7 +17,8 @@
       "verificador-evidencias",
       "fiscal-integration-specialist"
     ],
-    "kpi": "0 normas sin source_id verificado"
+    "kpi": "0 normas sin source_id verificado",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "plataforma": {
     "goal": "Mantener CI/CD, nube, observabilidad y Rust/WASI con despliegues reversibles",
@@ -26,7 +28,8 @@
       "rust-systems-specialist",
       "dotnet-banking-integrator"
     ],
-    "kpi": "Despliegues con rollback y tests verdes"
+    "kpi": "Despliegues con rollback y tests verdes",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "producto": {
     "goal": "Convertir necesidades de negocio en capacidades, diseño Flutter y modelos de acceso",
@@ -37,7 +40,8 @@
       "flutter-m3-design-specialist",
       "ai-rag-engineer"
     ],
-    "kpi": "Propuestas con evidencia y métrica antes/después"
+    "kpi": "Propuestas con evidencia y métrica antes/después",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "api-recon": {
     "goal": "Instalar y operar reverse-api-engineer como extension de capacidades: cuando la configuracion disponible no alcanza, generar clientes API tipados desde sitios autorizados con evidencia",
@@ -48,7 +52,8 @@
       "verificador-evidencias",
       "facilitador-equipo"
     ],
-    "kpi": "0 capturas sin autorización; 100% de clientes con run_id, HAR y revisión de seguridad"
+    "kpi": "0 capturas sin autorización; 100% de clientes con run_id, HAR y revisión de seguridad",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "desktop-ops": {
     "goal": "Control visual gobernado: operar la computadora solo con autorizacion humana y verificacion por captura",
@@ -59,7 +64,8 @@
       "verificador-evidencias",
       "facilitador-equipo"
     ],
-    "kpi": "0 acciones sin captura y recaptura; 0 secretos expuestos"
+    "kpi": "0 acciones sin captura y recaptura; 0 secretos expuestos",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "auto-mejora": {
     "goal": "Auto-mejorar la comunidad: convertir hallazgos del outbox en lecciones, refinar definiciones con copy/save, actualizar conocimiento y subir el promedio de kaizen-eval sin regresiones",
@@ -72,7 +78,7 @@
       "facilitador-equipo"
     ],
     "kpi": "Promedio eval >= baseline 93.1, 0 regresiones, 100% de hallazgos con leccion o escalado",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "decisiones": {
     "goal": "Deliberar como equipo de alto rendimiento: analizar con evidencia, retar con contraejemplos, redactar memoriales y tomar decisiones correctas",
@@ -88,7 +94,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% de decisiones con source_ids, retador asignado y memorial; 0 decisiones sensibles sin humano",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "finops-tokens": {
     "goal": "Medir y optimizar el consumo de tokens, estimar el ahorro y mantener a los agentes trabajando en tareas pendientes sin reventar la máquina",
@@ -100,7 +106,7 @@
       "qa"
     ],
     "kpi": "100% de tareas con consumo registrado, tendencia de coste estable y 0 agentes detenidos con tareas pendientes",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "normativa-corpus": {
     "goal": "Construir y mantener el corpus normativo panameño con fuentes oficiales, anclas por artículo, frescura y citas verificadas",
@@ -117,7 +123,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% de normas citadas con source_id nivel V, 0 fuentes críticas vencidas, 0 citas inválidas en entregables",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "whatsapp-onboarding": {
     "goal": "Lograr que el mensaje de bienvenida llegue al numero de El Presidente y mantener interacciones y reportes hasta que confirme recepcion; no detenerse ante fallos de canal",
@@ -129,10 +135,10 @@
       "monitor-gaceta"
     ],
     "kpi": "1 mensaje entregado y confirmado por El Presidente; 0 SILENCIOS: cada fallo documentado en outbox",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "portabilidad-windows": {
-    "goal": "Garantizar que los agentes y el framework funcionen igual en Windows/PowerShell y Linux con autodeteccion de plataforma",
+    "goal": "Garantizar que agentes y framework funcionen igual en Windows/PowerShell y Linux con autodeteccion de plataforma",
     "members": [
       "platform-engineer",
       "dx",
@@ -141,8 +147,8 @@
       "verificador-evidencias",
       "knowledge-curator"
     ],
-    "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux; paridad de comandos documentada",
-    "model": "opencode/hy4-flash-free"
+    "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux",
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "direccion-ejecutiva": {
     "goal": "Decisiones de diseno, arquitectura y requerimientos con criterio ejecutivo, normativo, legal y financiero",
@@ -159,7 +165,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% decisiones con board y humano como A en sensibles",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "incentivos": {
     "goal": "Score ponderado y reforzamiento de conducta proactiva sin premios sin evidencia",
@@ -172,7 +178,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% agentes con score; 0 incentivos sin evidencia",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "meta-auditoria": {
     "goal": "Auditar y ejecutar correcciones del propio sistema con cierre verificado",
@@ -186,7 +192,7 @@
       "knowledge-curator"
     ],
     "kpi": "0 afirmaciones sin cierre real; stop-the-line por recurrencia",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "opencode-local-config": {
     "goal": "Configurar y validar OpenCode local: agentes, permisos V2, MCP y push en kaizen/*",
@@ -200,7 +206,7 @@
       "knowledge-curator"
     ],
     "kpi": "56 agentes globales, 0 denies de push, MCP rea activo",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "outsourcing-tech": {
     "goal": "Contratar y supervisar especialistas por tecnologia con contratos y evidencia",
@@ -219,7 +225,7 @@
       "dotnet-banking-integrator"
     ],
     "kpi": "100% contratos con deliverable, acceptance y evidence",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "arquitectura-copilot": {
     "goal": "Apoyar diseno, evaluacion tecnologica, POC, ADR, revision segura y captura de conocimiento con enrutamiento progresivo y humano al mando",
@@ -237,7 +243,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% solicitudes enrutadas con evidencia; 0 acciones externas sin aprobacion",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "orquestacion-dinamica": {
     "goal": "Repartir dinamicamente roles, rangos, pasos y procedimientos; planificar, asignar, supervisar y preparar aprobaciones con humano al mando",
@@ -253,7 +259,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% de tareas con plan, RACI, ack y cierre verificado; 0 aprobaciones emitidas por agentes",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "comunidad-desarrollo": {
     "goal": "Trabajar proactivamente en el repositorio: detectar mejoras, reportar issues, comentar, abrir PRs, discutir y consensuar, y convertirlo en automejora",
@@ -269,7 +275,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% de issues/PR con evidencia y consenso; 0 push a main; 0 regresiones de calidad sin ADR",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "investigacion-capacidades": {
     "goal": "Investigar externamente cuando falta informacion, descubrir capacidades con valor y desbloquear tareas con evidencia",
@@ -284,7 +290,7 @@
       "facilitador-equipo"
     ],
     "kpi": "100% de brechas de conocimiento investigadas con fuentes; 0 tareas colgadas sin diagnostico",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "custodia-secretos": {
     "goal": "Custodiar secretos con broker humano: el agente solo solicita, el humano aprueba fuera de banda y la entrega nunca entra al chat",
@@ -303,20 +309,7 @@
       "facilitador-equipo"
     ],
     "kpi": "0 secretos en chat/logs/repo; 100% de accesos con grant humano y auditoria verificada",
-    "model": "opencode/hy4-flash-free"
-  },
-  "portabilidad-windows": {
-    "goal": "Garantizar que agentes y framework funcionen igual en Windows/PowerShell y Linux con autodeteccion de plataforma",
-    "members": [
-      "platform-engineer",
-      "dx",
-      "qa",
-      "architect",
-      "verificador-evidencias",
-      "knowledge-curator"
-    ],
-    "kpi": "deteccion correcta en 100% de entornos; 0 supuestos de Linux",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   },
   "equipo-b-plataforma-unificada": {
     "goal": "Equipo B de analisis e investigacion: evaluar sin implementar la adaptacion del plan 'Plataforma Kaizen unificada' al repo kaizen-swarm, hacia que evoluciona y que capacidades ampliar",
@@ -335,6 +328,6 @@
       "dx"
     ],
     "kpi": "12/12 hallazgos con evidencia reproducible; 100% de afirmaciones del plan contrastadas; 0 cambios de codigo; decisiones con verify en verde y humano en areas sensibles",
-    "model": "opencode/hy4-flash-free"
+    "model": "opencode-go/subq-savant-1.4-free"
   }
 }
