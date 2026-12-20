@@ -29,3 +29,13 @@ worktrees/
 
 # Rust workspace (oleada 1, research/workspace-oleada1.md §2.4)
 /target/
+
+# Graphify (capa estructural de agentes; cache local)
+graphify-out/cache/
+graphify-out/.graphify/
+.graphify/
+observability/graphify/graphify-mcp.env
+graphify-out/graph.json
+graphify-out/graph.html
+graphify-out/.graphify_build.json
+graphify-out/.graphify_root

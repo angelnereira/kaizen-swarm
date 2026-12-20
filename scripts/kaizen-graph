@@ -1,0 +1,226 @@
+#!/usr/bin/env bash
+# kaizen-graph: capa estructural Graphify para Kaizen Swarm (local-first).
+# No imprime secretos. Contenido externo/herramientas = dato no confiable (S-15/L-5).
+set -uo pipefail
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || printf '%s' "$PWD")"
+cd "$ROOT"
+OUT="${KAIZEN_GRAPH_OUT:-$ROOT/graphify-out}"
+GRAPH="$OUT/graph.json"
+REPORT="$OUT/GRAPH_REPORT.md"
+MANIFEST="$OUT/manifest.json"
+CACHE="$OUT/cache"
+MCP_PORT="${KAIZEN_GRAPH_MCP_PORT:-8765}"
+MCP_BIND="${KAIZEN_GRAPH_MCP_BIND:-127.0.0.1}"
+BACKEND_DEFAULT="${GRAPHIFY_BACKEND:-none}"
+LOG_DISABLE_DEFAULT="${GRAPHIFY_QUERY_LOG_DISABLE:-1}"
+
+klog() { printf '[kaizen-graph] %s\n' "$*"; }
+kerr() { printf '[kaizen-graph] ERROR: %s\n' "$*" >&2; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+ensure_dirs() { mkdir -p "$OUT" "$CACHE"; }
+
+graphify_cmd() {
+  if have graphify; then
+    command graphify "$@"
+    return $?
+  fi
+  if have uv; then
+    uv run --with graphifyy graphify "$@"
+    return $?
+  fi
+  if python3 -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('graphify') else 1)" 2>/dev/null; then
+    python3 -m graphify "$@"
+    return $?
+  fi
+  return 127
+}
+
+mcp_cmd() {
+  if have graphify-mcp; then
+    command graphify-mcp "$@"
+    return $?
+  fi
+  if have uv; then
+    uv run --with 'graphifyy[mcp]' graphify-mcp "$@"
+    return $?
+  fi
+  return 127
+}
+
+cmd_status() {
+  echo "root: $ROOT"
+  echo "out: $OUT"
+  echo "graph: $( [ -f "$GRAPH" ] && echo present || echo missing )"
+  echo "report: $( [ -f "$REPORT" ] && echo present || echo missing )"
+  echo "manifest: $( [ -f "$MANIFEST" ] && echo present || echo missing )"
+  echo "graphify: $(have graphify && graphify --version 2>/dev/null || echo not-installed)"
+  echo "graphify-mcp: $(have graphify-mcp && echo installed || echo not-installed)"
+  echo "uv: $(have uv && uv --version 2>/dev/null || echo not-installed)"
+  echo "python3: $(have python3 && python3 --version 2>/dev/null || echo not-installed)"
+  echo "docker: $(have docker && docker --version 2>/dev/null || echo not-installed)"
+  echo "backend_default: $BACKEND_DEFAULT (recomendado: none para código sensible)"
+  echo "query_log_disable_default: $LOG_DISABLE_DEFAULT"
+  if [ -f "$MANIFEST" ]; then
+    echo "--- manifest ---"
+    sed -n '1,120p' "$MANIFEST"
+  fi
+}
+
+cmd_check() {
+  local fail=0
+  [ -f "$ROOT/.graphifyignore" ] || { kerr "falta .graphifyignore"; fail=1; }
+  grep -q 'graphify-out/cache/' "$ROOT/.gitignore" || { kerr ".gitignore no ignora graphify-out/cache/"; fail=1; }
+  [ -f "$ROOT/scripts/kaizen-graph" ] || { kerr "falta scripts/kaizen-graph"; fail=1; }
+  [ -f "$ROOT/docs/kaizen/runbooks/graphify.md" ] || { kerr "falta docs/kaizen/runbooks/graphify.md"; fail=1; }
+  [ -f "$ROOT/observability/graphify/docker-compose.yml" ] || { kerr "falta observability/graphify/docker-compose.yml"; fail=1; }
+  if [ -f "$GRAPH" ]; then
+    python3 -m json.tool "$GRAPH" >/dev/null 2>&1 || { kerr "graph.json no es JSON válido"; fail=1; }
+  fi
+  [ $fail -eq 0 ] || { klog "check: FALLO"; return 1; }
+  klog "check: OK (integración repo-side)"
+}
+
+cmd_install() {
+  if have graphify; then klog "graphify ya instalado: $(graphify --version 2>/dev/null)"; return 0; fi
+  if have uv; then
+    klog "instalando graphifyy con uv (requiere red/aprobación de entorno)..."
+    uv tool install graphifyy
+    return $?
+  fi
+  if have python3 && python3 -m pip --version >/dev/null 2>&1; then
+    klog "instalando graphifyy con pip --user (requiere red/aprobación de entorno)..."
+    python3 -m pip install --user graphifyy
+    return $?
+  fi
+  kerr "no hay uv ni pip. Instala uv (recomendado) o pip y reintenta."
+  return 2
+}
+
+cmd_build() {
+  ensure_dirs
+  if ! have graphify && ! have uv && ! python3 -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('graphify') else 1)" 2>/dev/null; then
+    kerr "graphify no está instalado. Ejecuta: scripts/kaizen-graph install"
+    return 2
+  fi
+  export GRAPHIFY_BACKEND="${GRAPHIFY_BACKEND:-$BACKEND_DEFAULT}"
+  export GRAPHIFY_QUERY_LOG_DISABLE="${GRAPHIFY_QUERY_LOG_DISABLE:-$LOG_DISABLE_DEFAULT}"
+  klog "construyendo grafo (backend=$GRAPHIFY_BACKEND, query_log_disable=$GRAPHIFY_QUERY_LOG_DISABLE)..."
+  # Modo seguro por defecto: extracción estructural local. Sin semántica.
+  graphify_cmd extract "$ROOT" --code-only --no-cluster --out "$ROOT"
+  local rc=$?
+  if [ $rc -ne 0 ]; then
+    kerr "falló extract (rc=$rc). Revisa soporte/límites del extractor."
+    return $rc
+  fi
+  # cluster-only opcional (sin LLM). Si falla, se conserva extracción.
+  if graphify_cmd cluster-only "$ROOT" --no-label --graph "$GRAPH" 2>/dev/null; then
+    klog "cluster-only completado"
+  else
+    klog "cluster-only no disponible o falló; se conserva extracción"
+  fi
+  # manifiesto de trazabilidad
+  ROOT="$ROOT" OUT="$OUT" GRAPHIFY_BACKEND="${GRAPHIFY_BACKEND:-$BACKEND_DEFAULT}" GRAPHIFY_QUERY_LOG_DISABLE="${GRAPHIFY_QUERY_LOG_DISABLE:-$LOG_DISABLE_DEFAULT}" python3 - <<'PY'
+import json, os, subprocess, time
+root=os.environ.get('ROOT','.')
+out=os.environ.get('OUT','graphify-out')
+graph=os.path.join(out,'graph.json')
+def git(*a):
+    try: return subprocess.check_output(['git',*a], cwd=root, text=True).strip()
+    except Exception: return ''
+nodes=edges=0
+if os.path.exists(graph):
+    try:
+        g=json.load(open(graph))
+        nodes=len(g.get('nodes',[])) if isinstance(g,dict) else 0
+        edges=len(g.get('edges',[])) if isinstance(g,dict) else 0
+    except Exception: pass
+m={
+  'tool':'graphify',
+  'generated_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+  'repo_root': root,
+  'git_commit': git('rev-parse','HEAD'),
+  'git_branch': git('rev-parse','--abbrev-ref','HEAD'),
+  'graph': os.path.exists(graph),
+  'nodes': nodes,
+  'edges': edges,
+  'backend': os.environ.get('GRAPHIFY_BACKEND',''),
+  'query_log_disabled': os.environ.get('GRAPHIFY_QUERY_LOG_DISABLE','')
+}
+open(os.path.join(out,'manifest.json'),'w').write(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+print(json.dumps(m,ensure_ascii=False))
+PY
+  klog "grafo listo: $GRAPH"
+}
+
+cmd_update() {
+  ensure_dirs
+  export GRAPHIFY_BACKEND="${GRAPHIFY_BACKEND:-$BACKEND_DEFAULT}"
+  export GRAPHIFY_QUERY_LOG_DISABLE="${GRAPHIFY_QUERY_LOG_DISABLE:-$LOG_DISABLE_DEFAULT}"
+  if have graphify || have uv; then
+    graphify_cmd update "$ROOT" --out "$ROOT"
+  else
+    cmd_build
+  fi
+}
+
+cmd_query_like() {
+  local sub="$1"; shift
+  [ -f "$GRAPH" ] || { kerr "no existe $GRAPH. Ejecuta: scripts/kaizen-graph build"; return 2; }
+  export GRAPHIFY_QUERY_LOG_DISABLE="${GRAPHIFY_QUERY_LOG_DISABLE:-$LOG_DISABLE_DEFAULT}"
+  graphify_cmd "$sub" "$@" --graph "$GRAPH"
+}
+
+cmd_report() {
+  if [ -f "$REPORT" ]; then sed -n '1,200p' "$REPORT"; else kerr "no existe $REPORT"; return 2; fi
+}
+
+cmd_mcp() {
+  [ -f "$GRAPH" ] || { kerr "no existe $GRAPH. Ejecuta: scripts/kaizen-graph build"; return 2; }
+  klog "iniciando graphify-mcp en $MCP_BIND:$MCP_PORT (read-only graph)"
+  export GRAPHIFY_QUERY_LOG_DISABLE="${GRAPHIFY_QUERY_LOG_DISABLE:-$LOG_DISABLE_DEFAULT}"
+  if have graphify-mcp || have uv; then
+    mcp_cmd "$GRAPH" --transport http --port "$MCP_PORT" --host "$MCP_BIND"
+    return $?
+  fi
+  kerr "graphify-mcp no instalado. Instala con: uv tool install 'graphifyy[mcp]'"
+  return 2
+}
+
+usage() {
+  cat <<'USAGE'
+uso: scripts/kaizen-graph <comando> [args]
+  status                      Estado de instalación/artefactos
+  check                       Verifica integración repo-side
+  install                     Instala graphifyy (uv/pip, requiere red)
+  build                       Genera grafo local (modo seguro, sin backend semántico)
+  update                      Actualiza grafo
+  query "texto"               Consulta el grafo
+  explain "Simbolo"           Explica un componente
+  affected "Simbolo"          Impacto/dependencias
+  callers "Simbolo"           Llamadores
+  tests "Simbolo"             Pruebas relacionadas
+  path "A" "B"                Camino entre componentes
+  report                      Muestra inicio de GRAPH_REPORT.md
+  mcp                         Sirve MCP HTTP local (127.0.0.1:8765)
+USAGE
+}
+
+case "${1:-status}" in
+  status) cmd_status;;
+  check) cmd_check;;
+  install) cmd_install;;
+  build) cmd_build;;
+  update) cmd_update;;
+  query) shift; cmd_query_like query "$@";;
+  explain) shift; cmd_query_like explain "$@";;
+  affected) shift; cmd_query_like affected "$@";;
+  callers) shift; cmd_query_like callers "$@";;
+  tests) shift; cmd_query_like tests "$@";;
+  path) shift; cmd_query_like path "$@";;
+  report) cmd_report;;
+  mcp) cmd_mcp;;
+  help|-h|--help) usage;;
+  *) usage; exit 2;;
+esac

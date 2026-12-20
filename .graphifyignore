@@ -1,0 +1,49 @@
+# Graphify ignore - Kaizen Swarm
+# Objetivo: no indexar secretos, estado efímero, artefactos ni datos sensibles.
+# Complementa .gitignore (Graphify ya respeta .gitignore).
+
+# Secretos y credenciales (S-1/S-2)
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+**/secrets/**
+**/*secret*
+**/*credential*
+
+# Estado/runtime/buzones (dato efímero o potencialmente sensible)
+.kaizen/loop/state/
+.kaizen/loop/outbox/
+.kaizen/swarm/issues/
+.kaizen/team/runtime/
+.kaizen/team/inbox/
+.kaizen/team/projects/*/mailbox/
+.kaizen/vault/
+
+# Artefactos/build/caches
+.git/
+target/
+node_modules/
+__pycache__/
+*.pyc
+graphify-out/cache/
+graphify-out/.graphify/
+worktrees/
+
+# Binarios/medios grandes no útiles para grafo estructural
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.pdf
+*.zip
+*.gz
+*.tar
+*.wasm
+
+# Logs
+*.log

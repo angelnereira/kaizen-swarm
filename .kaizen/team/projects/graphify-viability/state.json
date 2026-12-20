@@ -1,0 +1,23 @@
+{
+  "slug": "graphify-viability",
+  "goal": "Integrar Graphify como capa estructural centralizada para agentes Kaizen (CLI local + MCP self-hosted + observabilidad visual) con seguridad S-1/S-2/S-15",
+  "kpi": "Grafo generado para commit actual + consulta de impacto reproducible + dashboard Grafana con metricas kaizen_graph_* + kaizen check verde",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "security",
+    "infra",
+    "dx",
+    "dev5-glue",
+    "qa",
+    "data-expert",
+    "knowledge-curator",
+    "finops",
+    "gerente"
+  ],
+  "stage": "intake",
+  "created": "2026-12-20T19:27:50Z",
+  "updated": "2026-12-20T19:27:50Z"
+}

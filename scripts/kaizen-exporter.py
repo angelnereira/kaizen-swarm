@@ -196,6 +196,37 @@ def collect():
             r.gauge("kaizen_tokens_saved_estimate", s["saved"], {"agent": a}, "Ahorro estimado contra línea base")
             r.gauge("kaizen_token_tasks_total", s["n"], {"agent": a}, "Tareas con consumo medido")
 
+
+    # Graphify (capa estructural): estado local del grafo, sin ejecutar agentes ni red.
+    gmanifest = p("graphify-out", "manifest.json")
+    ggraph = p("graphify-out", "graph.json")
+    greport = p("graphify-out", "GRAPH_REPORT.md")
+    gpresent = 1 if os.path.exists(ggraph) else 0
+    r.gauge("kaizen_graph_present", gpresent, help_text="Existe graphify-out/graph.json")
+    r.gauge("kaizen_graph_report_present", 1 if os.path.exists(greport) else 0,
+            help_text="Existe graphify-out/GRAPH_REPORT.md")
+    gm = jload(gmanifest, {})
+    if gm:
+        r.gauge("kaizen_graph_manifest_present", 1, help_text="Existe manifest.json de Graphify")
+        r.gauge("kaizen_graph_nodes_total", gm.get("nodes", 0) or 0, help_text="Nodos en el grafo Graphify")
+        r.gauge("kaizen_graph_edges_total", gm.get("edges", 0) or 0, help_text="Aristas en el grafo Graphify")
+        gen = gm.get("generated_at", "")
+        age = 0
+        if gen:
+            try:
+                t0 = datetime.datetime.fromisoformat(str(gen).replace("Z", "+00:00"))
+                age = max(0, (datetime.datetime.now(datetime.timezone.utc) - t0).total_seconds())
+            except Exception:
+                age = 0
+        r.gauge("kaizen_graph_age_seconds", age, help_text="Edad del grafo Graphify en segundos")
+        r.gauge("kaizen_graph_build_info", 1, {
+            "commit": str(gm.get("git_commit", ""))[:12],
+            "branch": str(gm.get("git_branch", "")),
+            "backend": str(gm.get("backend", ""))
+        }, "Metadata del último build de Graphify")
+    else:
+        r.gauge("kaizen_graph_manifest_present", 0, help_text="Existe manifest.json de Graphify")
+
     # Proyectos hermanos: monitoreo central de otros repos con Kaizen instalado.
     if C.get("KO_MONITOR_SIBLINGS", "1") == "1":
         parent = os.path.dirname(ROOT)
