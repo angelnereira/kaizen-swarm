@@ -3,7 +3,7 @@
 ## S-1 Cero secretos
 Nunca escribas claves, tokens, contraseñas, certificados privados ni cadenas de conexión con credenciales en código, configuración versionada, pruebas, logs, issues, PRs, diario, prompts o comentarios. Usa variables de entorno o un gestor de secretos. Versiona solo `example.env` con valores de ejemplo evidentes.
 
-## S-2 Credenciales y uso por agentes (mode-aware, ADR-0057)
+## S-2 El agente no toca credenciales (mode-aware, ADR-0057)
 - Nunca imprimas secretos, credenciales, tokens, `.env` o variables de entorno en chat, logs, issues, PRs ni artefactos.
 - En `manual`/`semi`: no leas `.env`, claves privadas, `~/.ssh`, `~/.aws`, `~/.config/gh` ni almacenes de tokens; si una tarea requiere secreto, detente y reporta (S-11).
 - En `auto`: los agentes pueden gestionar/inyectar/usar secretos mediante `kaizen-vault` (API/CLI local, auditoría sin valores) para configurar y operar proyectos; evitar exponer valores en prompts/logs cuando baste inyección por referencia. Toda operación queda auditada sin valor.
