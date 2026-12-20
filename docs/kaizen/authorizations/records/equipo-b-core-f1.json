@@ -1,0 +1,23 @@
+{
+  "id": "equipo-b-core-f1",
+  "autorizado_por": "El Presidente",
+  "alcance": [
+    "scripts/kaizen check",
+    "bash tests/run.sh",
+    "python3 -m py_compile",
+    "python3 scripts/lib/opencode_agents.py",
+    "sha256sum",
+    "git add ",
+    "git commit",
+    "scripts/kaizen-learn",
+    "scripts/kaizen check --only core",
+    "python3 scripts/lib/opencode_agents.py .opencode/agents"
+  ],
+  "motivo": "Fase 1 núcleo madre y anti-degradación tras firma de El Presidente (DEC-001)",
+  "evidencia": "El Presidente, 2026-12-16: firmó declaración y ADR-0050/0051 y abrió F1",
+  "emitido": "2026-12-17T00:34:28Z",
+  "expira": "2026-12-24T00:34:28Z",
+  "estado": "active",
+  "nota": "No habilita push a main, saltar verificacion, borrado recursivo, secretos ni desactivar gates",
+  "record_sha256": "327ee10414750638bef935e38a1531e9c0fc44a723a5205fc676c33a1b7a2cf1"
+}

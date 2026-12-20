@@ -1,0 +1,20 @@
+{
+  "slug": "core-madre",
+  "goal": "Declaración ejecutora núcleo madre: KAIZEN-CORE, catálogo, runtime reloj, tres modos y nodo hogar (borrador; F1/F2 preparatorias sin firma)",
+  "kpi": "Borradores KAIZEN-CORE y ADR-0050/0051 con hash consistente; fuentes TL-* en pending verificadas contra fuente oficial; 0 firmas emitidas por agentes; 0 cambios protegidos sin lote",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "facilitador-equipo",
+    "verificador-evidencias",
+    "architect",
+    "security",
+    "qa",
+    "rust-systems-specialist",
+    "rust-migration-architect",
+    "rust-contract-engineer",
+    "dx"
+  ],
+  "stage": "execute",
+  "created": "2026-12-17T00:12:30Z",
+  "updated": "2026-12-20T00:00:09Z"
+}

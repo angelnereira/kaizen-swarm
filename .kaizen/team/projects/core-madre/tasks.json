@@ -1,0 +1,92 @@
+[
+  {
+    "task": "F1-nucleo-madre",
+    "owner": "rust-migration-architect",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/reviews/rust-migration-architect.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F1-adr-0050-0051",
+    "owner": "architect",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0050-0051-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F1-antidegradacion-heldout",
+    "owner": "qa",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:30Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/antidegradacion-heldout.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F2-catalogo-esquema",
+    "owner": "dx",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/catalogo-esquema-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F2-fuentes-TL",
+    "owner": "verificador-evidencias",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/fuentes-TL.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F3-modos-threat-model",
+    "owner": "security",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:12:31Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/modos-threat-model.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F2-adr-0052-catalogo",
+    "owner": "architect",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:24:14Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0052-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F3-adr-0053-modos",
+    "owner": "security",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:24:14Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0053-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F4-adr-0054-runtime",
+    "owner": "rust-migration-architect",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:24:14Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0054-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  },
+  {
+    "task": "F6-adr-0055-nodos",
+    "owner": "rust-systems-specialist",
+    "due": "2026-12-24",
+    "status": "done",
+    "created": "2026-12-17T00:24:14Z",
+    "evidence_ref": ".kaizen/team/projects/core-madre/research/adr-0055-borrador.md",
+    "closed_at": "2026-12-16T00:00:00Z"
+  }
+]

@@ -534,5 +534,79 @@ jq -n --arg repo /otro/repo --arg v 0.0.1 --arg mode external-non-invasive '{rep
 ( cd "$REPO" && scripts/kaizen-sync install-hook --apply > "$TMP/sync-hook.out" 2>&1 ) && ok 'sync hook' || bad 'sync hook'
 [ -x "$REPO/.git/hooks/post-merge" ] && ok 'hook post-merge' || bad 'hook post-merge'
 unset XDG_CONFIG_HOME XDG_DATA_HOME
+# F1 — nucleo madre y anti-degradacion (ADR-0050/0051 aceptados por El Presidente).
+[ -f "$REPO/.kaizen/org/core/KAIZEN-CORE.md" ] && ok 'F1 existe KAIZEN-CORE' || bad 'F1 existe KAIZEN-CORE'
+[ "$(sha256sum "$REPO/.kaizen/org/core/KAIZEN-CORE.md" | cut -d' ' -f1)" = "$(awk '{print $1}' "$REPO/.kaizen/org/core/CORE.sha256")" ] \
+  && ok 'F1 hash canonico del nucleo' || bad 'F1 hash canonico del nucleo'
+TMPG="$(mktemp -d)"
+python3 "$REPO/scripts/lib/opencode_agents.py" "$TMPG" >/dev/null 2>&1
+core_missing=0
+for f in "$TMPG"/*.md; do
+  [ "$(grep -c 'KAIZEN-CORE:BEGIN' "$f")" = 1 ] || core_missing=$((core_missing + 1))
+done
+[ "$core_missing" = 0 ] && ok 'F1 bloque en toda definicion generada' || bad 'F1 bloque en toda definicion generada'
+[ "$(find "$TMPG" -name '*.md' | wc -l)" -ge 95 ] && ok 'F1 95+ definiciones generadas' || bad 'F1 95+ definiciones generadas'
+# Regresion del hallazgo qa/3049678350: apply ordena por recurrencia, no por titulo.
+mkdir -p "$REPO/.kaizen/learning/lessons/qa"
+cat > "$REPO/.kaizen/learning/lessons/qa/2026-01-001-failure.md" <<'EOF'
+---
+fingerprint: fp-recurrencia-baja
+agent: qa
+kind: failure
+title: MENOR_RECURRENCIA
+occurrences: 1
+applied: false
+---
+
+## Qué aprendimos
+mensaje de baja recurrencia
+EOF
+cat > "$REPO/.kaizen/learning/lessons/qa/2026-01-002-failure.md" <<'EOF'
+---
+fingerprint: fp-recurrencia-alta
+agent: qa
+kind: failure
+title: MAYOR_RECURRENCIA
+occurrences: 5
+applied: false
+---
+
+## Qué aprendimos
+mensaje de alta recurrencia
+EOF
+( cd "$REPO" && scripts/kaizen-learn apply qa ) >/dev/null 2>&1
+python3 - "$REPO/.kaizen/org/prompts/qa.md" <<'PYTEST'
+import sys
+s=open(sys.argv[1],encoding='utf-8').read()
+assert 'MAYOR_RECURRENCIA' in s and 'MENOR_RECURRENCIA' in s, 'lecciones no aplicadas'
+assert s.index('MAYOR_RECURRENCIA') < s.index('MENOR_RECURRENCIA'), 'orden por recurrencia incorrecto'
+PYTEST
+[ $? = 0 ] && ok 'F1 learn apply ordena por recurrencia' || bad 'F1 learn apply ordena por recurrencia'
+
+# DD-01..DD-06 y Fase 8: registro documents, sin activacion de reglas ni modos.
+for dd in DD-01 DD-02 DD-03 DD-04 DD-05 DD-06; do
+  grep -q "$dd" "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok "operativas $dd registrada" || bad "operativas $dd registrada"
+done
+grep -q 'El Presidente: ____________________' "$REPO/docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md" && ok 'operativas bloque de firma en blanco' || bad 'operativas bloque de firma en blanco'
+grep -q '^Estado: aceptado' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 aceptado' || bad 'ADR-0056 aceptado'
+grep -q 'Angel Nereira' "$REPO/docs/kaizen/adr/0056-decisiones-operativas.md" && ok 'ADR-0056 firmado' || bad 'ADR-0056 firmado'
+grep -q 'Angel Nereira' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'ADR-0053 firmado' || bad 'ADR-0053 firmado'
+grep -q '### Fase 8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && grep -q 'Gate F8' "$REPO/docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md" && ok 'Fase 8 con gate' || bad 'Fase 8 con gate'
+grep -q 'OP-016' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && ok 'fuentes operativas con correcciones' || bad 'fuentes operativas con correcciones'
+# Ninguna derogacion se aplico: las reglas y denylists siguen vigentes.
+grep -q '^## S-2 El agente no toca credenciales' "$REPO/.kaizen/security/SECURITY-RULES.md" && ok 'S-2 sigue vigente' || bad 'S-2 sigue vigente'
+grep -q '^## S-12 Secreto filtrado' "$REPO/.kaizen/security/SECURITY-RULES.md" && ok 'S-12 sigue vigente' || bad 'S-12 sigue vigente'
+grep -q 'no se permite push' "$REPO/contrib/fastpath/kaizen-authorize.sh" && ok 'denylist de push vigente' || bad 'denylist de push vigente'
+grep -q 'KZ_AUTONOMY_MODE' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'interruptor de modo documentado' || bad 'interruptor de modo documentado'
+
+# Preparacion de Fase 8: artefactos disenados, sin instalacion ni activacion.
+[ -f "$REPO/.kaizen/team/projects/core-madre/research/f8-casos-aceptacion.md" ] && ok 'F8 casos de aceptacion disenados' || bad 'F8 casos de aceptacion disenados'
+[ -f "$REPO/.kaizen/team/projects/core-madre/research/f8-piezas-borrador.md" ] && ok 'F8 piezas como borrador' || bad 'F8 piezas como borrador'
+grep -q 'OP-016' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && grep -q 'v3.13.3' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && ok 'F8 pins publicados registrados' || bad 'F8 pins publicados registrados'
+[ ! -d "$REPO/.kaizen/skills" ] && ok 'F8 skills no instaladas' || bad 'F8 skills no instaladas'
+[ ! -f "$REPO/.kaizen/org/prompts/infra-operator.md" ] && ok 'F8 agente infra-operator no creado' || bad 'F8 agente infra-operator no creado'
+[ ! -f "$REPO/.kaizen/org/prompts/shell-expert.md" ] && ok 'F8 agente shell-expert no creado' || bad 'F8 agente shell-expert no creado'
+grep -q 'KZ_AUTONOMY_MODE' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'F8 interruptor documentado' || bad 'F8 interruptor documentado'
+
 printf '\n%d pruebas pasadas, %d fallidas\n' "$PASS" "$FAILN"
 [ "$FAILN" = 0 ]

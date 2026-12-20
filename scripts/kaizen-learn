@@ -72,7 +72,7 @@ lesson_lines() { # agent -> "- TITLE (xN, kind): lesson"
     local body; body="$(sed -n '/^## Qué aprendimos$/,/^## /p' "$f" | sed -n '2p')"
     printf '%s' "- $t (x${n:-1}, $k): $body"
     printf '\t%s\t%s\n' "${n:-1}" "$(sed -n 's/^fingerprint: //p' "$f" | head -1)"
-  done | sort -t$'\t' -k1,1rn | head -n "$KL_MAX_LESSONS" | cut -f1
+  done | sort -t$'\t' -k2,2rn -k1,1 | head -n "$KL_MAX_LESSONS" | cut -f1
 }
 
 cmd_digest() {
