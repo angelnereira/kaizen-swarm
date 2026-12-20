@@ -1,7 +1,7 @@
 ## Resumen
-Declaración ejecutora firmada por El Presidente (DEC-001): ADR-0050/0051 aceptados y Fase 1 ejecutada; ADR-0052..0055 propuestos. El 2026-12-17 se registran seis decisiones operativas definitivas (DD-01..DD-06), ADR-0056 propuesto y la Fase 8 «Operaciones» con gates, sin activar `auto`.
+Declaración ejecutora firmada por El Presidente (DEC-001): ADR-0050/0051 aceptados y Fase 1 ejecutada; ADR-0052..0055 propuestos. El 2026-12-17 se registran seis decisiones operativas definitivas (DD-01..DD-06) y la Fase 8 «Operaciones» con gates; ADR-0056 y ADR-0053 firmados por Angel Nereira el 2026-12-19. `auto` sigue inactivo: preparación de pins, casos sintéticos y piezas sin activar.
 
-Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commit de firma 2026-12-19
+Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commits 863dfb9..F8
 
 ## Componente afectado
 `docs/kaizen/DECLARACION-EJECUTORA-CORE-MADRE.md` (§4 Fase 8), `docs/kaizen/KAIZEN-DECISIONES-OPERATIVAS.md`, `docs/kaizen/adr/0050..0056`, `.kaizen/org/core/`, `.kaizen/team/projects/core-madre/` y `tests/run.sh`.
@@ -35,6 +35,7 @@ Tarea: F1, F2, F7 y Fase 8 (declaración core-madre, ADR-0050..0056); commit de 
 - [x] `KAIZEN-CORE.md` y ADR-0050/0051 aceptados por firma humana e inyectados en 97 definiciones.
 - [x] Fuentes `TL-*` registradas como `pending` (11 investigadas, 0 `verified`, REG-EV-01).
 - [x] DD-01..DD-06 registradas con cuerpo intacto; ADR-0056 y ADR-0053 firmados por Angel Nereira el 2026-12-19; Fase 8 con Gate F8; OP-* `pending` con dos correcciones y una contradicción de licencia.
+- [x] Preparación F8: 15 versiones/digests publicados por emisor (no verificados localmente), seis casos de aceptación sintéticos diseñados (no ejecutados) y dos agentes + nueve skills como borradores; nada instalado ni activado.
 
 ## Aprendizaje (opcional)
 Un documento con firma vacía no cambia gobernanza: se versiona como borrador y solo el humano lo activa.

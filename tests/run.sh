@@ -599,5 +599,14 @@ grep -q '^## S-12 Secreto filtrado' "$REPO/.kaizen/security/SECURITY-RULES.md" &
 grep -q 'no se permite push' "$REPO/contrib/fastpath/kaizen-authorize.sh" && ok 'denylist de push vigente' || bad 'denylist de push vigente'
 grep -q 'KZ_AUTONOMY_MODE' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'interruptor de modo documentado' || bad 'interruptor de modo documentado'
 
+# Preparacion de Fase 8: artefactos disenados, sin instalacion ni activacion.
+[ -f "$REPO/.kaizen/team/projects/core-madre/research/f8-casos-aceptacion.md" ] && ok 'F8 casos de aceptacion disenados' || bad 'F8 casos de aceptacion disenados'
+[ -f "$REPO/.kaizen/team/projects/core-madre/research/f8-piezas-borrador.md" ] && ok 'F8 piezas como borrador' || bad 'F8 piezas como borrador'
+grep -q 'OP-016' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && grep -q 'v3.13.3' "$REPO/.kaizen/team/projects/core-madre/research/fuentes-operativas.md" && ok 'F8 pins publicados registrados' || bad 'F8 pins publicados registrados'
+[ ! -d "$REPO/.kaizen/skills" ] && ok 'F8 skills no instaladas' || bad 'F8 skills no instaladas'
+[ ! -f "$REPO/.kaizen/org/prompts/infra-operator.md" ] && ok 'F8 agente infra-operator no creado' || bad 'F8 agente infra-operator no creado'
+[ ! -f "$REPO/.kaizen/org/prompts/shell-expert.md" ] && ok 'F8 agente shell-expert no creado' || bad 'F8 agente shell-expert no creado'
+grep -q 'KZ_AUTONOMY_MODE' "$REPO/docs/kaizen/adr/0053-modos-de-autonomia.md" && ok 'F8 interruptor documentado' || bad 'F8 interruptor documentado'
+
 printf '\n%d pruebas pasadas, %d fallidas\n' "$PASS" "$FAILN"
 [ "$FAILN" = 0 ]

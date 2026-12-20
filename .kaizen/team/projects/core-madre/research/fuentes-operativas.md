@@ -39,3 +39,28 @@ Con `retrieved: 2026-12-17`, `verified_by` vacío y `status: pending` para OP-00
 ## 4. Hallazgo para el outbox
 
 `OP-005` (licencia de Infisical declarada MIT frente a `NOASSERTION`) y `OP-016` (existencia del MCP oficial de OpenTofu, de solo lectura) se reportan como hallazgos `kind: finding` en el outbox local S-11; el agente no corrige el documento del Presidente sin su autorización.
+
+---
+
+## 5. Versiones y digests publicados por el emisor (consulta 2026-12-19)
+
+> **Sigue en `pending`.** Son digests **publicados por el emisor** consultados en APIs oficiales; no los calculé yo descargando el artefacto. S-9 exige descargar, comparar el digest local y firma humana antes de dar de alta en el catálogo. Ninguno se instaló ni se activó.
+
+| ID | Herramienta | Versión fijada | Digest publicado (origen) |
+| --- | --- | --- | --- |
+| OP-001 | SOPS | `v3.13.3` (2026-07-23) | Release GitHub: p. ej. `sops-v3.13.3.amd64.exe` `sha256:a4a9a398858fe8b2ef72d9686d930bf7c5cece9be74ad83ac3b53cfdd70e6b1c` |
+| OP-002 | age | `v1.4.0` (2026-12-01) | Release GitHub: `age-v1.4.0-darwin-amd64.tar.gz` `sha256:1e85787809b37cd1917f67029f47f47ee9c9940545beb1f60e08ee5feac3fade`; **usar claves post-cuánticas**, no X25519 heredadas |
+| OP-003 | sops-mcp | PyPI `0.12.2` | wheel `sha256:42a6ab19b7432f0c1ae82869a25b25710e8321d2c6b8e9c26822af70c8805a31` |
+| OP-004 | OpenBao | `v2.7.4` (2026-12-17) | `checksums.txt` `sha256:981220722918d0631b63947fd51ed25bba66ac003a99cb6d76b4d5ef86d3c9ef` |
+| OP-005 | Infisical | `v0.167.29` (2026-12-17) | Release sin assets; licencia API `NOASSERTION` — **sin resolver**, no citar MIT |
+| OP-006 | kubernetes-mcp-server | `v0.2.0` (2026-12-07) | `kubernetes-mcp-server-0.2.0-linux-arm64.mcpb` `sha256:ddf9a1d48abaab3240c4a666e782a7243f0e1d5d8d1b28b05fac5f83b4c7d91d` |
+| OP-007 | kmcp (kagent) | `v0.4.0` (2026-09-17) | `kmcp-darwin-amd64` `sha256:9551c4fec445842ed2a8ce37b32b360523bf2a1bdf054b788284554b5144afb8` |
+| OP-008 | MCP Lifecycle Operator | `v0.4.0` (2026-11-04) | `install.yaml` `sha256:c2dd00cdf8b60604997c1ac8fb1f4d49baf6c31f0cd899666642d2d8cd5b09a5` |
+| OP-009 | caddy-mcp | PyPI `2.3.14` (MIT) | wheel `sha256:cabfb4c464febd859054da3ef50edf0cb9750cb46d0f58d48b03a31e1e8339bb` |
+| OP-011 | ccdesk | PyPI `0.3.2` | wheel `sha256:4cb04b5088874ecde70c7c85ad1ccb58b2877686d49c4a06f4904be45e0de388` |
+| OP-012 | vadgr-computer-use | PyPI `0.7.8` (Apache-2.0) | wheel `sha256:1c905c200d0e2190bb3512ecf0c58f1b683900ad15288cef00c14a732fb10535` |
+| OP-013 | Bitbound.ComputerUseDotnet | NuGet `0.1.18` | Sin digest consultado: NuGet index solo enumera versiones |
+| OP-014 | ai-desktop | PyPI `0.5.0` | wheel `sha256:cd3263235b87e484fad8a0f7f6adb6f54cc0a86ed00eaf353f36cf98ca4676be` |
+| OP-015 | Playwright MCP | npm `0.0.88` (Apache-2.0) | integrity `sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==`; **el borrador citaba 0.0.87** (TL-004, 2026-12-16): fijar la más reciente tras espera de 2 semanas |
+| OP-016 | OpenTofu MCP (oficial, solo lectura) | npm `0.1.5` (MPL-2.0) | integrity `sha512-fRSANKrU4IynNGIMCIpJPVErcUYGElXP6iLGlVQiI2XiW/q5MdNAPphvuqUSdLr+x9OuvqdVVC1dWZHbaJWTmg==`; no sustituye al CLI para `init/plan/apply` |
+| OP-010 | Containarium | — | `api.github.com/repos/containarium/containarium` → 404: no verificable con ese nombre; requiere URL oficial |
