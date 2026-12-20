@@ -1,0 +1,7 @@
+{
+  "runtime": "codex",
+  "enabled": false,
+  "default": false,
+  "command": "codex",
+  "note": "Integración futura. No implementada."
+}

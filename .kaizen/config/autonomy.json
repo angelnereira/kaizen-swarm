@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "mode": "auto",
+  "default_for_new_installs": "auto",
+  "set_by": "angel-nereira",
+  "set_at": "2026-12-20T14:43:20Z",
+  "history": [
+    {
+      "at": "2026-12-20T00:00:00Z",
+      "from": "legacy:KL_AUTONOMY=3",
+      "to": "auto",
+      "by": "presidente-via-b",
+      "reason": "ADR-0057 / directiva KAIZEN-AUTONOMY-DIRECTIVA.md"
+    },
+    {
+      "at": "2026-12-20T14:43:20Z",
+      "from": "auto",
+      "to": "auto",
+      "by": "angel-nereira",
+      "reason": "kaizen-mode set"
+    }
+  ]
+}

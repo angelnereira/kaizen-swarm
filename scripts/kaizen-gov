@@ -1,21 +1,54 @@
 #!/usr/bin/env python3
-"""kaizen-gov: responsabilidades, obligaciones y participación estructural (RACI) de los agentes."""
+"""kaizen-gov: responsabilidades, obligaciones y participación estructural (RACI) de los agentes.
+
+Fuente de modo: .kaizen/config/autonomy.json (ADR-0057) con compat KL_AUTONOMY.
+"""
 import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
-ROOT = os.environ.get("KAZEN_ROOT", os.getcwd())
-GOV = os.path.join(ROOT, ".kaizen/gov/governance.json")
+ROOT = Path(os.environ.get("KAZEN_ROOT", os.getcwd()))
+GOV = ROOT / ".kaizen/gov/governance.json"
 SYSTEM = {"humano", "kaizen-notify", "kaizen-installer", "kaizen-eval", "kaizen-equipo", "*"}
 CODES = ["R", "A", "C", "I", "V"]
+MODES = ("manual", "semi", "auto")
+MODE_TO_LEVEL = {"manual": 1, "semi": 2, "auto": 3}
+LEVEL_TO_MODE = {1: "manual", 2: "semi", 3: "auto"}
 
 
 def load():
-    if not os.path.exists(GOV):
+    if not GOV.exists():
         print("sin gobernanza: ejecuta `kaizen-gov regenerate`")
         sys.exit(1)
-    return json.load(open(GOV, encoding="utf-8"))
+    return json.loads(GOV.read_text(encoding="utf-8"))
+
+
+def load_mode():
+    cfg = ROOT / ".kaizen/config/autonomy.json"
+    if cfg.exists():
+        try:
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+            mode = data.get("mode")
+            if mode in MODES:
+                return mode, str(cfg.relative_to(ROOT))
+        except Exception:
+            pass
+    env_mode = os.environ.get("KZ_AUTONOMY_MODE", "").strip().lower()
+    if env_mode in MODES:
+        return env_mode, "env:KZ_AUTONOMY_MODE"
+    level = os.environ.get("KL_AUTONOMY", "").strip()
+    if level.isdigit() and int(level) in LEVEL_TO_MODE:
+        return LEVEL_TO_MODE[int(level)], "env:KL_AUTONOMY"
+    env = ROOT / ".kaizen/config.env"
+    if env.exists():
+        for line in env.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("KL_AUTONOMY="):
+                v = line.split("=", 1)[1].strip().strip('"').strip("'")
+                if v.isdigit() and int(v) in LEVEL_TO_MODE:
+                    return LEVEL_TO_MODE[int(v)], "config.env:KL_AUTONOMY"
+    return "manual", "default"
 
 
 def expand(roles, agents):
@@ -33,7 +66,7 @@ def cmd_check(args):
     agents, procs = d.get("agents", {}), d.get("processes", {})
     errors = []
     prompts = [os.path.basename(p)[:-3] for p in
-               __import__("glob").glob(os.path.join(ROOT, ".kaizen/org/prompts/*.md"))
+               __import__("glob").glob(os.path.join(str(ROOT), ".kaizen/org/prompts/*.md"))
                if not p.endswith("_template.md")]
     for a in prompts:
         if a not in agents:
@@ -98,32 +131,87 @@ def cmd_who(args):
     return 0
 
 
+def can_do(info, action, mode):
+    rights = info.get("decision_rights", {})
+    parts = set(info.get("participates_in", []))
+    execute = bool(rights.get("execute"))
+    recommend = bool(rights.get("recommend"))
+    approve = bool(rights.get("approve"))
+    veto = rights.get("veto")
+    # backward compat actions
+    legacy = {
+        "approve": approve,
+        "recommend": recommend,
+        "execute": execute,
+        "veto": veto,
+        "deploy": "deployment" in parts,
+        "change": "change" in parts,
+        "decide": "decision" in parts,
+        "learn": "retro" in parts,
+    }
+    if action in legacy:
+        return legacy[action], "legacy"
+    # expanded capabilities (ADR-0057 / directiva 2026-12-20)
+    if action == "read":
+        return True, "all-agents"
+    if action in ("write", "create", "modify", "delete"):
+        return execute, "execute-right"
+    if action in ("install", "configure", "configure_environment", "manage_process", "manage_service", "manage_container"):
+        if mode == "auto":
+            return execute, "mode:auto+execute"
+        if mode == "semi":
+            return execute and ("change" in parts or "deployment" in parts or "audit" in parts), "mode:semi+execute+ops"
+        return False, "mode:manual"
+    if action in ("manage_agents", "manage_runtime", "manage_queue", "manage_notifications"):
+        if mode == "auto":
+            return execute, "mode:auto+execute"
+        return execute and ("orchestration" in parts or "change" in parts), "execute+orchestration"
+    if action in ("manage_credentials", "read_secret", "write_secret", "inject_secret"):
+        if mode == "auto":
+            return execute, "mode:auto+execute (Fase 4: vault autonomo; sin grant humano por uso)"
+        if mode == "semi":
+            return execute and ("security" in parts or "change" in parts), "mode:semi+security/change"
+        return False, "mode:manual"
+    if action in ("commit", "push", "create_pull_request", "merge"):
+        if mode == "auto":
+            return execute, "mode:auto+execute (Fase 5: git autonomo)"
+        if mode == "semi":
+            return execute and ("change" in parts), "mode:semi+change"
+        return False, "mode:manual"
+    if action in ("publish",):
+        if mode == "auto":
+            return execute and ("deployment" in parts or "change" in parts or "release" in parts), "mode:auto+deploy/change"
+        return False, "mode:manual|semi"
+    if action in ("computer_use",):
+        if mode == "auto":
+            return execute, "mode:auto+execute (Fase 10; herramientas instaladas)"
+        return False, "mode:manual|semi"
+    if action in ("network_access",):
+        return execute, "execute-right"
+    if action in ("self_modify", "modify_governance"):
+        if mode == "auto":
+            return execute, "mode:auto+execute (Fase 6; con pruebas/rollback)"
+        return False, "mode:manual|semi"
+    return None, "unknown-action"
+
+
 def cmd_can(args):
     d = load()
     if len(args) < 2:
-        print("uso: kaizen-gov can <agente> <approve|recommend|execute|veto|deploy|change|decide|learn>")
+        print("uso: kaizen-gov can <agente> <accion>")
+        print("acciones: approve recommend execute veto deploy change decide learn read write create modify delete install configure configure_environment manage_process manage_service manage_container manage_agents manage_runtime manage_queue manage_credentials read_secret write_secret inject_secret commit push create_pull_request merge publish computer_use network_access self_modify modify_governance manage_notifications")
         return 2
     aid, action = args[:2]
     info = d["agents"].get(aid)
     if not info:
         print("agente desconocido: " + aid)
         return 2
-    rights = info.get("decision_rights", {})
-    mapping = {
-        "approve": rights.get("approve", False),
-        "recommend": rights.get("recommend", False),
-        "execute": rights.get("execute", False),
-        "veto": rights.get("veto"),
-        "deploy": "deployment" in info.get("participates_in", []),
-        "change": "change" in info.get("participates_in", []),
-        "decide": "decision" in info.get("participates_in", []),
-        "learn": "retro" in info.get("participates_in", []),
-    }
-    if action not in mapping:
+    mode, mode_src = load_mode()
+    val, reason = can_do(info, action, mode)
+    if val is None:
         print("acción desconocida: " + action)
         return 2
-    val = mapping[action]
-    print(f"{aid} → {action}: {val}")
+    print(f"{aid} → {action}: {val} (mode={mode}, source={mode_src}, reason={reason})")
     return 0 if val else 1
 
 
@@ -163,9 +251,9 @@ def cmd_report(args):
             who = ", ".join(f"{c}: " + ", ".join(expand(codes.get(c, []), d["agents"])) for c in CODES if codes.get(c))
             lines.append(f"- **{stage}** — {who}")
         lines.append("")
-    path = os.path.join(ROOT, "docs/kaizen/org/GOBIERNO.md")
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    path = ROOT / "docs/kaizen/org/GOBIERNO.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("reporte: docs/kaizen/org/GOBIERNO.md")
     return 0
 
@@ -174,7 +262,7 @@ def main():
     args = sys.argv[1:]
     cmd = args[0] if args else "check"
     if cmd == "regenerate":
-        return subprocess.call([sys.executable, os.path.join(ROOT, "scripts/lib/gov_seed.py")], env=dict(os.environ, KAZEN_ROOT=ROOT))
+        return subprocess.call([sys.executable, str(ROOT / "scripts/lib/gov_seed.py")], env=dict(os.environ, KAZEN_ROOT=str(ROOT)))
     if cmd == "check":
         return cmd_check(args[1:])
     if cmd == "raci":
@@ -189,7 +277,8 @@ def main():
         return cmd_report(args[1:])
     if cmd == "status":
         d = load()
-        print(f"agentes={len(d['agents'])} procesos={len(d['processes'])} owner={d['owner']}")
+        mode, src = load_mode()
+        print(f"agentes={len(d['agents'])} procesos={len(d['processes'])} owner={d['owner']} mode={mode} mode_source={src}")
         return 0
     print("uso: kaizen-gov check|raci|who|can|obligations|report|status|regenerate")
     return 2

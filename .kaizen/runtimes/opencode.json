@@ -1,0 +1,17 @@
+{
+  "runtime": "opencode",
+  "enabled": true,
+  "default": true,
+  "command": "opencode",
+  "run_args": ["run"],
+  "health_args": ["--version"],
+  "supports": {
+    "discover": true,
+    "health": true,
+    "configure": "partial",
+    "start": "partial",
+    "status": "partial",
+    "cancel": false,
+    "collect_result": "partial"
+  }
+}
