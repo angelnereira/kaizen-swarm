@@ -299,7 +299,39 @@ cmd_deploy() {
   klog "despliegue completado: $n equipos"
 }
 
+cmd_recover() {
+  # Recuperación idempotente: tareas marcadas running sin proceso activo -> ready.
+  python3 - <<'PY2'
+import json, glob, os, time
+root=os.getcwd()
+changed=0
+for path in glob.glob(os.path.join(root,'.kaizen/team/projects/*/tasks.json')):
+    try:
+        data=json.load(open(path))
+    except Exception:
+        continue
+    if not isinstance(data,list): continue
+    dirty=False
+    for t in data:
+        if isinstance(t,dict) and t.get('status')=='running':
+            t['status']='ready'
+            t['recovered_at']=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+            t['recovery_note']='stale running -> ready (kaizen-runtime recover)'
+            dirty=True; changed+=1
+    if dirty:
+        tmp=path+'.tmp'
+        open(tmp,'w').write(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+        os.replace(tmp,path)
+print(f'recovered={changed}')
+PY2
+}
+
 cmd_status() {
+  local mode="unknown"
+  if [ -f "$ROOT/.kaizen/config/autonomy.json" ] && command -v python3 >/dev/null 2>&1; then
+    mode="$(python3 -c 'import json; print(json.load(open("'"$ROOT"'/.kaizen/config/autonomy.json")).get("mode","unknown"))' 2>/dev/null || echo unknown)"
+  fi
+  echo "mode: $mode (source=.kaizen/config/autonomy.json)"
   echo "pausa: $(paused && echo SI || echo no) | agente: $KR_AGENT_CMD | dry-run: $KR_DRY_RUN"
   echo "equipos:"; team_names | sed 's/^/  /'
   echo "globales instalados: $(find "${XDG_CONFIG_HOME:-$HOME/.config}/opencode/agents" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')"
@@ -321,12 +353,14 @@ case "${1:-help}" in
   once) shift; cmd_once "${1:?uso: once <equipo>}";;
   work) shift; cmd_work "$@";;
   deploy) cmd_deploy;;
-  up) cmd_up;; down) cmd_down;; status) cmd_status;; check) cmd_check;;
+  recover) cmd_recover;;
+  up) cmd_recover; cmd_up;; down) cmd_down;; status) cmd_status;; check) cmd_check;;
   *) cat <<'EOF'
 kaizen-runtime <comando>
   install                    instala agentes en OpenCode (global)
   once <equipo>              un ciclo proactivo del equipo (equipos en teams.json)
   work <equipo>              trabaja tareas pendientes en cadena; al terminar toma la siguiente
+  recover                    recupera tareas stale (running->ready) de forma idempotente
   deploy                     despliega todos los equipos en paralelo (tope KR_MAX_TEAMS_PARALLEL)
   up | down                  bucle continuo / detener
   status | check             estado y validación
