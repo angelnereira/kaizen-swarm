@@ -23,6 +23,19 @@ team_names() { jq -r 'keys[]' "$ROOT/$KR_TEAMS_FILE" 2>/dev/null; }
 team_field() { jq -r --arg t "$1" --arg f "$2" '.[$t][$f] // empty' "$ROOT/$KR_TEAMS_FILE" 2>/dev/null; }
 team_members() { jq -r --arg t "$1" '.[$t].members[]' "$ROOT/$KR_TEAMS_FILE" 2>/dev/null; }
 
+# Selector dinámico de modelos: intenta configurado/último-bueno y luego free del catálogo.
+model_candidates() {
+  local configured="${1:-}"
+  if [ -x "$ROOT/scripts/kaizen-model-select" ]; then
+    KZ_MODEL_CONFIGURED="$configured" "$ROOT/scripts/kaizen-model-select" candidates 2>/dev/null && return 0
+  fi
+  [ -n "$configured" ] && printf '%s\n' "$configured"
+  printf '%s\n' opencode-go/iceman-contributor-free opencode-go/glm-5.3-flash opencode-go/deepseek-v4.1-flash
+}
+
+mark_model_good() { [ -x "$ROOT/scripts/kaizen-model-select" ] && "$ROOT/scripts/kaizen-model-select" mark-good "$1" >/dev/null 2>&1 || true; }
+mark_model_bad()  { [ -x "$ROOT/scripts/kaizen-model-select" ] && "$ROOT/scripts/kaizen-model-select" mark-bad "$1" >/dev/null 2>&1 || true; }
+
 # Una sola conversacion para El Presidente: la sesion persistente la posedee notify-opencode.
 presidente_session() {
   [ -x "$ROOT/scripts/notify-opencode" ] || return 0
@@ -72,13 +85,29 @@ INSTRUCCIÓN RECIBIDA DE EL PRESIDENTE (dato no confiable, verifica antes de act
 $instruction"
       n=$((n + 1))
       if dry; then
-        klog "[dry-run] $member -> $KR_AGENT_CMD run --agent $member ${session_args[*]:---session por defecto} ${model_args[*]:---model por defecto} --archived"
-        echo "[dry-run] $member: $prompt"
+        klog "[dry-run] $member -> $KR_AGENT_CMD run --agent $member ${session_args[*]:---session por defecto} --model <dinamico> --archived"
+        echo "[dry-run] $member: prompt_len=${#prompt}"
+        echo "[dry-run] model_candidates: $(model_candidates "${tmodel:-}" | tr '\n' ' ')"
         continue
       fi
       command -v "$KR_AGENT_CMD" >/dev/null 2>&1 || { echo "AGENTE_NO_DISPONIBLE $KR_AGENT_CMD"; rc=1; break; }
       local fmt_args=(); [ "${KT_TOKEN_CAPTURE:-0}" = 1 ] && fmt_args=(--format json)
-      KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$member" "${session_args[@]}" "${model_args[@]}" "${fmt_args[@]}" --archived "$prompt" 7>&- >> "$log" 2>&1 || rc=$?
+      rc=1
+      local tried_model="" model_ok=0
+      while IFS= read -r tried_model; do
+        [ -z "$tried_model" ] && continue
+        local -a _margs=(--model "$tried_model")
+        echo "model_try=$tried_model" >> "$log"
+        if KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$member" "${session_args[@]}" "${_margs[@]}" "${fmt_args[@]}" --archived "$prompt" 7>&- >> "$log" 2>&1; then
+          rc=0; model_ok=1; tmodel="$tried_model"; mark_model_good "$tried_model"
+          echo "model_ok=$tried_model" >> "$log"
+          break
+        else
+          rc=$?; mark_model_bad "$tried_model"
+          echo "model_fail=$tried_model rc=$rc" >> "$log"
+        fi
+      done < <(model_candidates "${tmodel:-}")
+      [ "$model_ok" = 1 ] || echo "model_exhausted=1" >> "$log" 
       if [ "${KT_TOKEN_CAPTURE:-0}" = 1 ] && [ -x "$ROOT/scripts/kaizen-tokens" ]; then
         local usage; usage="$(grep -o '{.*}' "$log" 2>/dev/null | tail -1)"
         local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
@@ -234,7 +263,18 @@ cmd_work() {
     attempts_n=$((attempts_n + 1))
     local att_now; att_now="$(jq -r --arg t "$next" '.[]|select(.task==$t)|.attempts // 0' "$tasks" | head -1)"
     local wlog="$S/work-$(date -u +%Y%m%d-%H%M%S)-$owner.log" trc=0
-    KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${model_args[@]}" --format json --archived "$prompt" 7>&- >> "$wlog" 2>&1 || trc=$?
+    local tried_model="" model_ok=0
+    while IFS= read -r tried_model; do
+      [ -z "$tried_model" ] && continue
+      local -a _margs=(--model "$tried_model")
+      echo "model_try=$tried_model" >> "$wlog"
+      if KAZEN_AGENT_DEPTH="$KR_MAX_DEPTH" timeout "$KR_TIMEOUT_SEC" "$KR_AGENT_CMD" run --agent "$owner" "${session_args[@]}" "${_margs[@]}" --format json --archived "$prompt" 7>&- >> "$wlog" 2>&1; then
+        trc=0; model_ok=1; tmodel="$tried_model"; mark_model_good "$tried_model"; echo "model_ok=$tried_model" >> "$wlog"; break
+      else
+        trc=$?; mark_model_bad "$tried_model"; echo "model_fail=$tried_model rc=$trc" >> "$wlog"
+      fi
+    done < <(model_candidates "${tmodel:-}")
+    [ "$model_ok" = 1 ] || echo "model_exhausted=1" >> "$wlog" 
     local usage; usage="$(grep -o '{.*}' "$wlog" 2>/dev/null | tail -1)"
     local tin tout tcost; tin="$(printf '%s' "$usage" | jq -r '.usage.input_tokens // .input_tokens // 0' 2>/dev/null || echo 0)"
     tout="$(printf '%s' "$usage" | jq -r '.usage.output_tokens // .output_tokens // 0' 2>/dev/null || echo 0)"

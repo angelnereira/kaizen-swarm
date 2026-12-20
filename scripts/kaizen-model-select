@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Selector dinámico de modelos para Kaizen (fallback automático, preferencia free)."""
+from __future__ import annotations
+import json, os, subprocess, sys, time
+from pathlib import Path
+
+ROOT = Path(os.environ.get('KAZEN_ROOT') or os.getcwd())
+STATE = ROOT / '.kaizen/config/model-state.json'
+PREFERRED_FREE = [
+    'opencode-go/subq-savant-1.4-free',
+    'opencode-go/iceman-contributor-free',
+    'opencode-go/glm-5.3-flash',
+    'opencode-go/deepseek-v4.1-flash',
+    'opencode-go/hy4-flash',
+]
+
+
+def load_state():
+    if STATE.exists():
+        try:
+            return json.loads(STATE.read_text())
+        except Exception:
+            return {}
+    return {}
+
+
+def save_state(data):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix('.tmp')
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    tmp.replace(STATE)
+
+
+def opencode_models():
+    try:
+        cp = subprocess.run(['opencode', 'models'], capture_output=True, text=True, timeout=20)
+        if cp.returncode != 0:
+            return []
+        return [l.strip() for l in cp.stdout.splitlines() if l.strip() and '/' in l]
+    except Exception:
+        return []
+
+
+def free_candidates(configured=None):
+    st = load_state()
+    bad = set(st.get('failed', []))
+    last_good = st.get('last_good')
+    models = opencode_models()
+    # Prefer opencode-go free models
+    catalog_free = [m for m in models if m.startswith('opencode-go/') and ('free' in m.lower() or m in PREFERRED_FREE)]
+    # If catalog unavailable, use preferred list
+    if not catalog_free:
+        catalog_free = list(PREFERRED_FREE)
+    ordered = []
+    def add(m):
+        if m and m not in ordered:
+            ordered.append(m)
+    add(configured)
+    add(last_good)
+    for m in PREFERRED_FREE:
+        if m in catalog_free or not models:
+            add(m)
+    for m in catalog_free:
+        add(m)
+    # deprioritize known bad but keep as last resort
+    good = [m for m in ordered if m not in bad]
+    bad_tail = [m for m in ordered if m in bad]
+    return good + bad_tail
+
+
+def cmd_list(configured=None):
+    cands = free_candidates(configured)
+    st = load_state()
+    print(json.dumps({'configured': configured, 'last_good': st.get('last_good'), 'candidates': cands, 'failed': st.get('failed', [])}, ensure_ascii=False, indent=2))
+
+
+def cmd_pick(configured=None):
+    cands = free_candidates(configured)
+    if not cands:
+        print(configured or 'opencode-go/iceman-contributor-free')
+        return
+    print(cands[0])
+
+
+def cmd_mark_good(model):
+    st = load_state()
+    st['last_good'] = model
+    st['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    failed = [m for m in st.get('failed', []) if m != model]
+    st['failed'] = failed
+    save_state(st)
+    print(json.dumps({'ok': True, 'last_good': model}, ensure_ascii=False))
+
+
+def cmd_mark_bad(model):
+    st = load_state()
+    failed = st.get('failed', [])
+    if model and model not in failed:
+        failed.append(model)
+    st['failed'] = failed[-50:]
+    st['updated_at'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+    save_state(st)
+    print(json.dumps({'ok': True, 'failed': st['failed']}, ensure_ascii=False))
+
+
+def main(argv):
+    cmd = argv[1] if len(argv) > 1 else 'pick'
+    configured = os.environ.get('KZ_MODEL_CONFIGURED') or (argv[2] if len(argv) > 2 and cmd in ('list','pick') else None)
+    if cmd == 'list':
+        cmd_list(configured); return 0
+    if cmd == 'pick':
+        cmd_pick(configured); return 0
+    if cmd == 'candidates':
+        # one per line for shell consumption
+        for m in free_candidates(configured):
+            print(m)
+        return 0
+    if cmd == 'mark-good':
+        cmd_mark_good(argv[2] if len(argv) > 2 else ''); return 0
+    if cmd == 'mark-bad':
+        cmd_mark_bad(argv[2] if len(argv) > 2 else ''); return 0
+    print('uso: kaizen-model-select list|pick|candidates|mark-good <model>|mark-bad <model>', file=sys.stderr)
+    return 2
+
+if __name__ == '__main__':
+    raise SystemExit(main(sys.argv))
