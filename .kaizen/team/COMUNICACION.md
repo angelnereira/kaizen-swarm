@@ -52,4 +52,4 @@ Cuerpo breve, con evidencia y acción concreta.
 
 ## 5. Escalado
 
-`needs-human` cuando: conflicto de fuentes oficiales, veto sin resolver en 2 turnos, sanción/riesgo legal, cambio de autonomía, gasto real, o etapa `verify` en rojo. El gerente registra el escalado; nunca lo silencia (S-11).
+En `manual`/`semi`, `needs-human` cuando: conflicto de fuentes oficiales, veto sin resolver en 2 turnos, sanción/riesgo legal, cambio de autonomía, gasto real, o etapa `verify` en rojo. En `auto` (ADR-0057) se aísla la operación bloqueada, se registra con evidencia y continúan tareas independientes; se solicita intervención humana solo cuando una dependencia externa real lo exige. Nunca se silencia (S-11).

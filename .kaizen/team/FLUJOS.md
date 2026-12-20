@@ -7,7 +7,7 @@ Estado por proyecto en `.kaizen/team/projects/<slug>/state.json`. El orquestador
 ```
 intake → plan → squad → execute → review → decide → deliver → verify → closed
    ↑                                                        │
-   └───────────── needs-human / regression-suspect ─────────┘
+   └───────────── blocked/isolated / regression-suspect ─────┘
 ```
 
 | Etapa | Dueño | Entrada | Salida | Puerta para avanzar |
