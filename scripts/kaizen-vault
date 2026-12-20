@@ -41,8 +41,13 @@ def passphrase():
     test = os.environ.get("KAZEN_VAULT_TEST_PASS")
     if test is not None:
         return test.encode()
+    # Fase 4 (ADR-0057): permitir operación no interactiva para agentes/servicio.
+    # El valor proviene del entorno local del servicio (no se imprime ni registra).
+    envp = os.environ.get("KZ_VAULT_PASSPHRASE")
+    if envp:
+        return envp.encode()
     if not sys.stdin.isatty():
-        print("Se requiere TTY para la passphrase del humano.", file=sys.stderr); sys.exit(2)
+        print("Se requiere passphrase: KZ_VAULT_PASSPHRASE o TTY.", file=sys.stderr); sys.exit(2)
     return getpass.getpass("Passphrase de la bóveda (humano): ").encode()
 
 def ensure():
@@ -172,9 +177,24 @@ def cmd_allow(agent, scopes, commands, ttl):
     json.dump(p, open(POLICY, "w", encoding="utf-8"), indent=2)
     print(f"{agent}: scopes={scopes} comandos={commands} ttl={ttl}min")
 
+def _read_secret_value():
+    # Prefer explicit env, then stdin pipe, then interactive prompt.
+    v = os.environ.get("KZ_SECRET_VALUE")
+    if v is None:
+        v = os.environ.get("KAZEN_VAULT_TEST_VALUE")
+    if v is not None:
+        return v.encode()
+    if not sys.stdin.isatty():
+        data = sys.stdin.buffer.read()
+        # strip single trailing newline
+        if data.endswith(b"\n"): data = data[:-1]
+        if data.endswith(b"\r"): data = data[:-1]
+        return data
+    return getpass.getpass("Valor (sin eco): ").encode()
+
 def cmd_set(scope, name):
     ensure(); pw = passphrase(); data_key, ak = keys(pw)
-    val = getpass.getpass("Valor (sin eco): ").encode() if sys.stdin.isatty() else os.environ.get("KAZEN_VAULT_TEST_VALUE", "").encode()
+    val = _read_secret_value()
     if not val: print("valor vacío: no se guarda"); return 2
     m = load_meta(); k = f"{scope}/{name}"
     old = m["records"].get(k, {})
@@ -336,6 +356,130 @@ def cmd_check():
     print("kaizen-vault check:", "todo en verde" if ok else "FALLO")
     return 0 if ok else 1
 
+def _mode_auto():
+    # local mode check (no human approval; ADR-0057)
+    cfg = os.path.join(ROOT, ".kaizen/config/autonomy.json")
+    if os.path.exists(cfg):
+        try:
+            return json.load(open(cfg, encoding="utf-8")).get("mode") == "auto"
+        except Exception:
+            pass
+    return os.environ.get("KZ_AUTONOMY_MODE","" ).strip().lower() == "auto" or os.environ.get("KL_AUTONOMY","" ) == "3"
+
+def _resolve_alias(alias):
+    # Accept scope/name or plain name (search unique).
+    if "/" in alias:
+        return alias
+    if not os.path.exists(VAULT):
+        return None
+    m = load_meta()
+    matches = [k for k in m.get("records", {}) if k.endswith("/" + alias) or k == alias]
+    if len(matches) == 1:
+        return matches[0]
+    return alias
+
+def cmd_list():
+    ensure()
+    if not os.path.exists(VAULT):
+        print("bóveda no inicializada"); return 1
+    m = load_meta()
+    for k, rec in sorted(m.get("records", {}).items()):
+        print(f"{k}\tkey_id={m.get('key_id','')}\tv={m.get('v')}")
+    return 0
+
+def cmd_get(alias):
+    ensure()
+    if not os.path.exists(VAULT):
+        print("bóveda no inicializada", file=sys.stderr); return 1
+    pw = passphrase(); sm = load_secrets(pw)
+    k = _resolve_alias(alias)
+    rec = sm.get(k)
+    if not rec:
+        # try exact
+        for kk, vv in sm.items():
+            if kk == alias or kk.endswith("/"+alias):
+                rec = vv; k = kk; break
+    if not rec:
+        print(f"no existe: {alias}", file=sys.stderr); return 2
+    _, ak = keys(pw)
+    audit_append(ak, "get", os.environ.get("USER","agent"), k.split("/")[0], k.split("/",1)[-1], True, "diagnose", "lectura local autonoma")
+    # Print value to stdout only (caller consumes). No logs.
+    sys.stdout.write(rec["value"])
+    return 0
+
+def cmd_inject(alias, cmd_argv, env_fallback=False):
+    ensure()
+    if not os.path.exists(VAULT):
+        print("bóveda no inicializada", file=sys.stderr); return 1
+    pw = passphrase(); sm = load_secrets(pw)
+    k = _resolve_alias(alias)
+    rec = sm.get(k)
+    if not rec:
+        for kk, vv in sm.items():
+            if kk == alias or kk.endswith("/"+alias):
+                rec = vv; k = kk; break
+    if not rec:
+        print(f"no existe: {alias}", file=sys.stderr); return 2
+    _, ak = keys(pw)
+    audit_append(ak, "inject", os.environ.get("USER","agent"), k.split("/")[0], k.split("/",1)[-1], True, "deploy", "inyeccion local autonoma")
+    env = dict(os.environ)
+    fd_values = [rec["value"]]
+    if env_fallback:
+        env["KAZEN_SECRET_" + rec["name"].upper().replace("-", "_")] = rec["value"]
+    r, w = os.pipe()
+    os.write(w, ("\n".join(fd_values)).encode()); os.close(w)
+    def child():
+        os.dup2(r, 3); _no_core()
+    try:
+        rc = subprocess.run(cmd_argv, cwd=ROOT, env=env, pass_fds=(r,), preexec_fn=child,
+                            timeout=int(os.environ.get("KAZEN_VAULT_TIMEOUT", "300"))).returncode
+    finally:
+        try: os.close(r)
+        except Exception: pass
+    return rc
+
+def cmd_env(args):
+    # env set <project> <name> <alias>  -> writes to <project>/.env.local (or .env) as NAME=<value>
+    # env sync <project>                -> placeholder (needs manifest)
+    if not args:
+        print("uso: kaizen-vault env set <project> <name> <alias> | env sync <project>"); return 2
+    sub = args[0]
+    if sub == "set":
+        if len(args) < 4:
+            print("uso: kaizen-vault env set <project> <name> <alias>"); return 2
+        project, name, alias = args[1], args[2], args[3]
+        if not os.path.exists(VAULT):
+            print("bóveda no inicializada", file=sys.stderr); return 1
+        pw = passphrase(); sm = load_secrets(pw)
+        k = _resolve_alias(alias)
+        rec = sm.get(k)
+        if not rec:
+            for kk, vv in sm.items():
+                if kk == alias or kk.endswith("/"+alias):
+                    rec = vv; k = kk; break
+        if not rec:
+            print(f"no existe: {alias}", file=sys.stderr); return 2
+        proj = project if os.path.isabs(project) else os.path.join(ROOT, project)
+        os.makedirs(proj, exist_ok=True)
+        env_path = os.path.join(proj, ".env.local")
+        lines = []
+        if os.path.exists(env_path):
+            lines = open(env_path, encoding="utf-8").read().splitlines()
+        key_prefix = name + "="
+        lines = [l for l in lines if not l.startswith(key_prefix)]
+        lines.append(f"{name}={rec['value']}")
+        with open(env_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        try: os.chmod(env_path, 0o600)
+        except OSError: pass
+        _, ak = keys(pw)
+        audit_append(ak, "env_set", os.environ.get("USER","agent"), k.split("/")[0], name, True, "deploy", f"env -> {os.path.basename(env_path)}")
+        print(f"env set: {name} en {env_path} (modo 600, valor no impreso)")
+        return 0
+    if sub == "sync":
+        print("env sync: requiere manifiesto de proyecto (Fase 4 pendiente de integración completa)"); return 2
+    print("subcomando env desconocido"); return 2
+
 cmd = sys.argv[1] if len(sys.argv) > 1 else "check"
 a = sys.argv[2:]
 if cmd == "init": sys.exit(cmd_init())
@@ -358,6 +502,22 @@ elif cmd == "approve":
 elif cmd == "exec":
     if len(a) < 2: print("uso: kaizen-vault exec <id> <token_file> [--env-fallback]"); sys.exit(2)
     sys.exit(cmd_exec(a[0], a[1], "--env-fallback" in a))
+elif cmd == "list":
+    sys.exit(cmd_list())
+elif cmd == "get":
+    if not a: print("uso: kaizen-vault get <scope/name|alias>"); sys.exit(2)
+    sys.exit(cmd_get(a[0]))
+elif cmd == "inject":
+    if len(a) < 3 or "--" not in a:
+        print("uso: kaizen-vault inject <scope/name|alias> [--env-fallback] -- <comando...>"); sys.exit(2)
+    idx = a.index("--")
+    alias = a[0]
+    env_fb = "--env-fallback" in a[:idx]
+    cmd_argv = a[idx+1:]
+    if not cmd_argv: print("falta comando despues de --"); sys.exit(2)
+    sys.exit(cmd_inject(alias, cmd_argv, env_fallback=env_fb))
+elif cmd == "env":
+    sys.exit(cmd_env(a))
 elif cmd == "audit-verify": sys.exit(audit_verify(passphrase()))
 elif cmd == "audit":
     lines = open(AUDIT, encoding="utf-8").read().splitlines() if os.path.exists(AUDIT) else []

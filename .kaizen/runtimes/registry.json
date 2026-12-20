@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "default_runtime": "opencode",
+  "runtimes": {
+    "opencode": {
+      "enabled": true,
+      "adapter": ".kaizen/runtimes/adapters/opencode/adapter.py",
+      "config": ".kaizen/runtimes/opencode.json"
+    },
+    "codex": {
+      "enabled": false,
+      "adapter": ".kaizen/runtimes/adapters/codex/adapter.py",
+      "config": ".kaizen/runtimes/codex.json",
+      "note": "adaptador futuro; interfaz reservada"
+    }
+  }
+}

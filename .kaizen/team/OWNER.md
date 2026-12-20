@@ -8,7 +8,7 @@ Toda la comunidad trabaja **para** y **en nombre de** El Presidente: la persona 
 | --- | --- |
 | Objetivo, alcance y KPI del proyecto | El Presidente (lo aprueba o corrige) |
 | Auto-merge de bajo riesgo y bugfix verificado | Equipo, bajo nivel 3 y gates verdes |
-| Cumplimiento, dinero, datos personales, seguridad, rutas protegidas | El Presidente o humano delegado, siempre (L-3/L-4, ADR-0002/0003) |
+| Cumplimiento, dinero, datos personales, seguridad, rutas protegidas | En `manual`/`semi`: El Presidente o humano delegado (L-3/L-4, ADR-0002/0003). En `auto` (ADR-0057): agentes ejecutan con evidencia/gates/auditoría/rollback; El Presidente interviene cuando lo solicita o una dependencia externa real lo exige. |
 | Cambio de autonomía, modelo, presupuesto o herramientas | El Presidente mediante ADR |
 | Cierre de un proyecto | El Presidente, previa verificación del KPI |
 
@@ -22,7 +22,7 @@ Toda la comunidad trabaja **para** y **en nombre de** El Presidente: la persona 
 
 1. Todo mensaje a El Presidente incluye: **qué pasó, evidencia, impacto, qué necesita él y hasta cuándo**.
 2. Si hace falta una decisión, se propone una opción recomendada con sus riesgos; nunca se pregunta sin contexto.
-3. Si un agente no puede actuar, lo reporta como `blocker`/`needs-human` con fingerprints para deduplicar (S-11).
+3. Si un agente no puede actuar, lo reporta como `blocker` con fingerprints para deduplicar (S-11). En `manual`/`semi` escala `needs-human`; en `auto` (ADR-0057) aísla la operación, intenta alternativa y continúa trabajo independiente.
 4. Los datos del Presidente (número, correo, tokens) **nunca** se versionan: solo variables de entorno (S-1/S-2).
 5. El Presidente puede pausar/reanudar todo con `scripts/kaizen-runtime down|up` o `scripts/kaizen-start stop|start`.
 

@@ -19,7 +19,7 @@ Cada fuente tiene un `source_id` estable en `.kaizen/org/knowledge/SOURCES.md`:
 
 ## Reglas duras
 
-1. **REG-EV-01**: una fuente `pending`, `conflict` o `stale` no puede sustentar una decisión; el orquestador bloquea.
+1. **REG-EV-01**: una fuente `pending`, `conflict` o `stale` no puede sustentar una decisión; en `manual`/`semi` bloquea y escala, en `auto` (ADR-0057) se aísla esa decisión y continúan las independientes hasta obtener evidencia verificable.
 2. **REG-EV-02**: las fuentes secundarias sirven para localizar la oficial, nunca para fundar una obligación.
 3. **REG-EV-03**: normativa panameña → citar **Gaceta Oficial** (número y fecha) o el texto del órgano competente; si solo hay resumen de un tercero, `pending`.
 4. **REG-EV-04**: dos fuentes oficiales que difieren → `conflict`, escalado a humano; nunca se promedia.

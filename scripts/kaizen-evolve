@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# kaizen-evolve: flujo mínimo de autoevolución (ADR-0057, Fase 6).
+# Crea workspace aislado, ejecuta verificación y deja evidencia. No publica por sí solo fuera de auto.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+cd "$ROOT"
+MODE="manual"
+if [ -f .kaizen/config/autonomy.json ] && command -v python3 >/dev/null 2>&1; then
+  MODE="$(python3 -c 'import json; print(json.load(open(".kaizen/config/autonomy.json")).get("mode","manual"))' 2>/dev/null || echo manual)"
+fi
+
+usage(){ cat <<'EOF'
+kaizen-evolve <comando>
+  status                         muestra modo y rama actual
+  workspace <slug>               crea rama/worktree aislado para una mejora
+  verify                         ejecuta pruebas/checks y deja resultado
+  snapshot <nombre>              crea tag/nota local de snapshot (sin push)
+EOF
+}
+
+cmd_workspace(){
+  local slug="${1:?uso: kaizen-evolve workspace <slug>}"
+  local br="kaizen/evolve-${slug}-$(date -u +%Y%m%d-%H%M%S)"
+  git checkout -b "$br" >/dev/null 2>&1 || git switch -c "$br"
+  echo "workspace=$br mode=$MODE"
+}
+
+cmd_verify(){
+  local out=".kaizen/loop/state/evolve-$(date -u +%Y%m%d-%H%M%S).log"
+  mkdir -p .kaizen/loop/state
+  {
+    echo "mode=$MODE"
+    echo "branch=$(git rev-parse --abbrev-ref HEAD)"
+    echo "== kaizen check =="
+    scripts/kaizen check || true
+  } > "$out" 2>&1
+  echo "evidence=$out"
+  tail -n 20 "$out"
+}
+
+cmd_snapshot(){
+  local name="${1:?uso: kaizen-evolve snapshot <nombre>}"
+  local tag="snapshot/${name}-$(date -u +%Y%m%d-%H%M%S)"
+  git tag -a "$tag" -m "Kaizen snapshot $name" >/dev/null
+  echo "snapshot=$tag"
+}
+
+case "${1:-status}" in
+  status) echo "mode=$MODE branch=$(git rev-parse --abbrev-ref HEAD)";;
+  workspace) shift; cmd_workspace "$@";;
+  verify) cmd_verify;;
+  snapshot) shift; cmd_snapshot "$@";;
+  help|-h|--help) usage;;
+  *) usage; exit 2;;
+esac

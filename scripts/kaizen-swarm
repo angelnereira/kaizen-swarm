@@ -127,9 +127,19 @@ cmd_status() {
   fi
 }
 
+_kz_mode() {
+  if [ -f "$KSW_ROOT/.kaizen/config/autonomy.json" ] && command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json; print(json.load(open("'"$KSW_ROOT"'/.kaizen/config/autonomy.json")).get("mode",""))' 2>/dev/null || true
+  else
+    echo "${KZ_AUTONOMY_MODE:-manual}"
+  fi
+}
+
 cmd_finalize() {
   local issue="$1" publish=0; shift
-  while [ $# -gt 0 ]; do case "$1" in --publish) publish=1;; esac; shift; done
+  while [ $# -gt 0 ]; do case "$1" in --publish) publish=1;; --no-publish) publish=0;; esac; shift; done
+  # ADR-0057: en auto, publicar por defecto (el orquestador publica autonomamente).
+  if [ "$publish" = 0 ] && [ "$(_kz_mode)" = "auto" ]; then publish=1; fi
   room_ok "$issue" || return 2
   local d; d="$(room "$issue")"
   local blocks acks reaped
@@ -216,7 +226,7 @@ EOF
         || know "no se pudo abrir el PR; rama $br empujada"
     fi
   else
-    klog "sin --publish: el orquestador externo publica la rama $br"
+    klog "publicacion deshabilitada para este modo/ejecucion; rama local: $br"
   fi
   [ $FAIL = 0 ] && klog "issue $issue finalizado"
   return $FAIL

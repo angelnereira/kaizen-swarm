@@ -1,0 +1,402 @@
+#!/usr/bin/env python3
+"""kaizen-mode: selector único de autonomía (manual|semi|auto).
+
+Fuente de verdad: .kaizen/config/autonomy.json (schema v1).
+Compatibilidad: KL_AUTONOMY (1=manual,2=semi,3=auto) y KZ_AUTONOMY_MODE.
+Sin firma ni ADR para cambiar de modo (ADR-0057, vía B).
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+MODES = ("manual", "semi", "auto")
+MODE_TO_LEVEL = {"manual": 1, "semi": 2, "auto": 3}
+LEVEL_TO_MODE = {1: "manual", 2: "semi", 3: "auto"}
+
+
+def root() -> Path:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--show-toplevel"], text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        return Path(out)
+    except Exception:
+        return Path.cwd()
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def cfg_path(base: Path) -> Path:
+    return base / ".kaizen" / "config" / "autonomy.json"
+
+
+def load_env_file(path: Path) -> dict[str, str]:
+    data: dict[str, str] = {}
+    if not path.exists():
+        return data
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        k = k.strip()
+        v = v.strip().strip('"').strip("'")
+        if k:
+            data[k] = v
+    return data
+
+
+def legacy_mode(base: Path) -> str:
+    # env override first
+    env_mode = os.environ.get("KZ_AUTONOMY_MODE", "").strip().lower()
+    if env_mode in MODES:
+        return env_mode
+    env_level = os.environ.get("KL_AUTONOMY", "").strip()
+    if env_level.isdigit() and int(env_level) in LEVEL_TO_MODE:
+        return LEVEL_TO_MODE[int(env_level)]
+    cfg = load_env_file(base / ".kaizen" / "config.env")
+    level = cfg.get("KL_AUTONOMY", "").strip()
+    if level.isdigit() and int(level) in LEVEL_TO_MODE:
+        return LEVEL_TO_MODE[int(level)]
+    # default for new installs per directive/ADR-0057
+    return "auto"
+
+
+def load_config(base: Path) -> dict:
+    p = cfg_path(base)
+    if p.exists():
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and data.get("mode") in MODES:
+                return data
+        except Exception:
+            pass
+    mode = legacy_mode(base)
+    return {
+        "schema_version": 1,
+        "mode": mode,
+        "default_for_new_installs": "auto",
+        "set_by": "legacy-derived",
+        "set_at": None,
+        "history": [],
+    }
+
+
+def save_config(base: Path, data: dict) -> None:
+    p = cfg_path(base)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(p)
+
+
+def sync_config_env(base: Path, mode: str) -> list[str]:
+    """Best-effort compat sync for KL_AUTONOMY/KZ_AUTONOMY_MODE in config.env."""
+    changed: list[str] = []
+    p = base / ".kaizen" / "config.env"
+    if not p.exists():
+        return changed
+    lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
+    want = {
+        "KZ_AUTONOMY_MODE": mode,
+        "KL_AUTONOMY": str(MODE_TO_LEVEL[mode]),
+    }
+    seen = set()
+    out = []
+    for line in lines:
+        key = line.split("=", 1)[0].strip()
+        if key in want:
+            new = f"{key}={want[key]}"
+            if line != new:
+                changed.append(key)
+            out.append(new)
+            seen.add(key)
+        else:
+            out.append(line)
+    for k, v in want.items():
+        if k not in seen:
+            out.append(f"{k}={v}")
+            changed.append(k)
+    if changed:
+        p.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return changed
+
+
+def notify_runtime(base: Path) -> dict:
+    # Best-effort: do not fail mode change if runtime notification fails.
+    result = {"attempted": False, "ok": False, "detail": "no-runtime-hook"}
+    candidates = [
+        [str(base / "scripts" / "kaizen-runtime"), "status"],
+        [str(base / "scripts" / "kaizen-start"), "status"],
+    ]
+    for cmd in candidates:
+        if not Path(cmd[0]).exists():
+            continue
+        result["attempted"] = True
+        try:
+            cp = subprocess.run(cmd, cwd=str(base), capture_output=True, text=True, timeout=10)
+            result["ok"] = cp.returncode == 0
+            result["detail"] = f"{Path(cmd[0]).name} exit={cp.returncode}"
+            return result
+        except Exception as e:
+            result["ok"] = False
+            result["detail"] = f"{Path(cmd[0]).name} error={e}"
+            return result
+    return result
+
+
+def cmd_status(base: Path) -> int:
+    data = load_config(base)
+    mode = data.get("mode", legacy_mode(base))
+    out = {
+        "mode": mode,
+        "level_compat": MODE_TO_LEVEL.get(mode),
+        "source": str(cfg_path(base).relative_to(base)) if cfg_path(base).exists() else "legacy-derived",
+        "default_for_new_installs": data.get("default_for_new_installs", "auto"),
+        "set_at": data.get("set_at"),
+        "set_by": data.get("set_by"),
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_show(base: Path) -> int:
+    data = load_config(base)
+    if not cfg_path(base).exists():
+        data["_note"] = "config no persistida aun; mostrando modo derivado/compat"
+    print(json.dumps(data, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_set(base: Path, mode: str) -> int:
+    if mode not in MODES:
+        print(f"modo invalido: {mode}. usa: {'|'.join(MODES)}", file=sys.stderr)
+        return 2
+    data = load_config(base)
+    prev = data.get("mode", legacy_mode(base))
+    ts = now()
+    data["mode"] = mode
+    data.setdefault("schema_version", 1)
+    data["default_for_new_installs"] = "auto"
+    data["set_at"] = ts
+    data["set_by"] = os.environ.get("USER") or os.environ.get("LOGNAME") or "local-user"
+    hist = data.setdefault("history", [])
+    hist.append({"at": ts, "from": prev, "to": mode, "by": data["set_by"], "reason": "kaizen-mode set"})
+    # keep history bounded
+    if len(hist) > 200:
+        data["history"] = hist[-200:]
+    save_config(base, data)
+    synced = sync_config_env(base, mode)
+    notify = notify_runtime(base)
+    out = {
+        "ok": True,
+        "previous": prev,
+        "mode": mode,
+        "level_compat": MODE_TO_LEVEL[mode],
+        "config": str(cfg_path(base).relative_to(base)),
+        "config_env_synced": synced,
+        "runtime_notify": notify,
+        "note": "sin firma/ADR requerido para cambiar modo (ADR-0057).",
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def which(name: str) -> str | None:
+    return shutil.which(name)
+
+
+def check_cmd(name: str, args: list[str], timeout: int = 5) -> dict:
+    path = which(name)
+    if not path:
+        return {"name": name, "available": False, "ok": False, "status": "missing"}
+    try:
+        cp = subprocess.run([path] + args, capture_output=True, text=True, timeout=timeout)
+        ok = cp.returncode == 0
+        out = (cp.stdout or cp.stderr or "").strip().splitlines()
+        return {
+            "name": name,
+            "available": True,
+            "ok": ok,
+            "status": "ok" if ok else "error",
+            "detail": out[0][:200] if out else f"exit={cp.returncode}",
+        }
+    except Exception as e:
+        return {"name": name, "available": True, "ok": False, "status": "error", "detail": str(e)[:200]}
+
+
+def runtime_registry(base: Path) -> dict:
+    p = base / ".kaizen" / "runtimes" / "registry.json"
+    if not p.exists():
+        return {"ok": False, "status": "missing", "path": str(p)}
+    try:
+        return {"ok": True, "status": "ok", "path": str(p), "data": json.loads(p.read_text(encoding="utf-8"))}
+    except Exception as e:
+        return {"ok": False, "status": "error", "path": str(p), "detail": str(e)[:200]}
+
+def runtime_health(base: Path) -> list[dict]:
+    reg = runtime_registry(base)
+    out = []
+    if not reg.get("ok"):
+        return [{"runtime": "registry", "ok": False, "status": reg.get("status"), "detail": reg.get("detail","" )}]
+    for name, spec in (reg.get("data", {}).get("runtimes") or {}).items():
+        adapter = base / str(spec.get("adapter", ""))
+        enabled = spec.get("enabled", False)
+        item = {"runtime": name, "enabled": enabled, "adapter": str(adapter.relative_to(base)) if adapter.exists() else str(spec.get("adapter"))}
+        if not enabled:
+            item.update({"ok": None, "status": "disabled"})
+            out.append(item); continue
+        if not adapter.exists():
+            item.update({"ok": False, "status": "missing-adapter"})
+            out.append(item); continue
+        try:
+            cp = subprocess.run([sys.executable, str(adapter), "health"], capture_output=True, text=True, timeout=10, cwd=str(base))
+            payload = json.loads((cp.stdout or "{}").strip() or "{}")
+            item.update({"ok": bool(payload.get("ok")), "status": payload.get("status","error"), "detail": payload.get("version") or payload.get("detail")})
+        except Exception as e:
+            item.update({"ok": False, "status": "error", "detail": str(e)[:200]})
+        out.append(item)
+    return out
+
+def capabilities(base: Path) -> dict:
+    caps = []
+    def add(cap, available, status, detail=""):
+        caps.append({"capability": cap, "available": bool(available), "status": status, "detail": detail})
+
+    add("python3", bool(which("python3")), "ok" if which("python3") else "missing", which("python3") or "")
+    add("git", bool(which("git")), "ok" if which("git") else "missing", which("git") or "")
+    add("bash", bool(which("bash")), "ok" if which("bash") else "missing", which("bash") or "")
+    oc = which("opencode")
+    add("runtime.opencode", bool(oc), "ok" if oc else "missing", oc or "integracion predeterminada; instalar/configurar (Fase 2)")
+    codex = which("codex")
+    add("runtime.codex", bool(codex), "ok" if codex else "missing", codex or "opcional (adaptador futuro)")
+    systemd_user = bool(which("systemctl"))
+    add("systemd.user", systemd_user, "ok" if systemd_user else "missing", "systemctl presente" if systemd_user else "sin systemd --user")
+    add("gh", bool(which("gh")), "ok" if which("gh") else "missing", which("gh") or "necesario para publicar/PR")
+    add("docker", bool(which("docker")), "ok" if which("docker") else "missing", which("docker") or "")
+    add("vault.script", (base / "scripts" / "kaizen-vault").exists(), "ok" if (base / "scripts" / "kaizen-vault").exists() else "missing")
+    add("runtime.script", (base / "scripts" / "kaizen-runtime").exists(), "ok" if (base / "scripts" / "kaizen-runtime").exists() else "missing")
+    add("start.script", (base / "scripts" / "kaizen-start").exists(), "ok" if (base / "scripts" / "kaizen-start").exists() else "missing")
+    add("config.autonomy_json", cfg_path(base).exists(), "ok" if cfg_path(base).exists() else "missing")
+    # runtime registry/adapters
+    reg = runtime_registry(base)
+    add("runtime.registry", reg.get("ok"), "ok" if reg.get("ok") else reg.get("status","missing"), reg.get("path",""))
+    for rh in runtime_health(base):
+        name = rh.get("runtime")
+        add(f"runtime.{name}.health", bool(rh.get("ok")), rh.get("status","unknown"), rh.get("detail") or rh.get("adapter") or "")
+    # mode-aware capabilities (declared, not all enforced yet)
+    mode = load_config(base).get("mode", "auto")
+    add("mode.selector", True, "ok", f"modo={mode}")
+    add("autonomous.git_ops", mode in ("semi", "auto"), "declared" if mode in ("semi", "auto") else "disabled_by_mode",
+        "habilitado por modo; enforcement real se completa en Fase 3/5")
+    add("autonomous.secrets", mode == "auto", "declared" if mode == "auto" else "disabled_by_mode",
+        "habilitado por modo; vault autónomo se completa en Fase 4")
+    add("autonomous.self_modify", mode == "auto", "declared" if mode == "auto" else "disabled_by_mode",
+        "habilitado por modo; flujo seguro se completa en Fase 6")
+    add("autonomous.desktop", mode == "auto", "declared" if mode == "auto" else "disabled_by_mode",
+        "requiere herramientas de desktop instaladas; Fase 10")
+    return {"mode": mode, "capabilities": caps}
+
+
+def cmd_capabilities(base: Path) -> int:
+    print(json.dumps(capabilities(base), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_doctor(base: Path) -> int:
+    data = load_config(base)
+    checks = []
+    checks.append({"check": "config.autonomy_json", "ok": cfg_path(base).exists(), "detail": str(cfg_path(base))})
+    mode = data.get("mode")
+    checks.append({"check": "mode.valid", "ok": mode in MODES, "detail": mode})
+    # config.env compat
+    env = load_env_file(base / ".kaizen" / "config.env")
+    kl = env.get("KL_AUTONOMY")
+    expected = str(MODE_TO_LEVEL.get(mode, ""))
+    checks.append({"check": "compat.KL_AUTONOMY", "ok": (kl == expected) if kl else False,
+                   "detail": f"KL_AUTONOMY={kl!r} esperado={expected!r}"})
+    kz = env.get("KZ_AUTONOMY_MODE")
+    checks.append({"check": "compat.KZ_AUTONOMY_MODE", "ok": (kz == mode) if kz else False,
+                   "detail": f"KZ_AUTONOMY_MODE={kz!r} esperado={mode!r}"})
+    # tools
+    for name, args in [("python3", ["--version"]), ("git", ["--version"]), ("bash", ["--version"])]:
+        checks.append({"check": f"tool.{name}", **{k: v for k, v in check_cmd(name, args).items() if k != "name"}})
+    checks.append({"check": "tool.opencode", **{k: v for k, v in check_cmd("opencode", ["--version"]).items() if k != "name"}})
+    # scripts presence
+    for sname in ["kaizen-start", "kaizen-runtime", "kaizen-loop", "kaizen-swarm", "kaizen-gov", "kaizen-vault", "kaizen-mode"]:
+        exists = (base / "scripts" / sname).exists()
+        checks.append({"check": f"script.{sname}", "ok": exists, "status": "ok" if exists else "missing"})
+    # runtime registry
+    reg = runtime_registry(base)
+    checks.append({"check": "runtime.registry", "ok": bool(reg.get("ok")), "status": reg.get("status"), "detail": reg.get("path")})
+    for rh in runtime_health(base):
+        if rh.get("runtime") == "registry":
+            continue
+        checks.append({"check": f"runtime.{rh.get('runtime')}.health", "ok": bool(rh.get("ok")) if rh.get("enabled") else True,
+                       "status": rh.get("status"), "detail": rh.get("detail") or ""})
+    ok = all(c.get("ok") for c in checks)
+    print(json.dumps({"ok": ok, "mode": mode, "checks": checks}, ensure_ascii=False, indent=2))
+    return 0 if ok else 1
+
+
+def cmd_audit(base: Path) -> int:
+    data = load_config(base)
+    hist = data.get("history", [])
+    out = {
+        "mode": data.get("mode"),
+        "set_at": data.get("set_at"),
+        "set_by": data.get("set_by"),
+        "changes": len(hist),
+        "history": hist[-50:],
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def usage() -> str:
+    return (
+        "uso: kaizen-mode <comando>\n"
+        "  status                     modo actual (JSON)\n"
+        "  show                       config completa\n"
+        "  set <manual|semi|auto>     cambia modo (sin firma/ADR)\n"
+        "  capabilities               capacidades detectadas/declaradas\n"
+        "  doctor                     diagnóstico de consistencia\n"
+        "  audit                      historial de cambios de modo"
+    )
+
+
+def main(argv: list[str]) -> int:
+    base = root()
+    if len(argv) < 2 or argv[1] in ("-h", "--help", "help"):
+        print(usage())
+        return 0
+    cmd = argv[1]
+    if cmd == "status":
+        return cmd_status(base)
+    if cmd == "show":
+        return cmd_show(base)
+    if cmd == "set":
+        if len(argv) < 3:
+            print("uso: kaizen-mode set <manual|semi|auto>", file=sys.stderr)
+            return 2
+        return cmd_set(base, argv[2].strip().lower())
+    if cmd == "capabilities":
+        return cmd_capabilities(base)
+    if cmd == "doctor":
+        return cmd_doctor(base)
+    if cmd == "audit":
+        return cmd_audit(base)
+    print(usage(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

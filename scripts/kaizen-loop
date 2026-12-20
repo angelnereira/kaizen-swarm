@@ -5,6 +5,13 @@ ROOT="$(git rev-parse --show-toplevel)"; cd "$ROOT"
 [ -f .kaizen/config.env ] && . .kaizen/config.env
 [ -f .kaizen/loop/loop.env ] && . .kaizen/loop/loop.env
 : "${KL_AGENT:=claude}" "${KL_AUTONOMY:=1}" "${KL_LOOPS:=dev ops sweep}" "${KL_INTERVAL_SEC:=3600}"
+# ADR-0057: fuente de verdad del modo (autonomy.json) -> KZ_AUTONOMY_MODE / KL_AUTONOMY compat
+if [ -f ".kaizen/config/autonomy.json" ] && command -v python3 >/dev/null 2>&1; then
+  _KZ_MODE="$(python3 -c 'import json; print(json.load(open(".kaizen/config/autonomy.json")).get("mode",""))' 2>/dev/null || true)"
+  case "$_KZ_MODE" in manual) KL_AUTONOMY=1 ;; semi) KL_AUTONOMY=2 ;; auto) KL_AUTONOMY=3 ;; esac
+  [ -n "$_KZ_MODE" ] && KZ_AUTONOMY_MODE="$_KZ_MODE"
+fi
+: "${KZ_AUTONOMY_MODE:=manual}" 
 : "${KL_MAX_TURNS:=40}" "${KL_TIMEOUT_SEC:=1800}" "${KL_MAX_RUNS_PER_DAY:=24}" "${KL_MAX_CONSEC_FAILS:=3}"
 : "${KL_LOWRISK_MAX_LINES:=150}" "${KL_SETUP_CMD:=}" "${KL_DRY_RUN:=0}"
 BASE="${KZ_DEFAULT_BRANCH:-main}"; DRAFTS="${KZ_DRAFTS_DIR:-docs/kaizen/pr-drafts}"
