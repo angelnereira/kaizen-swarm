@@ -15,6 +15,7 @@ Equipo/Swarm/Runtime (coordinación, comunicación, continuidad operativa)
 ## Documentos relacionados
 - `docs/kaizen/PLAN-MEJORA-AUTONOMIA-COMUNICACION.md`
 - `docs/kaizen/DIAGNOSTICO-AUTONOMIA-COMUNICACION-2026-12-22.md`
+- `docs/kaizen/KAIZEN-AUTONOMIA-100.md`
 - `.kaizen/team/COMUNICACION.md`
 - `.kaizen/swarm/PROTOCOL.md`
 - `scripts/kaizen-runtime`
@@ -33,6 +34,7 @@ Equipo/Swarm/Runtime (coordinación, comunicación, continuidad operativa)
 - [x] Plan de mejora integral incorporado al repositorio en rama `kaizen/*`
 - [x] Diagnóstico técnico basado en evidencia del repo (qué existe vs brechas)
 - [x] Backlog P0-P2 propuesto sin reimplementar capacidades existentes
+- [x] Especificación KAIZEN-AUTONOMIA-100 incorporada (propuesta; requiere ADR de conciliación antes de activar)
 
 ## Aprendizaje (opcional)
 El cuello de botella principal no es falta de agentes/herramientas: es coordinación (ACK ceremonial, estado de tarea no unificado, ausencia de unblocker dedicado).
