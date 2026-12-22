@@ -16,6 +16,8 @@ Equipo/Swarm/Runtime (coordinación, comunicación, continuidad operativa)
 - `docs/kaizen/PLAN-MEJORA-AUTONOMIA-COMUNICACION.md`
 - `docs/kaizen/DIAGNOSTICO-AUTONOMIA-COMUNICACION-2026-12-22.md`
 - `docs/kaizen/KAIZEN-AUTONOMIA-100.md`
+- `docs/kaizen/ACTIVACION-KAIZEN-AUTONOMIA-100.md`
+- `docs/kaizen/adr/0060-conciliacion-autonomia-100.md` (borrador)
 - `.kaizen/team/COMUNICACION.md`
 - `.kaizen/swarm/PROTOCOL.md`
 - `scripts/kaizen-runtime`
