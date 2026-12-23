@@ -329,5 +329,46 @@
     ],
     "kpi": "12/12 hallazgos con evidencia reproducible; 100% de afirmaciones del plan contrastadas; 0 cambios de codigo; decisiones con verify en verde y humano en areas sensibles",
     "model": "opencode-go/subq-savant-1.4-free"
+  },
+  "neuroplastic-v2": {
+    "name": "neuroplastic-v2",
+    "goal": "Implementar arquitectura KAIZEN-SWARM Neuroplastic Runtime v2: validar contratos Runtime, MemoryWriter y kaizen ui (Misión 1) y preparar despliegue proporcional al sistema/red.",
+    "kpi": "Contratos runtime/MemoryWriter/kaizen-ui validados con pruebas y evidencia; dimensionamiento por máquina y capacidad red/sistema verificadas; neuroplasticidad adaptativa OFF.",
+    "model": "opencode-go/iceman-contributor-free",
+    "channels": {
+      "status": "#kaizen-neuroplastic-v2",
+      "alerts": "#kaizen-alerts"
+    },
+    "policy": {
+      "dry_run_first": true,
+      "require_human_for": [
+        "compliance",
+        "security",
+        "money",
+        "data"
+      ]
+    },
+    "members": [
+      "architect",
+      "systems",
+      "lowlevel",
+      "rust-migration-architect",
+      "rust-systems-specialist",
+      "rust-contract-engineer",
+      "dev1-core",
+      "dev2-api",
+      "dev3-ui",
+      "dev4-data",
+      "dev5-glue",
+      "infra",
+      "platform-engineer",
+      "security",
+      "qa",
+      "verificador-evidencias",
+      "data-expert",
+      "ai",
+      "dx",
+      "runbooks"
+    ]
   }
 }
