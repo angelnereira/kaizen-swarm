@@ -252,7 +252,9 @@ NA="$TMP/agents"; ( cd "$REPO" && scripts/kaizen-installer opencode --project "$
 AG=$(find "$NA" -name '*.md' 2>/dev/null | wc -l | tr -d ' ')
 [ "$AG" -ge 40 ] && ok "agentes OpenCode generados ($AG)" || bad "agentes OpenCode generados ($AG)"
 ( cd "$REPO" && KN_CHANNELS=file scripts/kaizen-notify send --title "Prueba" --body "Reporte" >/dev/null 2>&1 )
-[ -f "$REPO/.kaizen/team/runtime/notifications.jsonl" ] && ok "notificacion registrada" || bad "notificacion registrada"
+[ ! -s "$REPO/.kaizen/team/runtime/notifications.jsonl" ] && ok "notificacion suprimida en KSW_TESTING=1" || bad "notificacion suprimida en KSW_TESTING=1"
+( cd "$REPO" && KSW_TESTING=0 KN_CHANNELS=file scripts/kaizen-notify send --title "Prueba" --body "Reporte" >/dev/null 2>&1 )
+[ -s "$REPO/.kaizen/team/runtime/notifications.jsonl" ] && ok "notificacion registrada sin testing" || bad "notificacion registrada sin testing"
 
 # evaluacion de agentes, ratchet y metricas de decision
 ( cd "$REPO" && python3 scripts/kaizen-eval check >/dev/null 2>&1 ) && ok "eval check" || bad "eval check"
@@ -320,8 +322,8 @@ KG=$(cd "$REPO" && scripts/kaizen-learn known guard qa "timeout" 2>/dev/null)
 case "$KG" in *RECUERDA*) ok "memoria de fallos";; *) bad "memoria de fallos";; esac
 jq -e '.processes.decision.stages.challenge' "$REPO/.kaizen/gov/governance.json" >/dev/null 2>&1 \
   && ok "retador en decision" || bad "retador en decision"
-jq -e '.["decisiones"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
-  && ok "equipo decisiones con Hy4" || bad "equipo decisiones con Hy4"
+jq -e '.["decisiones"].model == "opencode-go/subq-savant-1.4-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
+  && ok "equipo decisiones con modelo operativo" || bad "equipo decisiones con modelo operativo"
 grep -q 'KO_GRAFANA_AGENT_USER=kaizen-agent' "$REPO/.kaizen/observability/observability.env" \
   && ok "usuario agente Grafana" || bad "usuario agente Grafana"
 grep -q 'kaizen_sibling_project_stage' "$REPO/scripts/kaizen-exporter.py" \
@@ -331,14 +333,14 @@ bash -n "$REPO/scripts/grafana-bootstrap" "$REPO/scripts/kaizen-feedback" && ok 
 rm -f /tmp/kz-test-ledger.jsonl  # aislamiento: ledger de prueba sin estado previo
 KT=$(KT_LEDGER=/tmp/kz-test-ledger.jsonl bash -c "cd '$REPO' && scripts/kaizen-tokens record --agent qa --task t --input 10 --output 2 --cost 0.01 >/dev/null && scripts/kaizen-tokens snapshot" 2>/dev/null)
 case "$KT" in *input_total=10*) ok "ledger tokens";; *) bad "ledger tokens";; esac
-jq -e '.["finops-tokens"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
-  && ok "equipo finops con Hy4" || bad "equipo finops con Hy4"
+jq -e '.["finops-tokens"].model == "opencode-go/subq-savant-1.4-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
+  && ok "equipo finops con modelo operativo" || bad "equipo finops con modelo operativo"
 grep -q 'kaizen_tokens_cost_usd' "$REPO/scripts/kaizen-exporter.py" && ok "metricas tokens" || bad "metricas tokens"
 ( cd "$REPO" && KR_DRY_RUN=1 scripts/kaizen-runtime work equipo-central >/dev/null 2>&1 ) && ok "work continuo" || bad "work continuo"
 ( cd "$REPO" && scripts/kaizen-knowledge check >/dev/null 2>&1 ) && ok "corpus check" || bad "corpus check"
 ( cd "$REPO" && scripts/kaizen-knowledge index >/dev/null 2>&1 ) && ok "corpus index" || bad "corpus index"
-jq -e '.["normativa-corpus"].model == "opencode/hy4-flash-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
-  && ok "equipo normativa con Hy4" || bad "equipo normativa con Hy4"
+jq -e '.["normativa-corpus"].model == "opencode-go/subq-savant-1.4-free"' "$REPO/.kaizen/team/teams.json" >/dev/null 2>&1 \
+  && ok "equipo normativa con modelo operativo" || bad "equipo normativa con modelo operativo"
 grep -q 'kaizen-knowledge cite-check' "$REPO/.kaizen/org/prompts/monitor-gaceta.md" \
   && ok 'agentes con deber de cita' || bad 'agentes con deber de cita'
 # Tramo 5: cite-check reconoce IDs canonicos XX-NNN y rechaza inexistentes/nivel I.
