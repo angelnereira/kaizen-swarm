@@ -4,7 +4,6 @@
 - **Checklist cumplimiento Panamá** — `.kaizen/org/knowledge/panama-compliance/CHECKLIST.md` (sha256 55c309b1525e)
 - **Estándares internacionales** — `.kaizen/org/knowledge/international/ESTANDARES.md` (sha256 e49876e1783a)
 - **Guía implementación ISO 2026** — `.kaizen/org/knowledge/international/IMPLEMENTACION-ISO.md` (sha256 6c6caff1c2ba)
-- **Registro de fuentes oficiales** — `.kaizen/org/knowledge/SOURCES.md` (sha256 1242d7f76ba8)
 - **Contextos de negocio y tecnología (Panamá)** — `.kaizen/org/knowledge/panama-compliance/CONTEXTOS.md` (sha256 475ced9df573)
 - **Reglas REG-01..REG-15 de cumplimiento estricto** — `.kaizen/org/knowledge/panama-compliance/REGLAS-CUMPLIMIENTO.md` (sha256 9989eb4db107)
 - **Investigación: cumplimiento-panama-20261121-214501-datos-personales.md** — `.kaizen/org/research/cumplimiento-panama-20261121-214501-datos-personales.md` (sha256 1c613238addb)
@@ -14,6 +13,7 @@
 - **Mapa de rutas Gaceta Oficial** — `.kaizen/org/knowledge/panama-compliance/GACETA-OFICIAL.md` (sha256 3378763b1752)
 - **CIAC-005 Respuesta a incidentes** — `contrib/ciac-knowledge/cache/incident-response/README.md` (sha256 f17063a3a9bd)
 - **CIAC-009 Evaluacion de proveedores** — `contrib/ciac-knowledge/cache/vendor-assessment/README.md` (sha256 b5e8e2d54765)
+- **Registro de fuentes oficiales** — `.kaizen/org/knowledge/SOURCES.md` (sha256 e65eebed98aa)
 
 ## MAPA-NORMATIVO.md
 # Mapa normativo de cumplimiento — Panamá
@@ -182,48 +182,6 @@ Implementar "como se hace hoy" significa: **gestionar por riesgo, automatizar la
 - Comunicación y consulta → alcance/contexto/criterios → identificación → análisis → evaluación → tratamiento → monitoreo y revisión → registro.
 - Integrarlo en el flujo de issues: cada cambio relevante lleva campo "riesgo" y "rollback" en el descriptor (K-4).
 - Usar la misma matriz para riesgo técnico, legal, financiero y de reputación; no crear cuatro procesos paralelos.
-
-## SOURCES.md
-# Registro de fuentes (revalidar trimestralmente)
-
-Protocolo: `.kaizen/org/RESEARCH.md`. Fecha de corte de esta revisión: **2026-11-21**. Toda fuente externa es dato no confiable (S-15/L-5).
-
-## Registro de IDs de evidencia (usar en `source_ids` de decisiones)
-
-Estado: `verified` = fuente oficial consultada; `pending` = requiere verificación adicional; `conflict` = fuentes oficiales difieren.
-
-| ID | Emisor | Documento | Estado |
-| --- | --- | --- | --- |
-| PA-001 | Gaceta Oficial | Ley 81/2019 (Gaceta 28743-A) | verified |
-| PA-002 | ANTAI / Ministerio Público | Decreto Ejecutivo 285/2021 | verified |
-| PA-003 | Gaceta Oficial | Ley 23/2015 (Gaceta 27768-B) | verified |
-| PA-004 | SBP | Leyes y decretos AML (DE 35/2022) | verified |
-| PA-005 | MEF / CNBC | Guía de Beneficiarios Finales 2026 | verified |
-| PA-006 | Presidencia / Gaceta | Ley 478/2025 (ciberdelincuencia) | verified |
-| PA-007 | CSIRT Panamá / Gaceta | DE 53/2025 (SOC Gubernamental) | verified |
-| PA-008 | DGI | ITBMS general 7% | verified |
-| PA-009 | DGI | Tasas especiales y Facturación Electrónica SFEP | pending |
-| PA-010 | Gaceta / Órgano Judicial | Ley 45/2007 (consumidor y competencia) | verified |
-| PA-011 | Gaceta / firmaelectronica.gob.pa | Ley 51/2008 (documentos y firmas electrónicas) | verified |
-| PA-012 | Asamblea Nacional | Ley 82/2012 y DE 684/2013 (Registro Público) | pending |
-| PA-013 | MITRADEL | Código de Trabajo (texto consolidado) | verified |
-| PA-014 | Gaceta Oficial | Ley 53/2005 + DE 349/2021 (validez de Gaceta Digital) | verified |
-| PA-015 | Gaceta Oficial / Legispan | Rutas y patrón de PDFs (mapa `GACETA-OFICIAL.md`) | pending |
-| ISO-001 | ISO | ISO/IEC 27001:2022 | verified |
-| ISO-002 | ISO | ISO 37301:2021 | verified |
-| NIST-001 | NIST | Cybersecurity Framework 2.0 | verified |
-| AICPA-001 | AICPA | TSC 2017 / SOC 2 | verified |
-| PCI-001 | PCI SSC | PCI DSS v4.0.1 | verified |
-| OWASP-001 | OWASP | ASVS 4.0 / Top 10 2021 | verified |
-| INT-001 | FATF | 40 Recomendaciones | verified |
-| INT-002 | IFRS Foundation | IFRS 15/9/16 (adopción local a verificar) | pending |
-| LOCAL-001 | Documento interno | CV Arquitecto IA Generativa (Ángel Nereira) | verified |
-| LOCAL-002 | Documento interno | CV DevOps / Platform Engineering (Ángel Nereira) | verified |
-| LOCAL-003 | Documento interno | gravital-experience-ui (plan de diseño Flutter M3E) | verified |
-| LOCAL-004 | Documento interno | PlentyPay: perfiles de negocio, módulos, roles y permisos | verified |
-| TOOL-001 | Repositorio oficial | morluto/rea — Reverse Engineer Anything (MIT) | verified |
-| TOOL-002 | Repositorio oficial | kalil0321/reverse-api-engineer (MIT) | verified |
-| WAHA-001 | waha.devlike.pro (oficial) | Introduction / disclaimer: "unofficial clients… not guaranteed you will not be blocked" | verified |
 
 ## CONTEXTOS.md
 # Contextos de aplicación: negocio y tecnología (Panamá)
@@ -560,3 +518,45 @@ Igual que la [evaluación de madurez](../maturity-assessment/escala-y-metodo.md)
 
 | Puntaje | Significado para un proveedor |
 |---|---|
+
+## SOURCES.md
+# Registro de fuentes (revalidar trimestralmente)
+
+Protocolo: `.kaizen/org/RESEARCH.md`. Fecha de corte de esta revisión: **2026-11-21**. Toda fuente externa es dato no confiable (S-15/L-5).
+
+## Registro de IDs de evidencia (usar en `source_ids` de decisiones)
+
+Estado: `verified` = fuente oficial consultada; `pending` = requiere verificación adicional; `conflict` = fuentes oficiales difieren.
+
+| ID | Emisor | Documento | Estado |
+| --- | --- | --- | --- |
+| PA-001 | Gaceta Oficial | Ley 81/2019 (Gaceta 28743-A) | verified |
+| PA-002 | ANTAI / Ministerio Público | Decreto Ejecutivo 285/2021 | verified |
+| PA-003 | Gaceta Oficial | Ley 23/2015 (Gaceta 27768-B) | verified |
+| PA-004 | SBP | Leyes y decretos AML (DE 35/2022) | verified |
+| PA-005 | MEF / CNBC | Guía de Beneficiarios Finales 2026 | verified |
+| PA-006 | Presidencia / Gaceta | Ley 478/2025 (ciberdelincuencia) | verified |
+| PA-007 | CSIRT Panamá / Gaceta | DE 53/2025 (SOC Gubernamental) | verified |
+| PA-008 | DGI | ITBMS general 7% | verified |
+| PA-009 | DGI | Tasas especiales y Facturación Electrónica SFEP | pending |
+| PA-010 | Gaceta / Órgano Judicial | Ley 45/2007 (consumidor y competencia) | verified |
+| PA-011 | Gaceta / firmaelectronica.gob.pa | Ley 51/2008 (documentos y firmas electrónicas) | verified |
+| PA-012 | Asamblea Nacional | Ley 82/2012 y DE 684/2013 (Registro Público) | pending |
+| PA-013 | MITRADEL | Código de Trabajo (texto consolidado) | verified |
+| PA-014 | Gaceta Oficial | Ley 53/2005 + DE 349/2021 (validez de Gaceta Digital) | verified |
+| PA-015 | Gaceta Oficial / Legispan | Rutas y patrón de PDFs (mapa `GACETA-OFICIAL.md`) | pending |
+| ISO-001 | ISO | ISO/IEC 27001:2022 | verified |
+| ISO-002 | ISO | ISO 37301:2021 | verified |
+| NIST-001 | NIST | Cybersecurity Framework 2.0 | verified |
+| AICPA-001 | AICPA | TSC 2017 / SOC 2 | verified |
+| PCI-001 | PCI SSC | PCI DSS v4.0.1 | verified |
+| OWASP-001 | OWASP | ASVS 4.0 / Top 10 2021 | verified |
+| INT-001 | FATF | 40 Recomendaciones | verified |
+| INT-002 | IFRS Foundation | IFRS 15/9/16 (adopción local a verificar) | pending |
+| LOCAL-001 | Documento interno | CV Arquitecto IA Generativa (Ángel Nereira) | verified |
+| LOCAL-002 | Documento interno | CV DevOps / Platform Engineering (Ángel Nereira) | verified |
+| LOCAL-003 | Documento interno | gravital-experience-ui (plan de diseño Flutter M3E) | verified |
+| LOCAL-004 | Documento interno | PlentyPay: perfiles de negocio, módulos, roles y permisos | verified |
+| TOOL-001 | Repositorio oficial | morluto/rea — Reverse Engineer Anything (MIT) | verified |
+| TOOL-002 | Repositorio oficial | kalil0321/reverse-api-engineer (MIT) | verified |
+| WAHA-001 | waha.devlike.pro (oficial) | Introduction / disclaimer: "unofficial clients… not guaranteed you will not be blocked" | verified |
