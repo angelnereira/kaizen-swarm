@@ -1,7 +1,7 @@
 [
   {
     "id": "T1",
-    "task": "Congelar contratos runtime (eventos/estados/clock/adapter)",
+    "task": "Congelar contratos runtime (estados/clock/eventos/adapter/dimensionamiento por máquina)",
     "owner": "architect",
     "status": "pending",
     "evidence": ""
@@ -22,20 +22,27 @@
   },
   {
     "id": "T4",
-    "task": "Revisión seguridad de contratos (CSRF/CSP/path traversal/loopback/secretos)",
-    "owner": "security",
+    "task": "Contrato de observación de sistema y red (lectura de specs + acceso/modificación de red con auditoría/rollback)",
+    "owner": "systems",
     "status": "pending",
     "evidence": ""
   },
   {
     "id": "T5",
-    "task": "Plan de pruebas rojo->verde para contratos (runtime/MemoryWriter/ui)",
-    "owner": "qa",
+    "task": "Revisión seguridad (CSRF/CSP/path traversal/loopback/secretos/cambios de red)",
+    "owner": "security",
     "status": "pending",
     "evidence": ""
   },
   {
     "id": "T6",
+    "task": "Plan de pruebas rojo->verde para contratos (runtime/MemoryWriter/ui/red/sistema)",
+    "owner": "qa",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T7",
     "task": "Verificación de evidencia y bloqueo de activación neuroplasticidad",
     "owner": "verificador-evidencias",
     "status": "pending",

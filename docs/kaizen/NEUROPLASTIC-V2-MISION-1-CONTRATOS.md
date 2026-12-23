@@ -6,17 +6,26 @@
 
 ## Objetivo
 
-Validar los contratos del Runtime, del Memory Writer y de `kaizen ui` antes de activar la neuroplasticidad adaptativa. Ningún agente activa adaptación neuroplástica en esta misión.
+Usar una escuadra de 20 agentes de implementación para construir/validar la arquitectura v2. Primera misión: validar los contratos del Runtime, del Memory Writer y de `kaizen ui` antes de activar la neuroplasticidad adaptativa. Ningún agente activa adaptación neuroplástica en esta misión.
+
+## Aclaración de capacidad (decisión del Presidente)
+
+- Los **20 agentes** son la escuadra de implementación (Kaizen Swarm), no un número fijo de agentes del runtime.
+- El runtime debe dimensionar sus agentes/trabajadores **proporcionalmente al rendimiento y especificaciones de la máquina** (CPU, RAM, disco, GPU si aplica, carga).
+- Kaizen-Swarm debe **leer características del sistema con claridad** y exponerlas como evidencia.
+- Kaizen-Swarm debe poder **acceder a la red y modificar configuración de red cuando sea necesario**, bajo gates de seguridad, registro de auditoría y rollback (sin exponer secretos).
 
 ## Alcance (solo contratos)
 
 ### A. Contrato Runtime (Rust, binario único `kaizen`)
-- Estados/roles/sesiones: 20 agentes lógicos registrados con identidades estables; concurrencia regulada.
+- Agentes de runtime dimensionados por perfil de máquina (proporcional a CPU/RAM/disco/carga); sin número fijo hardcodeado.
+- Descubrimiento de sistema: lectura clara de características de máquina y red (interfaces, rutas, DNS, puertos, gateway, latencia) como evidencia estructurada.
+- Capacidad de red: acceso a red permitido; modificaciones de red solo por contrato auditado (plan, comando, diff/estado antes-después, rollback).
 - Lifecycle: `shadow|off|active` explícito; esta misión no habilita `active` para neuroplasticidad.
 - Reloj inyectable único (Clock) compartido por runtime/scheduler/memory.
 - Event bus: eventos tipados, dedupe, append-only `events.jsonl` (o equivalente definido), sin ejecución oculta.
 - Adapter OpenCode: contrato estable (HTTP/SSE o sidecar supervisado) documentado por ADR; SDK TS no enlazado como crate Rust.
-- Criterio de salida: pruebas de contrato (schema/eventos/estados) fallan antes y pasan después; no hay sesiones huérfanas.
+- Criterio de salida: pruebas de contrato (schema/eventos/estados/perfil de máquina) fallan antes y pasan después; no hay sesiones huérfanas.
 
 ### B. Contrato Memory Writer (único escritor)
 - Única ruta de mutación: agentes/UI no escriben Markdown canónico directo; todo pasa por MemoryWriter.
