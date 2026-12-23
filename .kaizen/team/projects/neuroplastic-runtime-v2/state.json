@@ -1,0 +1,21 @@
+{
+  "slug": "neuroplastic-runtime-v2",
+  "goal": "Validar contratos del runtime, Memory Writer y kaizen ui antes de activar neuroplasticidad adaptativa (arquitectura v2)",
+  "kpi": "Contratos runtime/MemoryWriter/kaizen-ui validados con pruebas y evidencia; sin activacion de neuroplasticidad adaptativa",
+  "facilitator": "facilitador-equipo",
+  "members": [
+    "architect",
+    "systems",
+    "dev1-core",
+    "dev2-api",
+    "data-expert",
+    "security",
+    "qa",
+    "verificador-evidencias",
+    "dx",
+    "lowlevel"
+  ],
+  "stage": "intake",
+  "created": "2026-12-23T04:17:45Z",
+  "updated": "2026-12-23T04:17:45Z"
+}

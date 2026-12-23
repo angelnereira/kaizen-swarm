@@ -1,0 +1,44 @@
+[
+  {
+    "id": "T1",
+    "task": "Congelar contratos runtime (eventos/estados/clock/adapter)",
+    "owner": "architect",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T2",
+    "task": "Congelar contrato MemoryWriter (API/validaciones/atomicidad/vault plano)",
+    "owner": "dev1-core",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T3",
+    "task": "Congelar contrato kaizen ui (Axum loopback/API/SSE/read-only/auth)",
+    "owner": "dev2-api",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T4",
+    "task": "Revisión seguridad de contratos (CSRF/CSP/path traversal/loopback/secretos)",
+    "owner": "security",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T5",
+    "task": "Plan de pruebas rojo->verde para contratos (runtime/MemoryWriter/ui)",
+    "owner": "qa",
+    "status": "pending",
+    "evidence": ""
+  },
+  {
+    "id": "T6",
+    "task": "Verificación de evidencia y bloqueo de activación neuroplasticidad",
+    "owner": "verificador-evidencias",
+    "status": "pending",
+    "evidence": ""
+  }
+]
