@@ -71,11 +71,57 @@ impl MemoryWriter {
         Ok(self.root.join(name))
     }
 
-    fn hash_bytes(bytes: &[u8]) -> String {
+    /// Hash determinista del contenido de una nota (SHA-256 hex).
+    /// Público para que clientes calculen `expected_hash` sin duplicar lógica.
+    pub fn hash_note(bytes: &[u8]) -> String {
         use sha2::{Digest, Sha256};
         let mut h = Sha256::new();
         h.update(bytes);
         format!("{:x}", h.finalize())
+    }
+
+    fn hash_bytes(bytes: &[u8]) -> String {
+        Self::hash_note(bytes)
+    }
+
+    /// Lista notas Markdown planas en la raíz del brain.
+    /// Solo incluye `*.md` (no ocultos, no subdirectorios). Orden estable.
+    pub fn list_notes(&self) -> Result<Vec<String>, String> {
+        let mut out: Vec<String> = Vec::new();
+        let entries = fs::read_dir(&self.root).map_err(|e| format!("read_dir: {e}"))?;
+        for entry in entries {
+            let entry = entry.map_err(|e| format!("read_dir entry: {e}"))?;
+            let ft = entry.file_type().map_err(|e| format!("file_type: {e}"))?;
+            if !ft.is_file() {
+                continue;
+            }
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else {
+                continue;
+            };
+            if name.starts_with('.') || !name.ends_with(".md") {
+                continue;
+            }
+            // Defensa extra: solo nombres planos válidos.
+            if Self::validate_note_name(name).is_err() {
+                continue;
+            }
+            out.push(name.to_owned());
+        }
+        out.sort();
+        Ok(out)
+    }
+
+    /// Lee una nota por nombre (misma validación que write: nombre plano `.md`).
+    pub fn read_note(&self, name: &str) -> Result<String, String> {
+        let path = self.note_path(name)?;
+        fs::read_to_string(&path).map_err(|e| format!("read_note: {e}"))
+    }
+
+    /// Indica si una nota existe (misma validación de nombre).
+    pub fn exists(&self, name: &str) -> Result<bool, String> {
+        let path = self.note_path(name)?;
+        Ok(path.exists())
     }
 
     pub fn apply(&self, cmd: MemoryCommand) -> MemoryReceipt {
@@ -145,5 +191,42 @@ mod tests {
         let _=w.apply(MemoryCommand{op:MemoryOp::Create,note:"n.md".into(),content:Some("v1".into()),expected_hash:None,actor:"t".into(),reason:"t".into()});
         let r=w.apply(MemoryCommand{op:MemoryOp::Update,note:"n.md".into(),content:Some("v2".into()),expected_hash:Some("bad".into()),actor:"t".into(),reason:"t".into()});
         assert!(!r.ok); assert_eq!(r.error.as_deref(), Some("hash_conflict"));
+    }
+    #[test]
+    fn list_notes_only_root_md() {
+        let root=tmp("list"); let w=MemoryWriter::new(&root).unwrap();
+        fs::write(root.join("b.md"), "b").unwrap();
+        fs::write(root.join("a.md"), "a").unwrap();
+        fs::write(root.join("ignore.txt"), "x").unwrap();
+        fs::write(root.join(".hidden.md"), "h").unwrap();
+        fs::create_dir_all(root.join("subdir")).unwrap();
+        fs::write(root.join("subdir").join("nested.md"), "n").unwrap();
+        let mut got = w.list_notes().unwrap();
+        got.sort();
+        assert_eq!(got, vec!["a.md".to_string(), "b.md".to_string()]);
+    }
+    #[test]
+    fn read_note_roundtrip_and_validates_name() {
+        let root=tmp("read"); let w=MemoryWriter::new(&root).unwrap();
+        let _=w.apply(MemoryCommand{op:MemoryOp::Create,note:"n.md".into(),content:Some("hola".into()),expected_hash:None,actor:"t".into(),reason:"t".into()});
+        assert_eq!(w.read_note("n.md").unwrap(), "hola");
+        let err = w.read_note("../n.md").unwrap_err();
+        assert!(err.contains("plain filename"));
+    }
+    #[test]
+    fn exists_validates_name() {
+        let root=tmp("exists"); let w=MemoryWriter::new(&root).unwrap();
+        assert!(!w.exists("n.md").unwrap());
+        let _=w.apply(MemoryCommand{op:MemoryOp::Create,note:"n.md".into(),content:Some("x".into()),expected_hash:None,actor:"t".into(),reason:"t".into()});
+        assert!(w.exists("n.md").unwrap());
+        assert!(w.exists("../n.md").is_err());
+        assert!(w.exists(".hidden.md").is_err());
+    }
+    #[test]
+    fn hash_note_is_public_and_stable() {
+        let h = MemoryWriter::hash_note(b"hola");
+        assert_eq!(h.len(), 64);
+        assert_eq!(h, MemoryWriter::hash_note(b"hola"));
+        assert_ne!(h, MemoryWriter::hash_note(b"adios"));
     }
 }
