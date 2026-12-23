@@ -6,6 +6,7 @@ resolver = "2"
 members = [
     "crates/kaizen-config",
     "crates/kaizen-core",
+    "crates/kaizen-runtime",
 ]
 # El prototipo sigue standalone hasta su extraccion en una oleada posterior
 # (seccion 2 de research/workspace-oleada1.md): sin esto, cargo lo trataria
