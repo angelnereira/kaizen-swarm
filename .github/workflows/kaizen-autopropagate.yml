@@ -1,0 +1,69 @@
+name: Kaizen Auto-Propagate
+
+on:
+  push:
+    branches:
+      - 'kaizen/**'
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  propagate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run kaizen gates
+        run: bash scripts/kaizen check
+
+      - name: Open or reuse PR to main
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="${GITHUB_REF_NAME}"
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] || [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            BRANCH=$(git branch -r --list 'origin/kaizen/*' | sed 's#.*origin/##' | head -n1)
+          fi
+          if [ -z "$BRANCH" ]; then echo "no_branch=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          PR=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          if [ -z "$PR" ] || [ "$PR" = "null" ]; then
+            gh pr create --head "$BRANCH" --base main --title "chore(kaizen): propagate ${BRANCH}" --body "Propagación automática incremental. Gates verdes en workflow."
+            PR=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number')
+          fi
+          echo "pr=$PR" >> "$GITHUB_OUTPUT"
+
+      - name: Merge PR when gates green
+        if: steps.pr.outputs.pr != '' && steps.pr.outputs.pr != 'null'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh pr merge "${{ steps.pr.outputs.pr }}" --merge --delete-branch; then echo "merge pending (checks/protection)"; fi
+
+  cleanup:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Delete merged remote kaizen branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --prune origin
+          for b in $(git branch -r --merged origin/main --list 'origin/kaizen/*' | sed 's#.*origin/##'); do
+            [ "$b" = "kaizen/main" ] && continue
+            if ! gh api -X DELETE "repos/${GITHUB_REPOSITORY}/git/refs/heads/${b}"; then echo "skip $b"; fi
+          done
