@@ -8,6 +8,8 @@ members = [
     "crates/kaizen-core",
     "crates/kaizen-runtime",
     "crates/kaizen-brain",
+    "crates/kaizen-ui",
+    "crates/kaizen-cli",
 ]
 # El prototipo sigue standalone hasta su extraccion en una oleada posterior
 # (seccion 2 de research/workspace-oleada1.md): sin esto, cargo lo trataria

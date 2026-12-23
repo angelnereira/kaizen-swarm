@@ -3,6 +3,7 @@
 //! procesos, red ni rutas `.kaizen/`; recibe config validada y reloj.
 
 pub mod clock;
+pub mod contracts;
 pub mod ids;
 
 pub use kaizen_config::{ConfigError, EnvDocument, LoadError};

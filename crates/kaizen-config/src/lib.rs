@@ -24,6 +24,8 @@ pub enum ConfigError {
     MalformedLine { line: usize },
     /// Clave repetida: fail-fast en vez del «último gana» de hacer source.
     DuplicateKey { key: String, line: usize },
+    /// Valor presente pero inválido para la clave. Sin contenido (S-1/S-3).
+    InvalidValue { key: String },
 }
 
 impl fmt::Display for ConfigError {
@@ -35,6 +37,9 @@ impl fmt::Display for ConfigError {
             }
             Self::DuplicateKey { key, line } => {
                 write!(f, "clave {key} duplicada en la linea {line}")
+            }
+            Self::InvalidValue { key } => {
+                write!(f, "valor invalido para la clave {key}")
             }
         }
     }
@@ -142,6 +147,146 @@ impl EnvDocument {
     }
 }
 
+/// Configuración de la UI local (v2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UiConfig {
+    pub port: u16,
+    pub readonly: bool,
+    pub loopback_only: bool,
+}
+
+impl Default for UiConfig {
+    fn default() -> Self {
+        Self {
+            port: 4242,
+            readonly: true,
+            loopback_only: true,
+        }
+    }
+}
+
+impl UiConfig {
+    /// Aplica overrides desde un `EnvDocument`. Claves ausentes conservan el default.
+    /// Errores nombran la clave, nunca el valor (S-1/S-3).
+    pub fn from_env(doc: &EnvDocument) -> Result<Self, ConfigError> {
+        let mut cfg = Self::default();
+        if let Some(v) = doc.get("KAIZEN_UI_PORT") {
+            cfg.port = v.parse::<u16>().map_err(|_| ConfigError::InvalidValue {
+                key: "KAIZEN_UI_PORT".to_owned(),
+            })?;
+        }
+        if let Some(v) = doc.get("KAIZEN_UI_READONLY") {
+            cfg.readonly = parse_bool("KAIZEN_UI_READONLY", v)?;
+        }
+        if let Some(v) = doc.get("KAIZEN_UI_LOOPBACK_ONLY") {
+            cfg.loopback_only = parse_bool("KAIZEN_UI_LOOPBACK_ONLY", v)?;
+        }
+        Ok(cfg)
+    }
+}
+
+/// Configuración del brain (memoria Markdown) (v2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BrainConfig {
+    pub root: String,
+}
+
+impl Default for BrainConfig {
+    fn default() -> Self {
+        Self {
+            root: "brain".to_owned(),
+        }
+    }
+}
+
+impl BrainConfig {
+    /// Aplica overrides desde un `EnvDocument`. Claves ausentes conservan el default.
+    pub fn from_env(doc: &EnvDocument) -> Result<Self, ConfigError> {
+        let mut cfg = Self::default();
+        if let Some(v) = doc.get("KAIZEN_BRAIN_ROOT") {
+            if v.is_empty() {
+                return Err(ConfigError::InvalidValue {
+                    key: "KAIZEN_BRAIN_ROOT".to_owned(),
+                });
+            }
+            cfg.root = v.to_owned();
+        }
+        Ok(cfg)
+    }
+}
+
+/// Configuración de runtime (v2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RuntimeConfig {
+    pub mode: String,
+}
+
+impl Default for RuntimeConfig {
+    fn default() -> Self {
+        Self {
+            mode: "shadow".to_owned(),
+        }
+    }
+}
+
+impl RuntimeConfig {
+    /// Aplica overrides desde un `EnvDocument`. Claves ausentes conservan el default.
+    pub fn from_env(doc: &EnvDocument) -> Result<Self, ConfigError> {
+        let mut cfg = Self::default();
+        if let Some(v) = doc.get("KAIZEN_RUNTIME_MODE") {
+            if v.is_empty() {
+                return Err(ConfigError::InvalidValue {
+                    key: "KAIZEN_RUNTIME_MODE".to_owned(),
+                });
+            }
+            cfg.mode = v.to_owned();
+        }
+        Ok(cfg)
+    }
+}
+
+/// Configuración compuesta v2. Mantiene compatibilidad: `EnvDocument` sigue
+/// siendo la primitiva de parseo; `Config` agrega la vista tipada.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Config {
+    pub ui: UiConfig,
+    pub brain: BrainConfig,
+    pub runtime: RuntimeConfig,
+}
+
+impl Config {
+    /// Construye config v2 desde un `EnvDocument` ya parseado.
+    pub fn from_env(doc: &EnvDocument) -> Result<Self, ConfigError> {
+        Ok(Self {
+            ui: UiConfig::from_env(doc)?,
+            brain: BrainConfig::from_env(doc)?,
+            runtime: RuntimeConfig::from_env(doc)?,
+        })
+    }
+
+    /// Parsea texto `.env` y construye config v2.
+    pub fn parse(text: &str) -> Result<Self, ConfigError> {
+        let doc = EnvDocument::parse(text)?;
+        Self::from_env(&doc)
+    }
+
+    /// Carga archivo `.env` y construye config v2.
+    pub fn load(path: &Path) -> Result<Self, LoadError> {
+        let doc = EnvDocument::load(path)?;
+        Ok(Self::from_env(&doc)?)
+    }
+}
+
+fn parse_bool(key: &str, raw: &str) -> Result<bool, ConfigError> {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "true" | "1" | "yes" | "on" => Ok(true),
+        "false" | "0" | "no" | "off" => Ok(false),
+        _ => Err(ConfigError::InvalidValue {
+            key: key.to_owned(),
+        }),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -203,5 +348,154 @@ mod tests {
                 .unwrap_or_else(|e| panic!("parse valido fallo: {e}"));
         assert_eq!(doc.get("CON_DOBLES"), Some("valor doble"));
         assert_eq!(doc.get("CON_SIMPLES"), Some("valor simple"));
+    }
+
+    #[test]
+    fn ui_config_defaults() {
+        let cfg = UiConfig::default();
+        assert_eq!(cfg.port, 4242);
+        assert!(cfg.readonly);
+        assert!(cfg.loopback_only);
+    }
+
+    #[test]
+    fn brain_config_default() {
+        let cfg = BrainConfig::default();
+        assert_eq!(cfg.root, "brain");
+    }
+
+    #[test]
+    fn runtime_config_default() {
+        let cfg = RuntimeConfig::default();
+        assert_eq!(cfg.mode, "shadow");
+    }
+
+    #[test]
+    fn config_default_compone_defaults() {
+        let cfg = Config::default();
+        assert_eq!(cfg.ui, UiConfig::default());
+        assert_eq!(cfg.brain, BrainConfig::default());
+        assert_eq!(cfg.runtime, RuntimeConfig::default());
+    }
+
+    #[test]
+    fn config_parse_vacio_usa_defaults() {
+        let cfg = Config::parse("").unwrap_or_else(|e| panic!("parse vacio fallo: {e}"));
+        assert_eq!(cfg, Config::default());
+    }
+
+    #[test]
+    fn config_parse_overrides_desde_env() {
+        let text = "\
+KAIZEN_UI_PORT=8080
+KAIZEN_UI_READONLY=false
+KAIZEN_UI_LOOPBACK_ONLY=0
+KAIZEN_BRAIN_ROOT=mi-brain
+KAIZEN_RUNTIME_MODE=active
+";
+        let cfg = Config::parse(text).unwrap_or_else(|e| panic!("parse overrides fallo: {e}"));
+        assert_eq!(
+            cfg.ui,
+            UiConfig {
+                port: 8080,
+                readonly: false,
+                loopback_only: false,
+            }
+        );
+        assert_eq!(
+            cfg.brain,
+            BrainConfig {
+                root: "mi-brain".to_owned(),
+            }
+        );
+        assert_eq!(
+            cfg.runtime,
+            RuntimeConfig {
+                mode: "active".to_owned(),
+            }
+        );
+    }
+
+    #[test]
+    fn config_parse_bool_acepta_variantes() {
+        let doc = EnvDocument::parse(
+            "KAIZEN_UI_READONLY=TRUE\nKAIZEN_UI_LOOPBACK_ONLY=on\n",
+        )
+        .unwrap_or_else(|e| panic!("parse doc fallo: {e}"));
+        let ui = UiConfig::from_env(&doc).unwrap_or_else(|e| panic!("ui from_env fallo: {e}"));
+        assert!(ui.readonly);
+        assert!(ui.loopback_only);
+    }
+
+    #[test]
+    fn config_parse_puerto_invalido_nombra_clave_sin_valor() {
+        let err = Config::parse("KAIZEN_UI_PORT=no-es-puerto\n")
+            .err()
+            .unwrap_or_else(|| panic!("puerto invalido debio fallar"));
+        assert_eq!(
+            err,
+            ConfigError::InvalidValue {
+                key: "KAIZEN_UI_PORT".to_owned(),
+            }
+        );
+        let msg = err.to_string();
+        assert!(msg.contains("KAIZEN_UI_PORT"));
+        assert!(
+            !msg.contains("no-es-puerto"),
+            "no debe filtrar el valor invalido: {msg}"
+        );
+    }
+
+    #[test]
+    fn config_parse_bool_invalido_nombra_clave_sin_valor() {
+        let err = Config::parse("KAIZEN_UI_READONLY=quizas\n")
+            .err()
+            .unwrap_or_else(|| panic!("bool invalido debio fallar"));
+        assert_eq!(
+            err,
+            ConfigError::InvalidValue {
+                key: "KAIZEN_UI_READONLY".to_owned(),
+            }
+        );
+        assert!(
+            !err.to_string().contains("quizas"),
+            "no debe filtrar el valor invalido: {err}"
+        );
+    }
+
+    #[test]
+    fn brain_root_vacio_es_invalido() {
+        let err = Config::parse("KAIZEN_BRAIN_ROOT=\n")
+            .err()
+            .unwrap_or_else(|| panic!("brain root vacio debio fallar"));
+        assert_eq!(
+            err,
+            ConfigError::InvalidValue {
+                key: "KAIZEN_BRAIN_ROOT".to_owned(),
+            }
+        );
+    }
+
+    #[test]
+    fn runtime_mode_vacio_es_invalido() {
+        let err = Config::parse("KAIZEN_RUNTIME_MODE=\n")
+            .err()
+            .unwrap_or_else(|| panic!("runtime mode vacio debio fallar"));
+        assert_eq!(
+            err,
+            ConfigError::InvalidValue {
+                key: "KAIZEN_RUNTIME_MODE".to_owned(),
+            }
+        );
+    }
+
+    #[test]
+    fn config_from_env_usa_documento_existente() {
+        let doc = EnvDocument::parse("KAIZEN_UI_PORT=9090\n")
+            .unwrap_or_else(|e| panic!("parse doc fallo: {e}"));
+        let cfg = Config::from_env(&doc).unwrap_or_else(|e| panic!("from_env fallo: {e}"));
+        assert_eq!(cfg.ui.port, 9090);
+        assert_eq!(cfg.brain, BrainConfig::default());
+        assert_eq!(cfg.runtime, RuntimeConfig::default());
     }
 }
