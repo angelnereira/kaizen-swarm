@@ -373,8 +373,29 @@ fn process_event<C: Clock>(
     Ok(())
 }
 
+fn run_slots() {
+    use kaizen_runtime::resource_governor::{compute_slot_plan, GovernorPolicy, HostProbe};
+    let state = std::env::var("KZ_STATE_DIR").unwrap_or_else(|_| ".".to_string());
+    let host = HostProbe::probe(std::path::Path::new(&state));
+    let policy = GovernorPolicy::default();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let plan = compute_slot_plan(&host, &policy, now);
+    println!(
+        "{}",
+        serde_json::to_string_pretty(&plan).unwrap_or_else(|_| "{}".into())
+    );
+}
+
 #[tokio::main]
 async fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(|s| s.as_str()) == Some("slots") {
+        run_slots();
+        return;
+    }
     let cfg = match parse_args() {
         Ok(c) => c,
         Err(e) => {

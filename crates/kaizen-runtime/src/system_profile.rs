@@ -118,7 +118,7 @@ mod tests {
             hostname: Some("host".to_string()),
         };
         let w = recommended_workers(&four);
-        assert!(w >= 1 && w <= 4);
+        assert!((1..=4).contains(&w));
 
         let zero = SystemProfile {
             cpu_cores: 0,
