@@ -51,7 +51,11 @@ fn flow_create_read_update_list() {
         Some("# A\n\ninitial\n"),
         None,
     ));
-    assert!(create_receipt.ok, "create failed: {:?}", create_receipt.error);
+    assert!(
+        create_receipt.ok,
+        "create failed: {:?}",
+        create_receipt.error
+    );
     let created_hash = create_receipt
         .hash
         .clone()
@@ -69,7 +73,11 @@ fn flow_create_read_update_list() {
         Some("# A\n\nupdated\n"),
         Some(created_hash),
     ));
-    assert!(update_receipt.ok, "update failed: {:?}", update_receipt.error);
+    assert!(
+        update_receipt.ok,
+        "update failed: {:?}",
+        update_receipt.error
+    );
     let updated_hash = update_receipt
         .hash
         .clone()
@@ -97,7 +105,10 @@ fn flow_create_read_update_list() {
         })
         .collect();
     names.sort();
-    assert_eq!(names, vec!["note-a.md".to_string(), "note-b.md".to_string()]);
+    assert_eq!(
+        names,
+        vec!["note-a.md".to_string(), "note-b.md".to_string()]
+    );
 
     cleanup(&root);
 }
@@ -113,12 +124,7 @@ fn rejects_write_outside_root_via_path_traversal() {
         .join("escape.md");
     let _ = fs::remove_file(&outside);
 
-    let receipt = writer.apply(cmd(
-        MemoryOp::Create,
-        "../escape.md",
-        Some("escaped"),
-        None,
-    ));
+    let receipt = writer.apply(cmd(MemoryOp::Create, "../escape.md", Some("escaped"), None));
 
     assert!(!receipt.ok, "path traversal must be rejected");
     assert_eq!(
@@ -135,7 +141,10 @@ fn rejects_write_outside_root_via_path_traversal() {
         .expect("read root")
         .filter_map(|e| e.ok().map(|e| e.file_name().to_string_lossy().to_string()))
         .collect();
-    assert!(entries.is_empty(), "root should remain empty, got: {entries:?}");
+    assert!(
+        entries.is_empty(),
+        "root should remain empty, got: {entries:?}"
+    );
 
     cleanup(&root);
 }
@@ -146,12 +155,7 @@ fn does_not_create_note_subdirectories() {
     let writer = MemoryWriter::new(&root).expect("init writer");
 
     // A nested path must be rejected by validation.
-    let nested = writer.apply(cmd(
-        MemoryOp::Create,
-        "subdir/note.md",
-        Some("nope"),
-        None,
-    ));
+    let nested = writer.apply(cmd(MemoryOp::Create, "subdir/note.md", Some("nope"), None));
     assert!(!nested.ok, "nested note path must be rejected");
     assert_eq!(
         nested.error.as_deref(),

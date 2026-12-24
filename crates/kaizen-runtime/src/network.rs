@@ -30,10 +30,7 @@ impl NetworkSnapshot {
 
 /// Lee /sys/class/net/*/operstate y /proc/net/route. Si falla, devuelve snapshot vacio.
 pub fn read_network_snapshot() -> NetworkSnapshot {
-    read_network_snapshot_from(
-        Path::new("/sys/class/net"),
-        Path::new("/proc/net/route"),
-    )
+    read_network_snapshot_from(Path::new("/sys/class/net"), Path::new("/proc/net/route"))
 }
 
 fn read_network_snapshot_from(sys_net: &Path, route_path: &Path) -> NetworkSnapshot {
@@ -108,7 +105,8 @@ mod tests {
 
     #[test]
     fn parse_default_route_ejemplo_proc_net_route() {
-        let content = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n\
+        let content =
+            "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n\
 ens33\t00000000\t0102A8C0\t0003\t0\t0\t100\t00000000\t0\t0\t0\n\
 ens33\t0002A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n";
         assert_eq!(parse_default_route(content), Some("ens33".to_string()));
@@ -116,7 +114,8 @@ ens33\t0002A8C0\t00000000\t0001\t0\t0\t100\t00FFFFFF\t0\t0\t0\n";
 
     #[test]
     fn parse_default_route_sin_default_devuelve_none() {
-        let content = "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n\
+        let content =
+            "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n\
 lo\t0000007F\t00000000\t0001\t0\t0\t0\t000000FF\t0\t0\t0\n";
         assert_eq!(parse_default_route(content), None);
     }

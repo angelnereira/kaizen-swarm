@@ -78,9 +78,6 @@ mod tests {
             readonly: false,
             no_browser: true,
         });
-        assert_eq!(
-            out,
-            "kaizen ui not wired yet (port=4242 readonly=false)"
-        );
+        assert_eq!(out, "kaizen ui not wired yet (port=4242 readonly=false)");
     }
 }

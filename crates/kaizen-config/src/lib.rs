@@ -418,10 +418,8 @@ KAIZEN_RUNTIME_MODE=active
 
     #[test]
     fn config_parse_bool_acepta_variantes() {
-        let doc = EnvDocument::parse(
-            "KAIZEN_UI_READONLY=TRUE\nKAIZEN_UI_LOOPBACK_ONLY=on\n",
-        )
-        .unwrap_or_else(|e| panic!("parse doc fallo: {e}"));
+        let doc = EnvDocument::parse("KAIZEN_UI_READONLY=TRUE\nKAIZEN_UI_LOOPBACK_ONLY=on\n")
+            .unwrap_or_else(|e| panic!("parse doc fallo: {e}"));
         let ui = UiConfig::from_env(&doc).unwrap_or_else(|e| panic!("ui from_env fallo: {e}"));
         assert!(ui.readonly);
         assert!(ui.loopback_only);

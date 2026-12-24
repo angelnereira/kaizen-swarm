@@ -34,7 +34,6 @@ pub fn build_router(readonly: bool) -> Router {
         .with_state(state)
 }
 
-
 /// Returns the loopback-only bind address. Never binds to non-loopback interfaces.
 pub fn bind_addr(port: u16) -> SocketAddr {
     SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port)
@@ -194,19 +193,28 @@ mod tests {
         loop {
             let mut chunk = [0u8; 1024];
             let remaining = deadline.saturating_duration_since(tokio::time::Instant::now());
-            assert!(!remaining.is_zero(), "timeout waiting for SSE hello event, got: {}", String::from_utf8_lossy(&buf));
+            assert!(
+                !remaining.is_zero(),
+                "timeout waiting for SSE hello event, got: {}",
+                String::from_utf8_lossy(&buf)
+            );
             let n = timeout(remaining, stream.read(&mut chunk))
                 .await
                 .expect("sse should send data")
                 .expect("read ok");
             if n == 0 {
-                panic!("SSE connection closed before hello event, got: {}", String::from_utf8_lossy(&buf));
+                panic!(
+                    "SSE connection closed before hello event, got: {}",
+                    String::from_utf8_lossy(&buf)
+                );
             }
             buf.extend_from_slice(&chunk[..n]);
             let text = String::from_utf8_lossy(&buf).to_string();
             if text.contains("data: {\"type\":\"hello\",\"mode\":\"shadow\"}") {
                 assert!(text.contains("HTTP/1.1 200"));
-                assert!(text.to_lowercase().contains("content-type: text/event-stream"));
+                assert!(text
+                    .to_lowercase()
+                    .contains("content-type: text/event-stream"));
                 break;
             }
         }

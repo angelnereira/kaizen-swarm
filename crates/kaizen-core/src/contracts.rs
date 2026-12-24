@@ -164,8 +164,7 @@ mod tests {
         for (state, expected_json) in cases {
             let encoded = serde_json::to_string(&state).expect("serialize TaskState");
             assert_eq!(encoded, expected_json);
-            let decoded: TaskState =
-                serde_json::from_str(&encoded).expect("deserialize TaskState");
+            let decoded: TaskState = serde_json::from_str(&encoded).expect("deserialize TaskState");
             assert_eq!(decoded, state);
         }
     }
