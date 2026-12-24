@@ -71,6 +71,11 @@ cmd_send() {
     --title) title="$2"; shift;; --body) body="$2"; shift;; --level) level="$2"; shift;;
   esac; shift; done
   [ -n "$title" ] || { kfail "falta --title"; return 2; }
+  # Fase 0 (KAIZEN-AUTONOMIA-100): cero notificaciones en pruebas/dry-run.
+  if [ "${KSW_TESTING:-0}" = 1 ] || [ "${KR_DRY_RUN:-0}" = 1 ] || [ "${KZ_DRY_RUN:-0}" = 1 ]; then
+    klog "suprimido (testing/dry-run): $title"
+    return 0
+  fi
   local channels="$KN_CHANNELS" ch
   # OpenCode es el medio primario por ADR-0032; se anade aunque notify.env no lo liste.
   if [ "$KN_OPENCODE_ENABLED" = 1 ] && [[ ",$channels," != *",opencode,"* ]]; then
